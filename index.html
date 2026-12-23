@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rompiente</title>
-<meta name="claude:search" content="Rompiente es un juego de surf 3D arcade al estilo de los juegos de surf de PlayStation 2. La persona corre una ola que rompe, entra al tubo, hace aéreos con giros y agarres, y encadena combos en cuatro mangas contra reloj o surfea una ola libre a su medida. Permite personalizar surfista, ropa, peinado, tabla, ola, cámara y teclas. Se juega con teclado, mando o pantalla táctil.">
+<meta name="claude:search" content="Rompiente es un juego de surf 3D arcade al estilo de los juegos de surf de PlayStation 2. La persona corre una ola que rompe, entra al tubo, hace aéreos con giros y agarres, y encadena combos en cuatro mangas contra reloj o surfea una ola libre a su medida. Trae personajes originales y permite personalizar rostro, cuerpo, ropa, peinado, tabla, ola, cámara y teclas. Se juega con teclado, mando o pantalla táctil.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#fff;--sea:#04333c;--hot:#ff5a36;--sun:#ffe08a}
@@ -60,6 +60,7 @@ dt{font-weight:700}dd{margin:0}
 .op input[type=range]+b{width:72px;text-align:right}
 .op input[type=color]{width:72px;height:36px;padding:2px;border:0;background:#fff;cursor:pointer}
 .bar{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:8px}.bar span{width:90px}.bar i{flex:1;height:8px;background:#ffffff24}.bar u{display:block;height:100%;background:var(--sun)}
+.el{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.el button{text-align:left;padding:10px 12px;background:#ffffff1f;font-size:16px}.el button small{display:block;font-weight:500;font-size:13px;margin-top:2px}.el button[aria-pressed=true]{background:var(--hot);color:#240700}
 #tal h3{margin:20px 0 4px;font-size:18px}
 #tal p{font-size:15px}
 #pad{position:fixed;inset:auto 0 0;display:none;justify-content:space-between;align-items:end;padding:14px;pointer-events:none}
@@ -90,13 +91,13 @@ dt{font-weight:700}dd{margin:0}
 <div id="mini" hidden><button id="bp">Pausa</button><button id="bm">Sonido: sí</button></div>
 <section class="panel" id="menu">
   <div><h1>Rompiente</h1><p>Corre la ola, métete al tubo, sal volando por el labio y cae limpio. Cuatro mangas de 90 segundos.</p></div>
-  <div><div id="lv"></div><div class="row"><button id="go1">Surfista y tabla</button><button id="go2">Ola libre</button><button id="go3">Ajustes</button></div></div>
+  <div><div id="lv"></div><div class="row"><button id="go0">Personajes</button><button id="go1">Personalizar</button><button id="go2">Ola libre</button><button id="go4">Trucos</button><button id="go3">Ajustes</button></div></div>
   <dl>
     <dt>← →</dt><dd>Subir y bajar la pared. En el aire, girar.</dd>
     <dt>↑ ↓</dt><dd>Acelerar. Frenar para que el tubo te alcance. ↓ con ←: corte de regreso.</dd>
-    <dt>Espacio</dt><dd>Mantén para cargar el salto. En el aire, agarre: cambia con ↑, ↓ o Q. Suelta antes de caer.</dd>
-    <dt>Q, F, T</dt><dd>Flotar en la cresta, derrape al girar, estilo.</dd>
-    <dt>E</dt><dd>Mortal en el aire con la barra llena. Con ↓, tornillo.</dd>
+    <dt>Espacio</dt><dd>Mantén para cargar el salto. En el aire, agarre: cambia con ↑, ↓, Q, F o T. Suelta antes de caer.</dd>
+    <dt>Q, F, T</dt><dd>Flotar en la cresta, derrape al girar, estilo. En el aire, F gira la tabla.</dd>
+    <dt>E</dt><dd>Trompo en la pared. En el aire, especial con la barra llena.</dd>
     <dt>C, P, M, R</dt><dd>Cámara, pausa, sonido, reiniciar. También funciona con mando.</dd>
   </dl>
 </section>

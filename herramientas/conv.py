@@ -1,5 +1,5 @@
 # Uso: python3 herramientas/conv.py <carpeta assets de ara3d-data> ; genera gente.js
-import sys,gzip,json,struct,numpy as np
+import sys,os,gzip,json,struct,numpy as np
 T={'Uint32Array':'<u4','Float32Array':'<f4','Uint8Array':'u1','Uint16Array':'<u2','Int16Array':'<i2','Int8Array':'i1','Int32Array':'<i4'}
 A=sys.argv[1].rstrip('/')+'/'
 def load(f):
@@ -67,41 +67,87 @@ def fit(f,p):
 def img(f,sz,ql,alpha=False):
     im=Image.open(A+f); im=im.convert('RGBA' if alpha else 'RGB').resize((sz,sz),Image.LANCZOS); o=io.BytesIO(); im.save(o,'WEBP',quality=ql,method=6); return 'data:image/webp;base64,'+base64.b64encode(o.getvalue()).decode()
 HAIR=['short01','short02','short03','short04','bob01','long01','ponytail01','afro01','braid01']
+
+def spr(d,thr=.0012):  # diferencias dispersas en 8 bits
+    i=np.where(np.abs(d).max(1)>thr)[0]
+    if not len(i): return None
+    e=np.abs(d[i]).max()/127; g=np.diff(np.concatenate([[0],i])); assert g.max()<65536
+    return dict(i=b64(g.astype('<u2')),d=b64(np.round(d[i]/e).astype('i1')),e=float(e))
+CARA=dict(cuadrada=['','head_head-square'],redonda=['','head_head-round'],triangular=['','head_head-invertedtriangular'],rectangular=['','head_head-rectangular'],edadCara=['','head_head-age-incr'],grasaCara=['head_head-fat-decr','head_head-fat-incr'],
+ menton=['chin_chin-width-decr','chin_chin-width-incr'],mentonAlto=['chin_chin-height-decr','chin_chin-height-incr'],mentonSal=['chin_chin-prominent-decr','chin_chin-prominent-incr'],hoyuelo=['','chin_chin-cleft-incr'],mandibula=['chin_chin-bones-decr','chin_chin-bones-incr'],
+ pomulos=['cheek_*-cheek-bones-decr','cheek_*-cheek-bones-incr'],mejillas=['cheek_*-cheek-volume-decr','cheek_*-cheek-volume-incr'],hundidas=['','cheek_*-cheek-inner-decr'],frente=['forehead_forehead-scale-vert-decr','forehead_forehead-scale-vert-incr'],
+ cejas=['eyebrows_eyebrows-trans-down','eyebrows_eyebrows-trans-up'],cejasAng=['eyebrows_eyebrows-angle-down','eyebrows_eyebrows-angle-up'],cejasSal=['eyebrows_eyebrows-trans-backward','eyebrows_eyebrows-trans-forward'],
+ ojos=['eyes_*-eye-scale-decr','eyes_*-eye-scale-incr'],ojosAlto=['eyes_*-eye-height2-decr','eyes_*-eye-height2-incr'],ojosSep=['eyes_*-eye-trans-in','eyes_*-eye-trans-out'],ojosAng=['eyes_*-eye-corner2-down','eyes_*-eye-corner2-up'],ojeras=['','eyes_*-eye-bag-incr'],parpado=['','eyes_*-eye-eyefold-angle-down'],
+ nariz=['nose_nose-scale-vert-decr','nose_nose-scale-vert-incr'],narizAncho=['nose_nose-scale-horiz-decr','nose_nose-scale-horiz-incr'],narizLargo=['nose_nose-scale-depth-decr','nose_nose-scale-depth-incr'],narizHueso=['nose_nose-hump-decr','nose_nose-hump-incr'],narizPunta=['nose_nose-point-down','nose_nose-point-up'],narizCurva=['nose_nose-curve-concave','nose_nose-curve-convex'],
+ boca=['mouth_mouth-scale-horiz-decr','mouth_mouth-scale-horiz-incr'],labioSup=['mouth_mouth-upperlip-volume-decr','mouth_mouth-upperlip-volume-incr'],labioInf=['mouth_mouth-lowerlip-volume-decr','mouth_mouth-lowerlip-volume-incr'],sonrisa=['mouth_mouth-angles-down','mouth_mouth-angles-up'],surcos=['','mouth_mouth-laugh-lines-in'],
+ orejas=['ears_*-ear-scale-decr','ears_*-ear-scale-incr'],orejasPunta=['','ears_*-ear-shape-pointed'],orejasSal=['','ears_*-ear-wing-incr'],cuello=['neck_neck-scale-horiz-decr','neck_neck-scale-horiz-incr'],espalda=['torso_torso-vshape-decr','torso_torso-vshape-incr'],pecho=['','torso_torso-muscle-pectoral-incr'],barriga=['','stomach_stomach-pregnant-incr'])
+def macro(g,a,m): return tgt(f'macrodetails_universal-{g}-{a}-{m}')
+def refs(f):
+    mm,h=load('proxies/'+f+'.pack'); r=h['refs'].reshape(-1,3); w=h['weights'].reshape(-1,3); F=[];U=[];o=0
+    for n in map(int,h['faceSizes']):
+        v=h['faceVerts'][o:o+n]; u=h['faceUVs'][o:o+n]; o+=n; F.append(list(v)+[v[-1]]*(4-n)); U.append(list(u)+[u[-1]]*(4-n))
+    F=np.array(F);U=np.array(U); k=F.astype(np.int64)*100000+U; uq,iv=np.unique(k,return_inverse=True); vv=uq//100000; uu=uq%100000
+    t=tri(iv.reshape(-1,4)); t=t[(t[:,0]!=t[:,1])&(t[:,1]!=t[:,2])&(t[:,0]!=t[:,2])]
+    W=(wf[r]*np.abs(w)[:,:,None]).sum(1); tp=np.argsort(-W,1)[:,:4]; q=np.take_along_axis(W,tp,1); q/=np.maximum(q.sum(1,keepdims=True),1e-9)
+    off=h['offsets'].astype(float); om=max(np.abs(off).max(),1e-6)/32000
+    return dict(r=b64(r.astype('<u2')),w=b64(np.round(w.ravel()*8000).clip(-32000,32000).astype('<i2')),o=b64(np.round(off/om).astype('<i2')),om=float(om),s=[[int(a_),int(b_),float(d)] for a_,b_,d in mm['scale']],v=b64(vv.astype('<u2')),u=b64(np.round(h['uvs'].reshape(-1,2)[uu]*65535).clip(0,65535).astype('<u2')),i=b64(t.astype('<u2')),
+      si=b64(tp.astype('u1')),sw=b64(np.round(q*255).astype('u1')),x=b64(h['deleteVerts'].astype('<u2')))
+HAIR=['short01','short02','short03','short04','bob01','long01','ponytail01','afro01','braid01','culturalibre_hair_02','rehmanpolanski_hair_bun_brown']
+ROPA=dict(bowtie='outfit_toigo_suit_with_jacket_and_bowtie',cruzado='outfit_toigo_male_double-breasted_suit',kimono='outfit_mindfront_kimono',tunica='outfit_wdg_mycenaean_tunic',flapper='outfit_aethelraed_flapper_dress',elegante='outfit_female_elegantsuit01',obrero='outfit_male_worksuit01',casual='outfit_male_casualsuit02')
+SKINS=[(e,r,g) for r in('caucasian','asian','african') for g in('male','female') for e in('young','old')]+[('middleage','caucasian','male'),('middleage','african','male')]
+def sm(a_,b_,x): t=np.clip((x-a_)/(b_-a_),0,1); return t*t*(3-2*t)
 def out():
-    G=dict(bones=B,uv=b64(np.round(uv[ui]*65535).astype('<u2')),idx=b64(tri(q).astype('<u2')),si=b64(top[vi].astype('u1')),sw=b64(np.round(tw[vi]*255).astype('u1')),body={},hair={},tex={})
-    # adyacencia para suavizar tela
+    os.makedirs('tex',exist_ok=True); tot=0
+    def tx(n,f,sz,ql,al=False):
+        nonlocal tot; o='tex/'+n+'.js'
+        if not os.path.exists(o): open(o,'w').write("TEX("+json.dumps(n)+","+json.dumps(img(f,sz,ql,al))+")")
+        tot+=os.path.getsize(o)
+    for e,r,g in SKINS: tx(f'skin_{e}_{r}_{g[0].upper()}',f'textures/skin_{e}_{r}_{g}.jpg',2048,80)
+    for h in HAIR: tx('hair_'+h,f'textures/hair_{h}_dye.png',1024,80,True)
+    for c in['brown','blue','green','grey']: tx('eyes_'+c,f'textures/eyes_{c}.png',512,86,True)
+    tx('browM','textures/eyebrows_eyebrow001.png',256,80,True); tx('browF','textures/eyebrows_eyebrow006.png',256,80,True); tx('lash','textures/eyelashes_eyelashes02.png',256,80,True)
+    cat=json.load(open(A+'catalog.json')); mt={o['file']:o['material'] for k in('outfits','hats') for o in cat[k]}
+    G=dict(bones=B,uv=b64(np.round(uv[ui]*65535).astype('<u2')),idx=b64(tri(q).astype('<u2')),vi=b64(vi.astype('<u2')),si=b64(top[vi].astype('u1')),sw=b64(np.round(tw[vi]*255).astype('u1')),body={},hair={},ropa={},f={},m={})
     E_=np.unique(np.sort(np.concatenate([fv[:,[0,1]],fv[:,[1,2]],fv[:,[2,3]],fv[:,[3,0]]]),1),axis=0)
+    J=lambda n:[int(x) for x in m['joints'][n]]; hd=lambda n:J(n+'____head'); tl=lambda n:J(n+'____tail'); bn={}
+    fg=lambda S,j,e:sum([J(f'finger{i}-{j}.{S}____{e}') for i in range(2,6)],[])
+    bn=dict(pelvis=[hd('spine05'),hd('spine04')],sp1=[hd('spine04'),hd('spine02')],sp2=[hd('spine02'),hd('spine01')],chest=[hd('spine01'),hd('neck01')],neck=[hd('neck01'),hd('head')],head=[hd('head'),tl('head')])
+    for S in 'LR':
+        h=lambda n:hd(n+'.'+S)
+        bn.update({'clav'+S:[h('clavicle'),h('upperarm01')],'uarm'+S:[h('upperarm01'),h('lowerarm01')],'farm'+S:[h('lowerarm01'),h('wrist')],'hand'+S:[h('wrist'),fg(S,1,'head')],'fa'+S:[fg(S,1,'head'),fg(S,2,'head')],'fb'+S:[fg(S,2,'head'),fg(S,3,'tail')],'th'+S:[h('finger1-1'),tl('finger1-3.'+S)],'thigh'+S:[h('upperleg01'),h('lowerleg01')],'shin'+S:[h('lowerleg01'),h('foot')],'foot'+S:[h('foot'),tl('foot.'+S)],'eye'+S:[h('eye'),tl('eye.'+S)]})
+    G['bn']=bn
+    pM,_=body('M',1.8); x,y,z=pM.T; H=wf[:,B.index('head')]>.35; H[13380:]=False
+    lim=1.612+(.15-z)*.53; barba=sm(0,.008,lim-y)*sm(.052,.07,z)*sm(1.545,1.556,y); bocaE=(x/.03)**2+((y-1.613)/.0125)**2; fuera=np.where(z>.125,sm(.8,1.35,bocaE),1); barba*=fuera*(np.abs(x)<.085)
+    big=sm(.043,.034,np.abs(x))*sm(1.621,1.625,y)*sm(1.643,1.637,y)*(z>.12)*fuera; chiva=sm(.03,.022,np.abs(x))*sm(1.609,1.604,y)*sm(1.55,1.56,y)*(z>.09)
+    hl=np.interp(z,[-.02,.04,.062,.13],[1.60,1.685,1.72,1.752]); cab=sm(-.002,.01,y-hl)*(~((np.abs(x)>.076)&(y<1.71)&(z>-.02)&(z<.075)))
+    G['pel']=b64(np.round(np.stack([barba,big,chiva,cab],1)*H[:,None]*255).astype('u1')[vi])
     for s,h in [('M',1.80),('F',1.69)]:
-        p,k=body(s,h); J={n:p[v].mean(0) for n,v in m['joints'].items()}; j=lambda n,e='head':J[f'{n}____{e}']
-        bn={}
-        def sd(S):
-            f=lambda x:x+'.'+S
-            fA=np.mean([j(f(f'finger{i}-1')) for i in range(2,6)],0); fB=np.mean([j(f(f'finger{i}-2')) for i in range(2,6)],0); fT=np.mean([j(f(f'finger{i}-3'),'tail') for i in range(2,6)],0)
-            return {'clav'+S:(j(f('clavicle')),j(f('upperarm01'))),'uarm'+S:(j(f('upperarm01')),j(f('lowerarm01'))),'farm'+S:(j(f('lowerarm01')),j(f('wrist'))),'hand'+S:(j(f('wrist')),fA),'fa'+S:(fA,fB),'fb'+S:(fB,fT),'th'+S:(j(f('finger1-1')),j(f('finger1-3'),'tail')),'thigh'+S:(j(f('upperleg01')),j(f('lowerleg01'))),'shin'+S:(j(f('lowerleg01')),j(f('foot'))),'foot'+S:(j(f('foot')),j(f('foot'),'tail'))}
-        bn=dict(pelvis=(j('spine05'),j('spine04')),sp1=(j('spine04'),j('spine02')),sp2=(j('spine02'),j('spine01')),chest=(j('spine01'),j('neck01')),neck=(j('neck01'),j('head')),head=(j('head'),j('head','tail')),**sd('L'),**sd('R'))
-        n=nrm(p,fv); arm=np.full(19158,-.4); leg=np.full(19158,-.4)
+        g='male' if s=='M' else 'female'; p,k=body(s,h); j=lambda n,e='head':p[m['joints'][f'{n}____{e}']].mean(0)
+        ju={k_:p[v[0]].mean(0) for k_,v in bn.items()}; arm=np.full(19158,-.4); leg=np.full(19158,-.4)
         for S in 'LR':
             for A_,c0,c1,c2,ws in [(arm,'uarm','farm','hand',['clav','uarm','farm','hand','fa','fb','th']),(leg,'thigh','shin','foot',['thigh','shin','foot'])]:
-                W=wf[:,[B.index(x+S) for x in ws]].sum(1); x0,x1,x2=[bn[c+S][0] for c in (c0,c1,c2)]
-                t1=((p-x0)@(x1-x0))/((x1-x0)@(x1-x0)); t2=((p-x1)@(x2-x1))/((x2-x1)@(x2-x1)); u=np.where(t1+0<1,np.minimum(t1,1)*.5,.5+.5*np.maximum(t2,0)); u=np.where(t1>.9,np.maximum(u,.5+.5*t2),u)
+                W=wf[:,[B.index(q_+S) for q_ in ws]].sum(1); x0,x1,x2=[ju[c+S] for c in (c0,c1,c2)]
+                t1=((p-x0)@(x1-x0))/((x1-x0)@(x1-x0)); t2=((p-x1)@(x2-x1))/((x2-x1)@(x2-x1)); u=np.where(t1<1,np.minimum(t1,1)*.5,.5+.5*np.maximum(t2,0)); u=np.where(t1>.9,np.maximum(u,.5+.5*t2),u)
                 sel=W>.02; A_[sel]=np.maximum(A_[sel],np.where(W[sel]>.5,u[sel],np.minimum(u[sel],.12*W[sel])-.02))
-        ny=bn['neck'][0][1]; nk=(p[:,1]-ny)/.1; nk[arm>.02]=-1
+        nk=(y-j('neck01')[1]*(1 if s=='M' else 0)-(0 if s=='M' else 1.544))/.1 if s=='M' else (p[:,1]-j('neck01')[1])/.1; nk=nk.copy(); nk[arm>.02]=-1
         zone=np.round((np.stack([arm,leg,nk.clip(-1,1.5)],1).clip(-1,1.5)+1)/2.5*255).astype('u1')
-        # bermuda: región de cadera y muslo, separada y alisada
-        hip=bn['thighL'][0][1]; ok=(wf[:,[B.index(x) for x in('pelvis','thighL','thighR','sp1')]].sum(1)>.5)&(leg<.41)&(p[:,1]<hip+.075)
-        f=fv[ok[fv].all(1)]; sh=p+n*(.007+.02*np.clip(leg,0,.42)[:,None]/.42); idx=np.unique(f); inS=np.zeros(19158,bool); inS[idx]=1; e=E_[inS[E_].all(1)]
-        cnt=np.zeros(19158); np.add.at(cnt,e.ravel(),1)
-        for it in range(14):
-            acc=np.zeros_like(sh); np.add.at(acc,e[:,0],sh[e[:,1]]); np.add.at(acc,e[:,1],sh[e[:,0]]); av=acc/np.maximum(cnt,1)[:,None]; sh[idx]=sh[idx]*.5+av[idx]*.5
-            d=((sh-p)*n).sum(1); push=np.maximum(0,.006-d); sh[idx]+=(n*push[:,None])[idx]
-        nn=nrm(sh,f); ren=np.full(19158,-1); ren[idx]=np.arange(len(idx)); sx=sh[idx]
-        shorts=dict(p=b64(q16(sx)),n=b64(np.round(nn[idx]*127).astype('i1')),u=b64(np.round(np.stack([(sx[:,0]*1.4+np.where(nn[idx][:,2]>0,.25,.75))%1,(sx[:,1]-hip+.4)*1.6],1).clip(0,1)*65535).astype('<u2')),i=b64(tri(ren[f]).astype('<u2')),si=b64(top[idx].astype('u1')),sw=b64(np.round(tw[idx]*255).astype('u1')))
-        G['body'][s]=dict(p=b64(q16(p[vi])),n=b64(np.round(n[vi]*127).astype('i1')),z=b64(zone[vi]),j={k:[[round(float(c),4) for c in e] for e in v] for k,v in bn.items()},shorts=shorts,eyes=fit('eyes_low-poly',p),brow=fit('eyebrows_eyebrow0'+('01' if s=='M' else '06'),p),hair={h:fit('hair_'+h,p) for h in HAIR})
-    for h in HAIR: G['tex']['hair_'+h]=img(f'textures/hair_{h}_dye.png',512,72,True)
-    for r in ['caucasian','asian','african']:
-        for s,g in [('M','male'),('F','female')]: G['tex'][f'skin_{r}_{s}']=img(f'web/textures/skin_young_{r}_{g}.jpg',1024,82)
-    G['tex']['eyes']=img('textures/eyes_brown.png',256,80,True)
-    G['tex']['browM']=img('textures/eyebrows_eyebrow001.png',256,70,True); G['tex']['browF']=img('textures/eyebrows_eyebrow006.png',256,70,True)
-    s='// Cuerpos, cabello y pieles derivados de MakeHuman (CC0 1.0). Generado por herramientas/conv.py\nwindow.GENTE='+json.dumps(G,separators=(',',':'))+';\n'
-    open('gente.js','w').write(s); print(len(s)/1e6,'MB', len(vi), {k:len(v)//1000 for k,v in G['tex'].items()})
+        hip=ju['thighL'][1]; ok=(wf[:,[B.index(q_) for q_ in('pelvis','thighL','thighR','sp1')]].sum(1)>.5)&(leg<.41)&(p[:,1]<hip+.075); ok[13380:]=False
+        f=fv[ok[fv].all(1)]; idx=np.unique(f); inS=np.zeros(19158,bool); inS[idx]=1; e=E_[inS[E_].all(1)]; ren=np.full(19158,-1); ren[idx]=np.arange(len(idx))
+        G['body'][s]=dict(p=b64(np.round(p*9000).astype('<i2')),h=h,k=float(k),z=b64(zone[vi]),sv=b64(idx.astype('<u2')),si=b64(tri(ren[f]).astype('<u2')),se=b64(ren[e].astype('<u2')))
+        b0=sum(macro(g,'young',a_)*w_ for a_,w_ in ([('maxmuscle-averageweight',.5),('averagemuscle-averageweight',.2),('maxmuscle-minweight',.3)] if s=='M' else [('maxmuscle-averageweight',.35),('averagemuscle-averageweight',.35),('averagemuscle-minweight',.3)]))
+        rm=sum(tgt(f'macrodetails_{r}-{g}-young') for r in('african','asian','caucasian'))/3
+        D=dict(viejo=macro(g,'old','averagemuscle-averageweight')-macro(g,'young','averagemuscle-averageweight')+tgt(f'macrodetails_caucasian-{g}-old')-tgt(f'macrodetails_caucasian-{g}-young'),musculo=macro(g,'young','maxmuscle-averageweight')-b0,flaco=macro(g,'young','averagemuscle-minweight')-b0,gordo=macro(g,'young','averagemuscle-maxweight')-b0,
+          africano=tgt(f'macrodetails_african-{g}-young')-rm,asiatico=tgt(f'macrodetails_asian-{g}-young')-rm,caucasico=tgt(f'macrodetails_caucasian-{g}-young')-rm)
+        G['m'][s]={k_:spr(v_) for k_,v_ in D.items()}
+    def par(n):
+        if not n: return None
+        return spr(sum(tgt(n.replace('*',c)) for c in 'lr') if '*' in n else tgt(n))
+    for k_,v_ in CARA.items(): G['f'][k_]=[par(v_[0]),par(v_[1])]
+    G['ojos']=refs('eyes_low-poly'); G['cejaM']=refs('eyebrows_eyebrow001'); G['cejaF']=refs('eyebrows_eyebrow006'); G['pest']=refs('eyelashes_eyelashes02'); G['fedora']=refs('hat_fedora_cocked')
+    for h in HAIR: G['hair'][h]=refs('hair_'+h)
+    for k_,f_ in ROPA.items():
+        G['ropa'][k_]=refs(f_); M=mt['proxies/'+f_+'.pack']; d=M['diffuse']; al=M['alpha']!='opaque'; tx('ropa_'+k_,'textures/'+d,1024,82,al); G['ropa'][k_]['a']=al
+    M=mt['proxies/hat_fedora_cocked.pack']; tx('ropa_fedora','textures/'+M['diffuse'],512,82)
+    s="// Cuerpos, rostros, cabello y ropa derivados de MakeHuman (CC0 1.0). Generado por herramientas/conv.py\nwindow.GENTE="+json.dumps(G,separators=(',',':'))+';\n'
+    open('gente.js','w').write(s); print('gente.js',len(s),'tex',tot,len(os.listdir('tex')))
 if __name__=='__main__': out()

@@ -69,7 +69,28 @@ let R;
 try { R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' }); }
 catch (e) { $('menu').innerHTML = '<div><h2>No se pudo iniciar el 3D</h2><p>Este navegador tiene WebGL desactivado. Actívalo o abre el juego en otro navegador.</p></div>'; throw e; }
 R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
-const dprM = () => Math.min(devicePixelRatio || 1, [1, 1.6, 2][save.cal]); let dpr = dprM();
+const dprM = () => save.cal === 3 ? Math.min(3840 / Math.max(innerWidth, innerHeight), 2160 / Math.min(innerWidth, innerHeight)) : Math.min(devicePixelRatio || 1, [1, 1.6, 2][save.cal]); let dpr = dprM();
+/* Imagen final: escena HDR con suavizado de bordes, resplandor de luces y mapeo de tonos */
+const post = (() => {
+  const T = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, type: THREE.HalfFloatType, format: THREE.RGBAFormat }, D0 = { ...T, depthBuffer: false }, oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene(), qd = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); qd.frustumCulled = false; sc.add(qd); let A = null, B = [], w = 0, h = 0;
+  const vs = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', mk = (u, f) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: 'varying vec2 u;' + f, depthTest: false, depthWrite: false });
+  const br = mk({ t: { value: null }, p: { value: new THREE.Vector2() } }, 'uniform sampler2D t;uniform vec2 p;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);c+=min(texture2D(t,u+o*p).rgb,vec3(20.));}c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(1.1,2.6,l),1.);}');
+  const bl = mk({ t: { value: null }, d: { value: new THREE.Vector2() } }, 'uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,u).rgb*.227;c+=(texture2D(t,u+d*1.385).rgb+texture2D(t,u-d*1.385).rgb)*.316;c+=(texture2D(t,u+d*3.231).rgb+texture2D(t,u-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}');
+  const fi = mk({ t: { value: null }, a: { value: null }, b: { value: null }, p: { value: new THREE.Vector2() } }, `uniform sampler2D t,a,b;uniform vec2 p;void main(){vec3 c=texture2D(t,u).rgb,n=(texture2D(t,u+vec2(p.x,0.)).rgb+texture2D(t,u-vec2(p.x,0.)).rgb+texture2D(t,u+vec2(0.,p.y)).rgb+texture2D(t,u-vec2(0.,p.y)).rgb)*.25;
+    c=max(c+clamp(c-n,-.12,.12)*.35,0.);c+=texture2D(a,u).rgb*.16+texture2D(b,u).rgb*.2;vec2 v=u-.5;c*=1.-dot(v,v)*.42;gl_FragColor=vec4(c,1.);
+    #include <tonemapping_fragment>
+    #include <encodings_fragment>
+  }`);
+  const paso = (m, o) => { qd.material = m; R.setRenderTarget(o); R.render(sc, oc); };
+  return (s, c) => {
+    if (!save.cal || !R.capabilities.isWebGL2) return R.render(s, c); const W = R.domElement.width, H = R.domElement.height;
+    if (!A || W !== w || H !== h) { [A, ...B].forEach(x => x && x.dispose()); w = W; h = H; A = new THREE.WebGLMultisampleRenderTarget(W, H, T); A.samples = 4; B = [4, 4, 12, 12].map(k => new THREE.WebGLRenderTarget(Math.ceil(W / k), Math.ceil(H / k), D0)); }
+    const tm = R.toneMapping; R.toneMapping = THREE.NoToneMapping; R.setRenderTarget(A); R.clear(); R.render(s, c); const am = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false;
+    br.uniforms.t.value = A.texture; br.uniforms.p.value.set(1 / W, 1 / H); paso(br, B[0]);
+    const d = (i, o, x, y) => { bl.uniforms.t.value = B[i].texture; bl.uniforms.d.value.set(x / B[o].width, y / B[o].height); paso(bl, B[o]); }; d(0, 1, 1, 0); d(1, 0, 0, 1); d(0, 2, 1, 0); d(2, 3, 0, 1); d(3, 2, 1.6, 0); d(2, 3, 0, 1.6);
+    R.toneMapping = tm; fi.uniforms.t.value = A.texture; fi.uniforms.a.value = B[0].texture; fi.uniforms.b.value = B[3].texture; fi.uniforms.p.value.set(1 / W, 1 / H); paso(fi, null); R.shadowMap.autoUpdate = am;
+  };
+})();
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, .1, 3000);
 const C = () => new THREE.Color(), Y = v3(0, 1, 0);
 const U = { t: { value: 0 }, xc: { value: 0 }, H: { value: 4 }, vie: { value: .3 }, nub: { value: .5 }, sun: { value: v3(0, 1, 0) }, sunC: { value: C() }, top: { value: C() }, hor: { value: C() }, deep: { value: C() }, mid: { value: C() }, glow: { value: C() }, land: { value: C() }, px: { value: 1 } };
@@ -78,12 +99,12 @@ function burst(n, p, sp, size = .5) { for (let i = 0; i < n * 2.4; i++) { const 
 /* ---------- Luces y surfista ---------- */
 const hemi = new THREE.HemisphereLight(0xffffff, 0x3f8f98, .35), dl = new THREE.DirectionalLight(0xffffff, 1.6); scene.add(hemi, dl, dl.target);
 dl.castShadow = true; dl.shadow.mapSize.set(1024, 1024); { const c = dl.shadow.camera; c.left = c.bottom = -5; c.right = c.top = 5; c.near = 1; c.far = 90; } dl.shadow.bias = -.0006; dl.shadow.normalBias = .015;
-Surfista.aniso(Math.min(8, R.capabilities.getMaxAnisotropy()));
+Surfista.aniso(Math.min(16, R.capabilities.getMaxAnisotropy()));
 const rider = new Surfista.Rider(save.r), man = rider.g; scene.add(man);
 let TB = Surfista.TABLA[rider.cfg.tabla];
 function setPose(dt) {
   const air = S.st === 'air', sw = S.sw ? -1 : 1, up = v3(0, 1, 0).applyQuaternion(man.quaternion.clone().invert()), gr = air && S.grab > 0;
-  rider.pose({ dx: sw, ws: -sw, up, l: -S.turn * sw, air, g: gr, gt: S.gt, tube: S.tube, hand: I.act, wipe: S.st === 'wipe', est: S.est > 0, spin: air ? clamp(S.rv * .16, -1, 1) : clamp(S.sl || 0, -1, 1) * -.8, c: S.st === 'wipe' ? .3 : air ? (gr ? .95 : .58) : S.flo ? .6 : S.tube ? .82 : S.est ? .12 : clamp(.42 + S.charge * .5 + (I.up ? .16 * (1 + Math.sin(U.t.value * 5) * .5) : 0) + Math.abs(S.turn) * .3 + (S.t < .35 && S.cae ? .4 : 0), 0, 1), fast: 10 }, dt);
+  rider.pose({ dx: sw, ws: -sw, up, l: -S.turn * sw, air, g: gr, gt: S.gt, tube: S.tube, hand: I.act, wipe: S.st === 'wipe', est: S.est > 0 || air && S.aE > 0 && I.est && !I.act || S.fe > 0, nar: S.nar > 0, spin: air ? clamp(S.rv * .16, -1, 1) : clamp(S.sl || 0, -1, 1) * -.8, c: S.st === 'wipe' ? .3 : air ? (gr ? .95 : .58) : S.bol ? 1 : S.nar ? .2 : S.flo ? .6 : S.tube ? .82 : S.est ? .12 : clamp(.42 + S.charge * .5 + (I.up ? .16 * (1 + Math.sin(U.t.value * 5) * .5) : 0) + Math.abs(S.turn) * .3 + (S.t < .35 && S.cae ? .4 : 0), 0, 1), fast: 10 }, dt);
 }
 
 /* ---------- Estado y física ---------- */
@@ -91,7 +112,7 @@ const I = { x: 0, up: 0, down: 0, act: 0, sp: 0, flo: 0, der: 0, est: 0 };
 let L = LV[1], lvl = 1, mode = 'menu', S = {}, xc = 0, T = 0, tl = HEAT, score = 0, spec = 0, combo = [], comboT = 0, comboLost = 0, stats = {}, shake = 0, banked = 0;
 let palA = '', forA = '';
 const flags = () => ({ tube: 0, air: 0, spin: 0, combo: 0, wipes: 0 });
-function spawn() { S = { st: 'face', x: xc + 11, v: 5, th: 0, sp: L.c * 1.15, turn: 0, charge: 0, tube: 0, tubeT: 0, sw: 0, flo: 0, der: 0, sl: 0, est: 0, cae: 0, rot: 0, rv: 0, grab: 0, gT: 0, gt: 0, fl: 0, flip: 0, hi: 0, topT: 9, cut: 0, safe: 1.2, vz: 0, vy: 0, y: 0, z: 0, t: 0 }; trail = []; Object.assign(S, pick()); man.visible = true; rider.board.position.set(0, 0, 0); rider.board.rotation.set(0, 0, 0); }
+function spawn() { S = { st: 'face', x: xc + 11, v: 5, th: 0, sp: L.c * 1.15, turn: 0, charge: 0, tube: 0, tubeT: 0, sw: 0, flo: 0, der: 0, sl: 0, est: 0, nar: 0, bol: 0, tr: 0, man: 0, bf: 0, bt: 0, aE: 0, fe: 0, spP: 1, cae: 0, rot: 0, rv: 0, grab: 0, gT: 0, gt: 0, fl: 0, flip: 0, hi: 0, topT: 9, cut: 0, safe: 1.2, vz: 0, vy: 0, y: 0, z: 0, t: 0 }; trail = []; Object.assign(S, pick()); man.visible = true; rider.board.position.set(0, 0, 0); rider.board.rotation.set(0, 0, 0); }
 const pick = () => { const s = surf(S.x - xc, S.v); return { y: s.y, z: s.z }; };
 function start(i, m) { lvl = i; L = LV[i]; mode = m; xc = 0; T = 0; tl = HEAT; score = 0; spec = 0; combo = []; comboT = 0; stats = flags(); banked = 0;
   if (i === 4) Object.assign(L, save.ola); const p = PAL[L.pal];
@@ -108,7 +129,16 @@ function wipe(why) {
   if (S.st === 'wipe') return; S.st = 'wipe'; S.t = 0; S.tube = 0; stats.wipes++; comboLost = combo.length ? 1.6 : 0; comboT = 0; spec *= .5; shake = calm ? 0 : 1;
   burst(120, { x: S.x, y: S.y, z: S.z }, 5, .8); if (mode === 'play') { say(why); sfx('wipe'); }
 }
-const GN = ['Agarre al canto', 'Agarre de punta', 'Agarre de cola', 'Agarre de talón'];
+const GN = ['Agarre al canto', 'Agarre de punta', 'Agarre de cola', 'Agarre de talón', 'Agarre doble', 'Sin manos', 'Agarre cruzado', 'Agarre estirado'];
+const EN = ['', 'Mortal', 'Tornillo', 'Mortal al frente', 'Doble mortal', 'Remolino', 'Tornillo inverso'], EP = [0, 2600, 3000, 2800, 4200, 3400, 3200], EA = [null, [0, 0, 1], [1, 0, 0], [0, 0, -1], [0, 0, 1], [.78, .62, 0], [-1, 0, 0]], EV = [0, 1, 1, 1, 2, 1, 1], ED = [0, .85, .85, .85, 1.3, .95, .85];
+const BF = ['', 'Tabla giratoria', 'Tabla inversa', 'Tabla en trompo'], BP = [0, 520, 640, 780];
+/* Catálogo: nombre, cómo se hace (las teclas se escriben con su nombre interno entre llaves) */
+const TRU = {
+  Pared: [['Golpe al labio', 'Sube a la cresta y baja'], ['Golpe vertical', 'Llega a la cresta casi recto y baja'], ['Cola al aire', '{der} al golpear el labio'], ['Corte de regreso', '{down} + {left}, luego {right}'], ['Rebote en la espuma', 'Corte de regreso junto a la espuma'], ['Derrape', '{der} al girar'], ['Trompo', '{sp} en la pared, usa un tercio de la barra'], ['Flotante', '{flo} en la cresta'], ['Flotante con estilo', '{flo} + {est} en la cresta'], ['Estilo', 'Mantén {est}'], ['Paseo a la punta', '{est} + {up}, vale doble con Longboard'], ['Bola', '{est} + {down}']],
+  Tubo: [['Tubo', 'Frena y deja que la ola te cubra'], ['Estilo en el tubo', '{est} dentro'], ['Mano en la pared', '{act} dentro'], ['Trompo en el tubo', '{sp} dentro']],
+  Aire: [['Aéreo', 'Sal por el labio con velocidad'], ['Giro 180 a 1080', '{left} o {right}'], [GN[0], '{act}'], [GN[1], '{act} + {up}'], [GN[2], '{act} + {down}'], [GN[3], '{act} + {flo}'], [GN[4], '{act} + {der}'], [GN[5], '{act} + {est}'], [GN[6], '{act} + {flo} + {down}'], [GN[7], '{act} + {flo} + {up}'], [BF[1], '{der}'], [BF[2], '{der} + {down}'], [BF[3], '{der} + {up}'], ['Pose en el aire', '{est}'], ['Giro con agarre', 'Agarre y giro de 360 o más']],
+  'Especial, con la barra llena': [[EN[1], '{sp}'], [EN[2], '{sp} + {down}'], [EN[3], '{sp} + {up}'], [EN[4], '{sp} + {flo}, pide mucha altura'], [EN[5], '{sp} + {est}'], [EN[6], '{sp} + {der}']]
+};
 function step(dt) {
   T += dt; xc += (L.c + Math.sin(T * .37) * L.c * .07 + Math.sin(T * .9) * L.c * .04 + (S.tube ? clamp(S.tubeT - 4, 0, 4) * 1.2 : 0)) * dt; const q = S.x - xc; S.safe -= dt;
   if (S.st === 'face') {
@@ -116,7 +146,14 @@ function step(dt) {
     // dirección: con mando libre la tabla busca sola la media pared
     const der = I.der && Math.abs(I.x) > .3 && S.sp > 8 && !tube; if (der) { S.der += dt; S.sp -= 3.5 * dt; } else if (S.der) { if (S.der > .3) { trick('Derrape', 160 + Math.min(S.der, 1.2) * 280); burst(40, S, 5); } S.der = 0; }
     S.sl += ((der ? I.x : 0) - S.sl) * Math.min(1, dt * 8);
-    if (I.est && !S.flo) S.est += dt; else { if (S.est > .5) trick(tube ? 'Estilo en el tubo' : 'Estilo', (tube ? 220 : 90) + Math.min(S.est, 2.5) * (tube ? 260 : 110)); S.est = 0; }
+    const nar = I.est && I.up && !tube && !S.flo && Math.abs(I.x) < .3, bol = I.est && I.down && !S.flo;
+    if (nar) S.nar += dt; else { if (S.nar > .6) trick('Paseo a la punta', (150 + Math.min(S.nar, 3) * 230) * (rider.cfg.tabla === 2 ? 2 : 1)); S.nar = 0; }
+    if (bol) S.bol += dt; else { if (S.bol > .5) trick('Bola', 120 + Math.min(S.bol, 2.5) * 130); S.bol = 0; }
+    if (tube && I.act) S.man += dt; else { if (S.man > .5) trick('Mano en la pared', 160 + Math.min(S.man, 3) * 190); S.man = 0; }
+    if (I.sp && !S.spP && !S.tr && spec >= .34 && !S.flo) { S.tr = .001; spec -= .34; if (mode === 'play') sfx('tube'); } S.spP = I.sp;
+    if (S.tr) { S.tr += dt / .75; if (S.tr >= 1) { S.tr = 0; trick(tube ? 'Trompo en el tubo' : 'Trompo', tube ? 1300 : 650); burst(40, S, 5); } }
+    if (I.est && S.flo) S.fe += dt;
+    if (I.est && !S.flo && !nar && !bol) S.est += dt; else { if (S.est > .5) trick(tube ? 'Estilo en el tubo' : 'Estilo', (tube ? 220 : 90) + Math.min(S.est, 2.5) * (tube ? 260 : 110)); S.est = 0; }
     const rate = 3 * TB.g * (1 - .25 * S.charge) * (der ? 1.4 : 1) * (S.est ? .55 : 1); S.turn += (I.x - S.turn) * Math.min(1, dt * 9);
     if (Math.abs(I.x) > .15) S.th += S.turn * rate * dt; else S.th += (clamp((5 - S.v) * .3, -.5, .5) - S.th) * Math.min(1, dt * 2.6);
     // mantener ← lleva al ángulo de despegue; ↓ + ← permite el corte de regreso
@@ -130,7 +167,7 @@ function step(dt) {
     S.v += vs / s.len * dt; if (S.t < 9) S.t += dt;
     // flotante sobre la cresta
     if (I.flo && !tube && (S.flo || S.v > 6.2) && S.sp > L.c * .72 && S.flo < 3) { S.flo += dt; S.v += (8.3 - S.v) * Math.min(1, dt * 7); S.th += (0 - S.th) * Math.min(1, dt * 9); S.sp -= 1.1 * dt; S.hi = 0; if (Math.random() < dt * 50) emit(S.x - .5, S.y, S.z, rnd(1, 4), rnd(1, 3), rnd(0, 3), rnd(.4, .9), .7); }
-    else if (S.flo) { if (S.flo > .4) trick('Flotante ' + S.flo.toFixed(1) + ' s', 160 + S.flo * 330); S.flo = 0; S.v = 6.7; S.th = -.75; S.hi = 0; burst(40, S, 4); }
+    else if (S.flo) { if (S.flo > .4) trick((S.fe > .4 ? 'Flotante con estilo ' : 'Flotante ') + S.flo.toFixed(1) + ' s', 160 + S.flo * 330 + Math.min(S.fe, 3) * 220); S.flo = S.fe = 0; S.v = 6.7; S.th = -.75; S.hi = 0; burst(40, S, 4); }
     if (S.v < 2.35) { S.v = 2.35; S.th = Math.max(S.th, 0); S.sp -= 5 * dt; }
     S.charge = clamp(S.charge + (I.act ? dt * 1.6 : -dt * 4), 0, 1);
     // tubo
@@ -140,14 +177,14 @@ function step(dt) {
       if (q < -14 && S.safe < 0) return wipe('Te alcanzó la espuma');
     } else if (S.tube) { S.tube = 0; if (S.tubeT > .45) { trick('Tubo ' + S.tubeT.toFixed(1) + ' s', 250 + S.tubeT * 420); burst(40, S, 4); } }
     // maniobras de labio y corte de regreso
-    if (S.v > 6 && S.th > .5) { S.hi = 1; S.topT = 0; } S.topT += dt;
-    if (S.hi && S.th < -.12 && !tube) { S.hi = 0; if (S.topT < .9) { trick('Golpe al labio', 160 + S.sp * 14); burst(60, S, 6, .55); shake = calm ? 0 : .25; } }
+    if (S.v > 6 && S.th > .5) { if (!S.hi) S.hiM = 0; S.hi = 1; S.topT = 0; S.hiM = Math.max(S.hiM, S.th); } S.topT += dt;
+    if (S.hi && S.th < -.12 && !tube) { S.hi = 0; if (S.topT < .9) { { const ca = I.der, ve = S.hiM > 1.02; trick(ca ? 'Cola al aire' : ve ? 'Golpe vertical' : 'Golpe al labio', (ca ? 420 : ve ? 240 : 160) + S.sp * 14); } burst(60, S, 6, .55); shake = calm ? 0 : .25; } }
     if (S.topT > 1.2) S.hi = 0;
-    if (S.th > 1.9) S.cut = 1; if (S.cut && S.th < .7) { S.cut = 0; trick('Corte de regreso', 420); burst(50, S, 5); }
+    if (S.th > 1.9) S.cut = 1; if (S.cut && S.th < .7) { S.cut = 0; trick('Corte de regreso', 420); if (q < 3) trick('Rebote en la espuma', 520); burst(50, S, 5); }
     // despegue
     if (S.v > 7 && !tube && !S.flo) {
       vs = S.sp * Math.sin(S.th);
-      if (vs > 4.2) { S.st = 'air'; S.t = 0; S.vy = Math.min(12.5, 1.6 + (vs * .74 + S.charge * 2.8) * TB.a); S.vx = Math.max(S.sp * Math.cos(S.th), L.c * .97); S.rot = 0; S.rv = 0; S.gT = 0; S.gs = {}; S.fl = 0; S.flip = 0; S.y0 = S.y; S.top = 0; S.charge = 0; S.hi = 0; S.cut = 0; burst(50, S, 5); if (mode === 'play') sfx('air'); }
+      if (vs > 4.2) { S.st = 'air'; S.t = 0; S.vy = Math.min(12.5, 1.6 + (vs * .74 + S.charge * 2.8) * TB.a); S.vx = Math.max(S.sp * Math.cos(S.th), L.c * .97); S.rot = 0; S.rv = 0; S.gT = 0; S.gs = {}; S.fl = 0; S.flip = 0; S.bf = S.bt = S.aE = S.nar = S.bol = S.man = S.tr = S.est = 0; S.y0 = S.y; S.top = 0; S.charge = 0; S.hi = 0; S.cut = 0; burst(50, S, 5); if (mode === 'play') sfx('air'); }
       else { S.v = 7; S.th -= dt * 6; }
     }
     if (S.st === 'face') Object.assign(S, pick());
@@ -156,9 +193,11 @@ function step(dt) {
     S.t += dt; S.vy -= 13 * dt; S.y += S.vy * dt; S.x += S.vx * dt; const s = surf(q, 5.2); S.z += (s.z + .3 - S.z) * Math.min(1, dt * 1.8); S.top = Math.max(S.top, S.y - S.y0);
     S.rv += (I.x * 6.6 - S.rv) * Math.min(1, dt * 7); S.rot += S.rv * dt;
     if (Math.abs(I.x) < .15) { const e = Math.round(S.rot / Math.PI) * Math.PI - S.rot; S.rot += e * Math.min(1, dt * 3.5); }
-    if (I.act && S.t > .12) { S.gt = I.flo ? 3 : I.up ? 1 : I.down ? 2 : 0; S.grab = 1; S.gT += dt; S.gs[S.gt] = (S.gs[S.gt] || 0) + dt; } else S.grab = 0;
-    if (I.sp && spec >= 1 && !S.fl) { S.fl = I.down ? 2 : 1; spec = 0; if (mode === 'play') { say(S.fl === 2 ? '¡Tornillo!' : '¡Mortal!'); sfx('tube'); } }
-    if (S.fl && S.flip < 1) S.flip = Math.min(1, S.flip + dt / .85);
+    if (I.act && S.t > .12) { S.gt = I.flo ? (I.up ? 7 : I.down ? 6 : 3) : I.der ? 4 : I.est ? 5 : I.up ? 1 : I.down ? 2 : 0; S.grab = 1; S.gT += dt; S.gs[S.gt] = (S.gs[S.gt] || 0) + dt; } else S.grab = 0;
+    if (I.sp && spec >= 1 && !S.fl) { S.fl = I.flo ? 4 : I.est ? 5 : I.der ? 6 : I.down ? 2 : I.up ? 3 : 1; spec = 0; if (mode === 'play') { say('¡' + EN[S.fl] + '!'); sfx('tube'); } }
+    if (I.der && !I.act && !I.sp && !S.bf && S.t > .1 && !S.fl) { S.bf = I.up ? 3 : I.down ? 2 : 1; S.bt = 0; } if (S.bf && S.bt < 1) S.bt = Math.min(1, S.bt + dt / .6);
+    if (I.est && !I.act && !S.fl) S.aE += dt;
+    if (S.fl && S.flip < 1) S.flip = Math.min(1, S.flip + dt / ED[S.fl]);
     if (S.vy < 0 && S.y <= s.y + .05) land(q);
   } else {
     S.t += dt; S.x += L.c * .5 * dt * Math.max(0, 1 - S.t); if (S.t > .25) S.y = Math.max(.1, S.y - dt * 3); if (S.t > 1.9) { combo = []; spawn(); }
@@ -178,14 +217,16 @@ function land(q) {
   S.grab && (S.late = 1); const late = I.act && S.gT > .15 && S.grab;
   if (q < -2.5) return wipe('Caíste detrás del labio');
   if (S.fl && S.flip < .9) return wipe('Mortal incompleto');
+  if (S.bf && S.bt < .85) return wipe('La tabla no terminó de girar');
   if (err > 62 * TB.e) return wipe('Tabla cruzada');
   if (late && err > 30) return wipe('Soltaste tarde');
   const deg = Math.abs(n) * 180, clean = err < 32 * TB.e && !late; stats.air = Math.max(stats.air, S.top); stats.spin = Math.max(stats.spin, deg);
-  if (S.fl) trick(S.fl === 2 ? 'Tornillo' : 'Mortal', S.fl === 2 ? 3000 : 2600);
+  if (S.fl) trick(EN[S.fl], EP[S.fl]); if (S.bf) trick(BF[S.bf], BP[S.bf]); if (S.aE > .3) trick('Pose en el aire', 140 + S.aE * 380);
   for (const g in S.gs) if (S.gs[g] > .15) trick(GN[g], 150 + S.gs[g] * 420);
-  if (deg) trick('Giro ' + deg, [0, 220, 560, 1000, 1700, 2600, 3600][Math.min(6, Math.abs(n))]); else if (!S.gT && !S.fl) trick('Aéreo', 90 + S.top * 40);
-  if (clean && (deg || S.fl)) trick('Caída limpia', 200);
-  if (n % 2) S.sw = S.sw ? 0 : 1; S.rot = 0; S.st = 'face'; S.tube = 0; S.v = 5.2; S.th = -.45; S.turn = 0; S.grab = 0; S.flip = 0; S.fl = 0; S.safe = .8; S.t = 0; S.cae = 1; S.flo = S.der = S.est = S.sl = 0;
+  if (deg) trick('Giro ' + deg, [0, 220, 560, 1000, 1700, 2600, 3600][Math.min(6, Math.abs(n))]); else if (!S.gT && !S.fl && !S.bf) trick('Aéreo', 90 + S.top * 40);
+  if (S.gT > .4 && deg >= 360) trick('Giro con agarre', 350 + deg);
+  if (clean && (deg || S.fl || S.bf)) trick('Caída limpia', 200);
+  if (n % 2) S.sw = S.sw ? 0 : 1; S.rot = 0; S.st = 'face'; S.tube = 0; S.v = 5.2; S.th = -.45; S.turn = 0; S.grab = 0; S.flip = 0; S.fl = 0; S.safe = .8; S.t = 0; S.cae = 1; S.flo = S.der = S.est = S.sl = S.nar = S.bol = S.tr = S.man = S.bf = S.bt = S.aE = S.fe = 0; S.spP = 1;
   S.sp = Math.max(L.c * (clean ? 1.3 : .95), S.vx); burst(70, S, 5, .6); shake = calm ? 0 : .35; if (mode === 'play') { sfx('land'); if (!clean) say('Caída justa'); }
 }
 
@@ -214,7 +255,9 @@ function draw(dt) {
   basis.slerp(qa, 1 - Math.exp(-dt * (S.st === 'air' ? 5 : 14))); man.quaternion.copy(basis);
   man.quaternion.multiply(qb.setFromAxisAngle(Y, S.rot + (S.sw ? Math.PI : 0)));
   if (S.st === 'face' && Math.abs(S.sl) > .01) man.quaternion.multiply(qb.setFromAxisAngle(Y, S.sl * .75));
-  if (S.flip) man.quaternion.multiply(qb.setFromAxisAngle(S.fl === 2 ? v3(1, 0, 0) : v3(0, 0, 1), S.flip * Math.PI * 2 * (S.sw ? -1 : 1)));
+  if (S.flip) man.quaternion.multiply(qb.setFromAxisAngle(v3(...EA[S.fl]).normalize(), ss(0, 1, S.flip) * Math.PI * 2 * EV[S.fl] * (S.sw ? -1 : 1)));
+  if (S.tr) man.quaternion.multiply(qb.setFromAxisAngle(Y, ss(0, 1, S.tr) * Math.PI * 2));
+  if (S.st !== 'wipe') { const k = S.st === 'air' && S.bf && S.bt < 1 ? S.bt : 0, e = ss(0, 1, k) * Math.PI * 2; rider.board.position.y = -.34 * Math.sin(Math.PI * k); rider.board.rotation.set(S.bf < 3 ? e * (S.bf === 2 ? -1 : 1) : 0, S.bf === 3 ? e : 0, 0); }
   if (S.st === 'wipe') { const w = S.t; man.quaternion.multiply(qb.setFromEuler(new THREE.Euler(w * 5, w * 3, w * 6))); rider.board.position.set(-w * 1.5, w * 2.6 - w * w * 2, w * 1.9); rider.board.rotation.set(w * 4, w * 5, w * 3); if (w > .95) man.visible = false; }
   man.position.set(S.x, S.y, S.z).addScaledVector(n, S.st === 'face' ? .045 : 0); setPose(dt);
   // estela
@@ -242,7 +285,7 @@ function draw(dt) {
   cam.fov = lerp(por > 1 ? 70 : 56, 80, tc) + clamp((S.sp - L.c) * .8, 0, 8) * (1 - tc); cam.updateProjectionMatrix(); cam.lookAt(camL);
   mar.sky.position.copy(cam.position);
   dl.position.copy(U.sun.value).multiplyScalar(30).add(man.position); dl.position.z += 26; dl.target.position.copy(man.position);
-  mar.sombra(dl); R.render(scene, cam);
+  mar.sombra(dl); post(scene, cam);
 }
 
 /* ---------- Taller: vista del surfista ---------- */
@@ -255,7 +298,7 @@ function estudio(dt) {
   rider.pose({ dx: 1, ws: -1, up: v3(0, 1, 0), c: .4 + Math.sin(U.t.value * .9) * .12, l: Math.sin(U.t.value * .6) * .3, spin: 0 }, dt);
   const w = innerWidth > 800, d = tb ? 3.9 * Math.max(1, rider.S.L / 2) : giro.d * (w ? 1 : 1.5); cam.fov = 34; cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
   cam.position.set(Math.sin(giro.a) * Math.cos(giro.h) * d, (tb ? .55 : .75) + Math.sin(giro.h) * d, Math.cos(giro.a) * Math.cos(giro.h) * d); cam.lookAt(0, tb ? .55 : .75, 0);
-  if (w) cam.setViewOffset(innerWidth, innerHeight, -innerWidth * .19, 0, innerWidth, innerHeight); else cam.setViewOffset(innerWidth, innerHeight, 0, innerHeight * .24, innerWidth, innerHeight); R.render(est, cam); cam.clearViewOffset();
+  if (w) cam.setViewOffset(innerWidth, innerHeight, -innerWidth * .19, 0, innerWidth, innerHeight); else cam.setViewOffset(innerWidth, innerHeight, 0, innerHeight * .24, innerWidth, innerHeight); post(est, cam); cam.clearViewOffset();
 }
 { let px = null, py = 0; const c = $('c'); c.addEventListener('pointerdown', e => { if (ed) { px = e.clientX; py = e.clientY; c.setPointerCapture(e.pointerId); } }); c.addEventListener('pointermove', e => { if (ed && px !== null) { giro.a -= (e.clientX - px) * .009; giro.v = -(e.clientX - px) * .35; giro.h = clamp(giro.h + (e.clientY - py) * .005, -.05, 1.1); px = e.clientX; py = e.clientY; } }); addEventListener('pointerup', () => px = null); c.addEventListener('wheel', e => { if (ed) giro.d = clamp(giro.d * (1 + e.deltaY * .001), 2.2, 8); }, { passive: true }); }
 
@@ -300,9 +343,12 @@ function hud(dt) {
   let a = '', b = '';
   if (S.tube && S.tubeT > .3) { a = 'Tubo ' + S.tubeT.toFixed(1) + ' s'; }
   else if (S.flo > .2) a = 'Flotante ' + S.flo.toFixed(1) + ' s';
+  else if (S.tr) a = 'Trompo';
+  else if (S.nar > .2) a = 'Paseo a la punta';
+  else if (S.bol > .2) a = 'Bola';
   else if (S.der > .15) a = 'Derrape';
   else if (S.est > .3) a = 'Estilo';
-  else if (S.st === 'air') { const d = Math.floor((Math.abs(S.rot) * 57.3 + 20) / 180) * 180; a = [S.fl ? (S.fl === 2 ? 'Tornillo' : 'Mortal') : '', d ? 'Giro ' + d : '', S.grab ? GN[S.gt] : ''].filter(Boolean).join(' + '); }
+  else if (S.st === 'air') { const d = Math.floor((Math.abs(S.rot) * 57.3 + 20) / 180) * 180; a = [S.fl ? EN[S.fl] : '', S.bf ? BF[S.bf] : '', d ? 'Giro ' + d : '', S.grab ? GN[S.gt] : ''].filter(Boolean).join(' + '); }
   if (combo.length) { b = combo.slice(-4).map(c => c.n).join(' + '); if (!a) a = fmt(comboSum()) + ' × ' + String(comboMul()); }
   else if (!a && S.st === 'face' && S.x - xc > 30) b = 'Te alejaste del pico: frena';
   put(cb[0], a); put(cb[1], b);
@@ -350,42 +396,49 @@ function input() {
 }
 
 /* ---------- Taller: opciones ---------- */
-const O = Surfista.OPT, TAB = {
-  surfista: ['Surfista', [['Cuerpo', 'cuerpo'], ['Postura', 'postura'], ['Piel', 'piel'], ['Peinado', 'pelo'], ['Color de pelo', 'cPelo', 1], ['Ropa', 'traje'], ['Corte de licra o traje', 'corte'], ['Color principal', 'c1', 1], ['Color secundario', 'c2', 1], ['Estampado de bermuda', 'tela'], ['Fondo de bermuda', 'c3', 1], ['Dibujo de bermuda', 'c4', 1]]],
+const O = Surfista.OPT, EL = Surfista.ELENCO, CA = Surfista.CARA, TAB = {
+  elenco: ['Personajes', []],
+  surfista: ['Surfista', [['Cuerpo', 'cuerpo'], ['Postura', 'postura'], ['Edad', 'edad'], ['Físico', 'fisico'], ['Piel', 'piel'], ['Ojos', 'ojo'], ['Peinado', 'pelo'], ['Color de pelo', 'cPelo', 1], ['Barba', 'barba'], ['Sombrero', 'gorro'], ['Ropa', 'traje'], ['Corte de licra o traje', 'corte'], ['Color principal', 'c1', 1], ['Color secundario', 'c2', 1], ['Estampado de bermuda', 'tela'], ['Fondo de bermuda', 'c3', 1], ['Dibujo de bermuda', 'c4', 1]]],
+  rostro: ['Rostro y cuerpo', []],
   tabla: ['Tabla', [['Forma', 'tabla'], ['Diseño', 'arte'], ['Color 1', 't1', 1], ['Color 2', 't2', 1], ['Color 3', 't3', 1], ['Quillas y antideslizante', 'quilla', 1]]],
-  ola: ['Ola libre', []], ajustes: ['Ajustes', []]
+  ola: ['Ola libre', []], trucos: ['Trucos', []], ajustes: ['Ajustes', []]
 }, AN = { left: 'Subir / girar a la izquierda', right: 'Bajar / girar a la derecha', up: 'Acelerar', down: 'Frenar', act: 'Salto y agarre', sp: 'Especial', flo: 'Flotar en la cresta', der: 'Derrape', est: 'Estilo', cam: 'Cambiar cámara' };
 const BD = ['Equilibrada: gira y salta bien', 'Más velocidad en olas chicas', 'Muy estable, gira y salta menos', 'La más rápida, para olas grandes'];
 const sw = (t, v, a) => `<div class="op"><span>${t}</span><button data-${a}="-1" aria-label="${t}: anterior">‹</button><b>${v}</b><button data-${a}="1" aria-label="${t}: siguiente">›</button></div>`;
 const rg = (t, k, a, b, st, v, u) => `<label class="op"><span>${t}</span><input type="range" data-r="${k}" min="${a}" max="${b}" step="${st}" value="${v}"><b>${u}</b></label>`;
+const D = window.GENTE, pc = v => (v > 0 ? '+' : '') + Math.round(v * 100);
 function taller(t = ed) {
   if (!ed) mode = 'taller'; ed = t; $('menu').hidden = true; $('tal').hidden = false; const c = rider.cfg, o = save.ola; const fx = document.activeElement && document.activeElement.dataset, key = fx && JSON.stringify(fx);
   $('tabs').innerHTML = Object.keys(TAB).map(k => `<button data-t="${k}" aria-pressed="${k === t}">${TAB[k][0]}</button>`).join('');
   let h = TAB[t][1].map(([n, k, col]) => col ? `<label class="op"><span>${n}</span><input type="color" data-c="${k}" value="${c[k]}"></label>` : sw(n, O[k][c[k]], 'o="' + k + '" data-d')).join('');
   if (t === 'tabla') { const T = Surfista.TABLA[c.tabla], b = (n, v, m) => `<div class="bar"><span>${n}</span><i><u style="width:${Math.round(clamp((v - .6) / (m - .6), .05, 1) * 100)}%"></u></i></div>`; h += `<p>${BD[c.tabla]}</p>` + b('Velocidad', T.v * .9, 1) + b('Giro', T.g, 1.1) + b('Salto', T.a, 1.1) + b('Estabilidad', T.e, 1.4); }
   if (t === 'surfista' || t === 'tabla') h += '<div class="row"><button data-x="azar">Al azar</button><button data-x="base">Restablecer</button></div>';
+  if (t === 'elenco') h = `<p>${EL.length} personajes. Cada uno trae su tabla y se puede cambiar en las otras pestañas.</p><div class="el">` + EL.map((e, i) => `<button data-e="${i}" aria-pressed="${c.per === i}">${e[0]}<small>${e[1]}</small></button>`).join('') + '</div>';
+  if (t === 'rostro') h = rg('Estatura', 'c:alto', -1, 1, .05, c.alto, pc(c.alto)) + Object.keys(CA).map(k => rg(CA[k], 'c:' + k, D.f[k][0] ? -1 : 0, 1, .05, c.f[k] || 0, pc(c.f[k] || 0))).join('') + '<div class="row"><button data-x="azar">Al azar</button><button data-x="base">Restablecer</button></div>';
+  if (t === 'trucos') h = Object.keys(TRU).map(k => `<h3>${k}</h3><dl>` + TRU[k].map(([a, b]) => `<dt>${a}</dt><dd>${b.replace(/\{(\w+)\}/g, (_, x) => tecla(x))}</dd>`).join('') + '</dl>').join('');
   if (t === 'ola') h = rg('Tamaño', 'H', 2, 9, .2, o.H, o.H.toFixed(1) + ' m') + rg('Velocidad', 'c', 8, 16, .2, o.c, Math.round(o.c * 3.6) + ' km/h') + rg('Viento', 'vie', 0, 1, .05, o.vie, Math.round(o.vie * 100) + ' %') + sw('Hora y clima', o.pal, 'p') + '<p>Sin límite de tiempo ni meta.</p><div class="row"><button class="go" data-x="libre">Surfear esta ola</button></div>';
-  if (t === 'ajustes') h = sw('Cámara', CN[save.cam].replace('Cámara ', ''), 'k') + sw('Calidad', ['Rápida', 'Alta', 'Máxima'][save.cal], 'q') + rg('Música', 'mus', 0, 1, .05, save.mus, Math.round(save.mus * 100) + ' %') + rg('Efectos', 'fx', 0, 1, .05, save.fx, Math.round(save.fx * 100) + ' %') + '<h3>Teclas</h3>' + Object.keys(AN).map(k => `<div class="op"><span>${AN[k]}</span><button class="key" data-key="${k}">${cap === k ? 'Pulsa una tecla' : tecla(k)}</button></div>`).join('') + '<div class="row"><button data-x="teclas">Teclas originales</button></div>';
+  if (t === 'ajustes') h = sw('Cámara', CN[save.cam].replace('Cámara ', ''), 'k') + sw('Calidad', ['Rápida', 'Alta', 'Máxima', '4K'][save.cal], 'q') + `<p>Resolución actual: ${R.domElement.width} × ${R.domElement.height}</p>` + rg('Música', 'mus', 0, 1, .05, save.mus, Math.round(save.mus * 100) + ' %') + rg('Efectos', 'fx', 0, 1, .05, save.fx, Math.round(save.fx * 100) + ' %') + '<h3>Teclas</h3>' + Object.keys(AN).map(k => `<div class="op"><span>${AN[k]}</span><button class="key" data-key="${k}">${cap === k ? 'Pulsa una tecla' : tecla(k)}</button></div>`).join('') + '<div class="row"><button data-x="teclas">Teclas originales</button></div>';
   $('ops').innerHTML = h; if (key && key !== '{}') { const f = [...$('tal').querySelectorAll('button,input')].find(e => JSON.stringify(e.dataset) === key); f && f.focus(); }
 }
 function salirEd() { if (!ed) return; ed = 0; cap = null; $('tal').hidden = true; scene.add(man); rider.body.visible = true; camP.x = -1e4; }
 const viste = d => { rider.set(Object.assign({}, rider.cfg, d)); save.r = rider.cfg; TB = Surfista.TABLA[rider.cfg.tabla]; store(); };
 $('tal').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, n = (v, k, m) => (v + +k + m) % m;
-  if (d.t) { cap = null; return taller(d.t); } if (d.o) { viste({ [d.o]: n(rider.cfg[d.o], d.d, O[d.o].length) }); return taller(); }
+  if (d.t) { cap = null; $('tal').scrollTop = 0; return taller(d.t); } if (d.e) { rider.set({ ...Surfista.DEF, ...EL[d.e][2], per: +d.e }); viste({}); return taller(); } if (d.o) { viste({ [d.o]: n(rider.cfg[d.o], d.d, O[d.o].length) }); return taller(); }
   if (d.p) { const P = Object.keys(PAL); save.ola.pal = P[n(P.indexOf(save.ola.pal), d.p, 4)]; store(); start(4, 'taller'); return taller(); }
-  if (d.k) { save.cam = n(save.cam, d.k, 3); store(); return taller(); } if (d.q) { save.cal = n(save.cal, d.q, 3); dpr = dprM(); size(); store(); return taller(); }
+  if (d.k) { save.cam = n(save.cam, d.k, 3); store(); return taller(); } if (d.q) { save.cal = n(save.cal, d.q, 4); dpr = dprM(); size(); store(); return taller(); }
   if (d.key) { cap = d.key; return taller(); }
   if (d.x === 'libre') return play(4); if (d.x === 'volver') return menu(); if (d.x === 'teclas') { save.keys = { ...KD }; mapa(); store(); return taller(); }
+  if (ed === 'rostro') { const f = {}; if (d.x === 'azar') for (const k in CA) if (Math.random() < .5) f[k] = Math.round(rnd(D.f[k][0] ? -.6 : 0, .6) * 20) / 20; viste({ f, alto: d.x === 'azar' ? Math.round(rnd(-.8, .8) * 20) / 20 : 0 }); return taller(); }
   const ks = TAB[ed][1]; if (d.x === 'base') { const o = {}; ks.forEach(([, k]) => o[k] = Surfista.DEF[k]); viste(o); return taller(); }
   if (d.x === 'azar') { const o = {}, hx = () => '#' + new THREE.Color().setHSL(Math.random(), rnd(.25, .85), rnd(.2, .75)).getHexString(), pel = ['#17110d', '#3a2415', '#6b4524', '#c99b55', '#a8492a', '#d9d2c5']; ks.forEach(([, k, col]) => o[k] = k === 'cPelo' ? pel[Math.random() * 6 | 0] : col ? hx() : Math.random() * O[k].length | 0); viste(o); return taller(); }
 });
 let pin = 0;
-$('tal').addEventListener('input', e => { const d = e.target.dataset, v = e.target.value; if (d.c) { clearTimeout(pin); pin = setTimeout(() => viste({ [d.c]: v }), 60); } if (d.r) { const o = d.r in save.ola ? save.ola : save; o[d.r] = +v; vol(); store(); const u = e.target.nextElementSibling; u.textContent = d.r === 'H' ? (+v).toFixed(1) + ' m' : d.r === 'c' ? Math.round(v * 3.6) + ' km/h' : Math.round(v * 100) + ' %'; } });
-$('go1').onclick = () => taller('surfista'); $('go2').onclick = () => taller('ola'); $('go3').onclick = () => taller('ajustes');
+$('tal').addEventListener('input', e => { const d = e.target.dataset, v = e.target.value; if (d.c) { clearTimeout(pin); pin = setTimeout(() => viste({ [d.c]: v }), 60); } if (d.r && d.r.startsWith('c:')) { const k = d.r.slice(2); e.target.nextElementSibling.textContent = pc(+v); clearTimeout(pin); pin = setTimeout(() => viste(k === 'alto' ? { alto: +v } : { f: { ...rider.cfg.f, [k]: +v } }), 90); return; } if (d.r) { const o = d.r in save.ola ? save.ola : save; o[d.r] = +v; vol(); store(); const u = e.target.nextElementSibling; u.textContent = d.r === 'H' ? (+v).toFixed(1) + ' m' : d.r === 'c' ? Math.round(v * 3.6) + ' km/h' : Math.round(v * 100) + ' %'; } });
+$('go0').onclick = () => taller('elenco'); $('go4').onclick = () => taller('trucos'); $('go1').onclick = () => taller('surfista'); $('go2').onclick = () => taller('ola'); $('go3').onclick = () => taller('ajustes');
 
 /* ---------- Bucle ---------- */
-function size() { R.setPixelRatio(dpr); R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); U.px.value = innerHeight * dpr * .9; } addEventListener('resize', size);
+const luces = []; function size() { const ms = [1024, 1024, 2048, 4096][save.cal]; for (const l of luces) if (l.shadow.mapSize.x !== ms) { l.shadow.mapSize.set(ms, ms); if (l.shadow.map) { l.shadow.map.dispose(); l.shadow.map = null; } } R.setPixelRatio(dpr); R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); U.px.value = innerHeight * dpr * .9; } addEventListener('resize', () => { if (save.cal === 3) dpr = dprM(); size(); });
 function tick(dt) {
   if (mode === 'menu') drive(I, dt); else if (mode === 'play') { if (G.auto) drive(I, dt); else input(); }
   if (mode === 'menu' || mode === 'play') { const n = Math.ceil(dt / .009); for (let i = 0; i < n; i++) step(dt / n); }
@@ -398,6 +451,6 @@ function frame(now) {
   if (mode === 'pause') input(); tick(dt); draw(mode === 'pause' ? .0001 : dt); if (mode === 'play') { hud(dt); music(); }
   if (AC) { seaF.frequency.value = S.tube ? 420 : 700 + S.sp * 45; seaG.gain.value = mode === 'pause' ? .03 : S.tube ? .3 : .1 + S.sp * .004; }
 }
-const G = window.rompiente = { get LV() { return LV; }, auto: false, stop: false, tick, draw, hud, play, over, taller, viste, rider, cam, I, get s() { return { ...S, q: S.x - xc, score, tl, mode, stats, spec, combo }; } };
-size(); menu(); requestAnimationFrame(frame);
+const G = window.rompiente = { TRU, GN, EN, BF, set spec(v) { spec = v; }, get LV() { return LV; }, auto: false, stop: false, tick, draw, hud, play, over, taller, viste, rider, cam, I, retrato(v, f) { cam.fov = 22; cam.updateProjectionMatrix(); cam.position.copy(v).addScaledVector(f, 1.05); cam.lookAt(v); post(est, cam); }, set s(o) { Object.assign(S, o); }, get s() { return { ...S, q: S.x - xc, score, tl, mode, stats, spec, combo }; } };
+luces.push(dl, est.children[1]); size(); menu(); requestAnimationFrame(frame);
 }
