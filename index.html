@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rompiente</title>
-<meta name="claude:search" content="Rompiente es un juego de surf 3D arcade al estilo de los juegos de surf de PlayStation 2. La persona corre una ola que rompe, entra al tubo, hace aéreos con giros y agarres, y encadena combos en cuatro mangas contra reloj. Se juega con teclado, mando o pantalla táctil.">
+<meta name="claude:search" content="Rompiente es un juego de surf 3D arcade al estilo de los juegos de surf de PlayStation 2. La persona corre una ola que rompe, entra al tubo, hace aéreos con giros y agarres, y encadena combos en cuatro mangas contra reloj o surfea una ola libre a su medida. Permite personalizar surfista, ropa, peinado, tabla, ola, cámara y teclas. Se juega con teclado, mando o pantalla táctil.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#fff;--sea:#04333c;--hot:#ff5a36;--sun:#ffe08a}
@@ -31,7 +31,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #combo.lost{color:#ffb3a1;text-decoration:line-through}
 #msg{position:absolute;left:50%;top:12%;transform:translateX(-50%);width:92vw;text-align:center;font-weight:900;font-size:clamp(28px,6vw,60px);line-height:1.05;transition:opacity .25s;opacity:0}
 .panel{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:clamp(20px,4vw,52px);overflow:auto;touch-action:auto;background:linear-gradient(90deg,#022a33e6,#022a3399 42%,#022a3300 75%)}
-h1{margin:0 0 22px;font-weight:900;font-size:clamp(50px,10.5vw,124px);line-height:.92;letter-spacing:-.03em;transform:skewX(-8deg);transform-origin:0 100%}
+h1{margin:0 0 14px;font-weight:900;font-size:clamp(46px,8.4vw,104px);line-height:.92;letter-spacing:-.03em;transform:skewX(-8deg);transform-origin:0 100%}
 h2{margin:0;font-weight:900;font-size:clamp(34px,6vw,64px);line-height:1}
 .panel p{margin:10px 0 0;max-width:44ch;font-size:17px}
 #lv{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:500px}
@@ -47,6 +47,21 @@ dt{font-weight:700}dd{margin:0}
 #res{font-size:18px;margin-top:14px;display:grid;gap:4px}
 #mini{position:fixed;right:20px;bottom:18px;display:flex;gap:8px}
 #mini button{background:#022a3399;padding:8px 14px;font-size:14px}
+#tal{right:auto;width:min(440px,100vw);justify-content:flex-start;padding:clamp(16px,2.6vw,32px);background:#022a33e0}
+#tabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 12px}
+#tabs button{padding:8px 14px;background:#ffffff22;font-size:15px}
+#tabs button[aria-pressed=true]{background:#fff;color:#04333c}
+.op{display:flex;align-items:center;gap:8px;min-height:46px;border-bottom:1px solid #ffffff24;font-size:15px}
+.op span{flex:1}
+.op b{width:132px;text-align:center;font-size:15px}
+.op button{width:44px;background:#ffffff1f;font-size:22px;padding:0}
+.op button.key{width:148px;font-size:15px}
+.op input[type=range]{width:130px;accent-color:var(--hot)}
+.op input[type=range]+b{width:72px;text-align:right}
+.op input[type=color]{width:72px;height:36px;padding:2px;border:0;background:#fff;cursor:pointer}
+.bar{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:8px}.bar span{width:90px}.bar i{flex:1;height:8px;background:#ffffff24}.bar u{display:block;height:100%;background:var(--sun)}
+#tal h3{margin:20px 0 4px;font-size:18px}
+#tal p{font-size:15px}
 #pad{position:fixed;inset:auto 0 0;display:none;justify-content:space-between;align-items:end;padding:14px;pointer-events:none}
 #pad div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #pad button{pointer-events:auto;width:76px;height:76px;border-radius:50%;background:#ffffff38;font-size:13px;touch-action:none;padding:0;text-shadow:0 1px 4px #022a33}
@@ -54,9 +69,9 @@ dt{font-weight:700}dd{margin:0}
 #pad svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .touch #pad.play{display:flex}
 .touch #mini{bottom:auto;top:92px}
-.touch #combo{bottom:200px}
+.touch #combo{bottom:290px}
 .touch #msg{top:158px}
-@media(max-width:640px){dl{font-size:14px}#lv{grid-template-columns:1fr 1fr}#mini{bottom:auto;top:92px}.panel{background:#022a33b8}}
+@media(max-width:800px){#tal{top:auto;width:100vw;height:52vh}}@media(max-width:640px){dl{font-size:14px}#lv{grid-template-columns:1fr 1fr}#mini{bottom:auto;top:92px}.panel{background:#022a33b8}}
 </style>
 </head>
 <body>
@@ -70,24 +85,32 @@ dt{font-weight:700}dd{margin:0}
 </div>
 <div id="pad">
   <div><button data-k="left" aria-label="Izquierda: subir"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button data-k="right" aria-label="Derecha: bajar"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
-  <div><button data-k="down">Frenar</button><button data-k="up">Acelerar</button><button data-k="sp">Especial</button><button data-k="act">Salto y agarre</button></div>
+  <div><button data-k="down">Frenar</button><button data-k="up">Acelerar</button><button data-k="flo">Flotar</button><button data-k="der">Derrape</button><button data-k="sp">Especial</button><button data-k="act">Salto y agarre</button></div>
 </div>
 <div id="mini" hidden><button id="bp">Pausa</button><button id="bm">Sonido: sí</button></div>
 <section class="panel" id="menu">
   <div><h1>Rompiente</h1><p>Corre la ola, métete al tubo, sal volando por el labio y cae limpio. Cuatro mangas de 90 segundos.</p></div>
-  <div id="lv"></div>
+  <div><div id="lv"></div><div class="row"><button id="go1">Surfista y tabla</button><button id="go2">Ola libre</button><button id="go3">Ajustes</button></div></div>
   <dl>
     <dt>← →</dt><dd>Subir y bajar la pared. En el aire, girar.</dd>
     <dt>↑ ↓</dt><dd>Acelerar. Frenar para que el tubo te alcance. ↓ con ←: corte de regreso.</dd>
-    <dt>Espacio</dt><dd>Mantén en la pared para cargar el salto. En el aire, agarre: suéltalo antes de caer.</dd>
-    <dt>E</dt><dd>Mortal en el aire, con la barra llena.</dd>
-    <dt>P, M, R</dt><dd>Pausa, sonido, reiniciar. También funciona con mando.</dd>
+    <dt>Espacio</dt><dd>Mantén para cargar el salto. En el aire, agarre: cambia con ↑, ↓ o Q. Suelta antes de caer.</dd>
+    <dt>Q, F, T</dt><dd>Flotar en la cresta, derrape al girar, estilo.</dd>
+    <dt>E</dt><dd>Mortal en el aire con la barra llena. Con ↓, tornillo.</dd>
+    <dt>C, P, M, R</dt><dd>Cámara, pausa, sonido, reiniciar. También funciona con mando.</dd>
   </dl>
+</section>
+<section class="panel" id="tal" hidden>
+  <div><h2>Taller</h2><div id="tabs"></div><div id="ops"></div></div>
+  <div class="row"><button class="go" data-x="volver">Listo</button></div>
 </section>
 <section class="panel" id="over" hidden style="justify-content:center">
   <div><h2 id="ot"></h2><div id="res"></div><div class="row"><button class="go" id="b1"></button><button id="b2"></button><button id="b3">Menú</button></div></div>
 </section>
 <script src="three.min.js"></script>
+<script src="gente.js"></script>
+<script src="surfista.js"></script>
+<script src="mar.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
