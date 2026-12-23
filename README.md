@@ -3,6 +3,7 @@
 Juego de surf 3D para navegador. Abrir `index.html`; no requiere instalación ni compilación.
 
 - `index.html`: pantallas y estilos.
+- `olas.js`: 46 olas reales (22 en Perú, 24 en el mundo) con su posición, dirección y ajustes de juego. Lugares: © colaboradores de OpenStreetMap (ODbL). Contornos: Natural Earth.
 - `game.js`: física, trucos, cámara, sonido, taller y controles.
 - `mar.js`: cielo HDR, agua, espuma, partículas y estela.
 - `costa.js`: costa 3D de cada lugar: terreno, vegetación, pueblo, faro, muelle, islotes, botes y aves.
@@ -19,13 +20,13 @@ Mangas, campeonato (3 circuitos de 4 fechas contra 7 rivales, con jueces), gira 
 23 personajes originales, definidos en `ELENCO` (`surfista.js`). No representan a personas reales ni a personajes de otras obras.
 
 ## Personalización
-Cuerpo, edad, físico, 40 ajustes de rostro y cuerpo más estatura, 6 pieles, 4 colores de ojos, 13 peinados, 5 barbas, sombrero, 13 vestuarios, 4 tablas y 8 diseños. Ola libre con tamaño, velocidad, viento y clima.
+Cuerpo, edad, físico, 40 ajustes de rostro y cuerpo más estatura, 6 pieles, 4 colores de ojos, 13 peinados, 5 barbas, sombrero, 13 vestuarios, 4 tablas y 8 diseños. Forma de la ola ajustable, de gorda a tubo, para todos los modos (`forma` en `game.js`). Ola libre con tamaño, velocidad, viento y clima.
 
 ## Calidad
 Rápida, Alta, Máxima y 4K (3840 × 2160 en pantalla 16:9). Desde Alta: escena HDR, suavizado de bordes 4x y resplandor.
 
 ## Trucos
-47, listados con sus teclas en Taller > Trucos (`TRU` en `game.js`).
+54, listados con sus teclas en Tu estilo > Trucos (`TRU` en `game.js`).
 
 ## Controles
 | Tecla | Acción |

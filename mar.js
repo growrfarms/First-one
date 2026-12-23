@@ -63,14 +63,14 @@ const skyMat = new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, dep
 const sky = new THREE.Mesh(new THREE.SphereGeometry(2400, 32, 20), skyMat); sky.renderOrder = -2; sky.frustumCulled = false; scene.add(sky);
 
 /* ---------- Agua ---------- */
-const COMUN = 'uniform float t,H,xc,vie;uniform sampler2D wt,ft;uniform samplerCube env;uniform vec3 sun,sunC,deep,mid,glow,hor;uniform sampler2D cz;';
+const COMUN = 'uniform float t,H,xc,vie,ft0;uniform sampler2D wt,ft;uniform samplerCube env;uniform vec3 sun,sunC,deep,mid,glow,hor;uniform sampler2D cz;';
 const seaMat = new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, extensions: { derivatives: true },
   vertexShader: `attribute vec2 a;varying vec3 P,N;varying vec2 A;varying float Q,W;${COMUN}
   void main(){vec4 w=modelMatrix*vec4(position,1.);Q=position.x;A=a;float v=a.x;vec3 n=normal;vec2 u=vec2(w.x,a.y-t*6.);
     float far=smoothstep(1.,.75,v)+smoothstep(15.25,15.6,v);vec2 g=vec2(0.);float y=0.;
     for(int i=0;i<4;i++){float f=float(i),k=.11+f*.085;vec2 d=vec2(sin(f*2.1+.4),cos(f*2.1+.4));float ph=dot(d,w.xz)*k+t*sqrt(9.8*k)+f*3.;float am=(.3-f*.055)*(.6+.7*vie);y+=am*sin(ph);g+=d*k*am*cos(ph);}
     w.y+=y*far;n=normalize(n-vec3(g.x,0.,g.y)*far);
-    float ww=max(smoothstep(1.2,2.2,v)*(1.-smoothstep(12.8,14.6,v))*smoothstep(-14.,-22.,Q),smoothstep(1.3,1.9,v)*(1.-smoothstep(2.9,3.4,v))*smoothstep(-2.,-7.,Q)*.55);
+    float ww=max(smoothstep(1.2,2.2,v)*(1.-smoothstep(12.8,14.6,v))*smoothstep(-14.-ft0,-22.-ft0,Q),smoothstep(1.3,1.9,v)*(1.-smoothstep(2.9,3.4,v))*smoothstep(-2.,-7.,Q)*.55);
     float lp=smoothstep(8.2,9.8,v)*(1.-smoothstep(11.2,13.,v))*smoothstep(7.,-2.,Q);
     float b=texture2D(ft,vec2(w.x*.055,a.y*.075-t*.32)).b-.42,b2=texture2D(ft,vec2(w.x*.15+t*.06,a.y*.17-t*.55)).b-.42;
     float h=texture2D(wt,u*vec2(.05,.035)).z-.5;
@@ -134,7 +134,7 @@ const seaMat = new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, e
 let sea = null;
 function malla(L) {
   if (sea) { scene.remove(sea); sea.geometry.dispose(); }
-  const qs = [-1500, -800, -400, -200]; for (let q = -112; q < -34; q += 1.6) qs.push(q); for (let q = -34; q < 24; q += .34) qs.push(q); for (let q = 24; q < 60; q += 1) qs.push(q); for (let q = 60; q < 160; q += 4) qs.push(q); qs.push(200, 300, 500, 900, 1500);
+  const qs = [-1500, -800, -400, -200]; for (let q = -112; q < -44; q += 1.6) qs.push(q); for (let q = -44; q < 24; q += .34) qs.push(q); for (let q = 24; q < 60; q += 1) qs.push(q); for (let q = 60; q < 160; q += 4) qs.push(q); qs.push(200, 300, 500, 900, 1500);
   const vs = []; for (let i = 0; i <= 26; i++) vs.push(1 - Math.pow(1 - i / 26, 1.6)); for (let v = 1.1; v < 14.95; v += .1) vs.push(v); for (let i = 0; i <= 26; i++) vs.push(15 + .999 * Math.pow(i / 26, 1.6));
   const m = vs.length, pos = [], at = [], ix = []; let j4 = vs.findIndex(v => v >= 4);
   qs.forEach((q, i) => { const c = ctrl(q); let s = 0, pr = null; const row = []; for (let j = 0; j < m; j++) { const v = Math.min(15.999, vs[j]), p = evalP(c, v, L.H); if (pr) s += Math.hypot(p.z - pr.z, p.y - pr.y); pr = p; row.push([p, v, s]); }

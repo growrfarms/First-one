@@ -84,7 +84,7 @@ sd = 5; const GEO = { palma: une([[tronco, null, '#7a6047', y => cl(y / 9) ** 2 
 const tr = [new THREE.Group(), new THREE.Group()]; tr.forEach(g => scene.add(g)); let inst = [], act = '', q0 = 1, aves = [], avm = null;
 function pone(g, ms, fijo) { if (!ms.length) return; for (const t of tr) { const m = new THREE.InstancedMesh(g, om, ms.length); ms.forEach((x, i) => m.setMatrixAt(i, x)); m.frustumCulled = false; m.fijo = fijo; m.tot = ms.length; t.add(m); inst.push(m); } }
 function armar(L, noche) {
-  own.noche.value = noche; const k = L.n; if (act === k) return; act = k; C = { ...BASE, ...(LUG[k] || {}) }; sd = C.sem * 7919; for (let i = 0; i < 65536; i++) tab[i] = rs();
+  own.noche.value = noche; const k = L.n; if (act === k) return; act = k; C = { ...BASE, ...(LUG[k] || L.cos || {}) }; sd = C.sem * 7919; for (let i = 0; i < 65536; i++) tab[i] = rs();
   for (const t of tr) { for (const m of [...t.children]) { t.remove(m); if (m.isInstancedMesh) m.dispose(); else m.geometry.dispose(); } } inst = []; own.roca.value.copy(col(C.roca)); own.hier.value.copy(col(C.hier)); own.are.value.copy(col(C.are));
   for (let i = 0; i < NC; i++) cz.image.data[i * 4] = orilla(i / NC * P); cz.needsUpdate = true;
   const us = [-40, -20, -9, -3]; for (let u = 0; u < 24; u += 1.15) us.push(u); for (let u = 24, d = 2; u < 900; d *= 1.115, u += d) us.push(u); const nx = 600, m = us.length, p = new Float32Array((nx + 1) * m * 3), w = new Float32Array((nx + 1) * m), ix = [];

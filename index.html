@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rompiente</title>
-<meta name="claude:search" content="Rompiente es un juego de surf 3D arcade al estilo de los juegos de surf de PlayStation 2. La persona corre una ola que rompe, entra al tubo, hace aéreos con giros y agarres, y encadena combos en cuatro mangas contra reloj o surfea una ola libre a su medida. Trae personajes originales y permite personalizar rostro, cuerpo, ropa, peinado, tabla, ola, cámara y teclas. Se juega con teclado, mando o pantalla táctil.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&display=swap">
+<meta name="claude:search" content="Rompiente es un juego de surf 3D arcade al estilo de los juegos de surf de PlayStation 2. La persona corre una ola que rompe, entra al tubo, hace aéreos con giros y agarres, y encadena combos en cuatro mangas contra reloj o surfea una ola libre a su medida. Trae personajes originales y permite personalizar rostro, cuerpo, ropa, peinado, tabla, ola, cámara y teclas. El menú parece un afiche surfero de los años 70, con franjas onduladas y burbujas. Se juega con teclado, mando o pantalla táctil.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&family=Shrikhand&display=swap">
 <style>
-:root{color-scheme:dark;--ink:#fff;--sea:#04333c;--hot:#ff5a36;--sun:#ffe08a}
+:root{color-scheme:dark;--ink:#fff4dc;--sea:#04333c;--plum:#451a2c;--pink:#d8436b;--hot:#ff7a4d;--mango:#ffb13b;--sun:#ffd978;--soft:#fff4dc24;--gr:Shrikhand,Gilroy,Outfit,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--sea);color:var(--ink);font:500 16px/1.45 Gilroy,Outfit,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-button{font:700 17px/1.2 Gilroy,Outfit,system-ui,sans-serif;color:inherit;border:0;cursor:pointer;min-height:44px}
+button{font:700 17px/1.2 Gilroy,Outfit,system-ui,sans-serif;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:99px;transition:transform .25s cubic-bezier(.3,1.7,.5,1),background .2s}
+button:not(:disabled):hover{transform:scale(1.05) rotate(-1deg)}button:not(:disabled):active{transform:scale(.96)}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 [hidden]{display:none!important}
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 10px #0229}
@@ -21,48 +22,67 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #time{position:absolute;right:24px;top:16px;font-weight:900;font-size:clamp(30px,5vw,46px);line-height:1;font-variant-numeric:tabular-nums}
 #time.low{color:var(--sun)}
 #spd{position:absolute;right:26px;top:clamp(52px,7.4vw,68px);font-size:15px}
-#meter{position:absolute;left:26px;top:clamp(84px,11.4vw,112px);width:min(210px,38vw);height:12px;background:#0236;transform:skewX(-18deg)}
-#meter i{display:block;height:100%;width:0;background:var(--hot)}
+#meter{position:absolute;left:26px;top:clamp(84px,11.4vw,112px);width:min(210px,38vw);height:14px;padding:3px;border-radius:9px;background:#451a2c88}
+#meter i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--pink),var(--hot),var(--mango))}
 #meter.full i{background:var(--sun)}
 #meter+span{position:absolute;left:26px;top:clamp(100px,13vw,130px);font-size:14px}
 #combo{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:min(760px,92vw);text-align:center}
 #combo b{display:block;font-weight:900;font-size:clamp(24px,4.4vw,42px);line-height:1.05}
 #combo span{font-size:clamp(15px,2vw,19px)}
 #combo.lost{color:#ffb3a1;text-decoration:line-through}
-#msg{position:absolute;left:50%;top:12%;transform:translateX(-50%);width:92vw;text-align:center;font-weight:900;font-size:clamp(28px,6vw,60px);line-height:1.05;transition:opacity .25s;opacity:0}
-.panel{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:clamp(20px,4vw,52px);overflow:auto;touch-action:auto;background:linear-gradient(90deg,#022a33e6,#022a3399 42%,#022a3300 75%)}
-h1{margin:0 0 14px;font-weight:900;font-size:clamp(46px,8.4vw,104px);line-height:.92;letter-spacing:-.03em;transform:skewX(-8deg);transform-origin:0 100%}
-h2{margin:0;font-weight:900;font-size:clamp(34px,6vw,64px);line-height:1}
-.panel p{margin:10px 0 0;max-width:44ch;font-size:17px}
-#lv{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:500px}
-#lv button{text-align:left;padding:14px 16px;background:#fff;color:#04333c}
-#lv button small{display:block;font-weight:500;font-size:14px;margin-top:4px}
-#lv button.next{background:var(--hot);color:#240700}
-#lv button:disabled{background:#ffffff2e;color:#fff;cursor:not-allowed}
+#msg{position:absolute;left:50%;top:12%;transform:translateX(-50%);width:92vw;text-align:center;font:400 clamp(28px,6vw,60px)/1.05 var(--gr);transition:opacity .25s;opacity:0}
+.panel{position:fixed;inset:0;display:flex;flex-direction:column;gap:18px;padding:clamp(20px,3vw,36px);overflow:auto;touch-action:auto;scrollbar-width:thin;scrollbar-color:var(--hot) transparent}
+h1{margin:0}h1 svg{display:block;width:min(620px,92vw);margin:-6px 0 0 -10px;overflow:visible}h1 text{font:400 150px var(--gr);stroke-linejoin:round}
+h2{margin:0;font:400 clamp(34px,5vw,56px)/1.05 var(--gr);color:var(--sun)}
+.panel p{margin:10px 0 0;max-width:44ch;font-size:16px}
+#menu{justify-content:space-between;padding:clamp(18px,3vw,40px) clamp(18px,4vw,60px)}
+#olas{position:fixed;left:-3%;bottom:-30px;width:106%;height:max(72vh,430px);pointer-events:none}
+#olas{animation:mece 9s ease-in-out infinite alternate;will-change:transform}
+@keyframes mece{from{transform:translate(-1%,6px) rotate(-.5deg)}to{transform:translate(1%,-8px) rotate(.5deg)}}
+#menu>div{position:relative}#abajo{display:grid;gap:20px;justify-items:start}
+#ya{display:flex;flex-direction:column;align-items:center;padding:16px 46px 18px;background:var(--mango);color:var(--plum);font:400 clamp(30px,3.6vw,42px)/1 var(--gr);border-radius:58% 42% 52% 48%/56% 50% 50% 44%;box-shadow:0 7px 0 var(--pink)}
+#ya small{font:700 15px/1.2 Gilroy,Outfit,sans-serif;margin-top:7px}
+#lv{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 20px}
+#lv button{width:94px;padding:0;background:none;font-size:16px;border-radius:30px}
+#lv svg{display:block;width:78px;height:78px;margin:0 auto 6px;border-radius:55% 45% 48% 52%/50% 56% 44% 50%}
+#lv button:nth-child(even) svg{border-radius:46% 54% 56% 44%/54% 44% 56% 46%}
+#lv button small{display:block;font-weight:500;font-size:13px;margin-top:1px}
+#lv button.next svg{outline:4px solid var(--sun);outline-offset:3px}
+#lv button:disabled{cursor:not-allowed}#lv button:disabled svg{opacity:.38}
+#links{display:flex;flex-wrap:wrap;gap:8px}#links button{padding:10px 20px;background:var(--soft)}
+#como{padding:22px 26px;border-radius:34px;background:var(--plum);max-width:660px}#como button{margin-top:16px;padding:10px 20px;background:var(--mango);color:var(--plum)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0;max-width:640px;font-size:15px}
 dt{font-weight:700}dd{margin:0}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.row button{padding:12px 22px;background:#fff;color:#04333c}
-.row button.go{background:var(--hot);color:#240700}
+.row button{padding:12px 24px;background:var(--ink);color:var(--plum)}
+.row button.go{background:var(--mango);color:var(--plum)}
 #res{font-size:18px;margin-top:14px;display:grid;gap:4px}
 #mini{position:fixed;right:20px;bottom:18px;display:flex;gap:8px}
-#mini button{background:#022a3399;padding:8px 14px;font-size:14px}
-#tal{right:auto;width:min(440px,100vw);justify-content:flex-start;padding:clamp(16px,2.6vw,32px);background:#022a33e0}
-#modos{justify-content:flex-start;background:linear-gradient(90deg,#022a33f2,#022a33d9 60%,#022a3366)}#mops{max-width:640px}#mops h3{margin:18px 0 6px}#mops ol{margin:0;padding-left:24px}.si{color:var(--sun);font-weight:700}.el button:disabled{opacity:.5;cursor:not-allowed}
+#mini button{background:#451a2cb0;padding:8px 14px;font-size:14px}
+#tal,#modos,#over>div{background:#451a2cf0;border-radius:44px 60px 40px 56px/52px 40px 60px 44px}
+#tal{inset:14px auto 14px 14px;width:min(440px,calc(100vw - 28px))}
+#modos{inset:14px auto 14px 14px;width:min(700px,calc(100vw - 28px))}
+#over{align-items:center;justify-content:center}#over>div{padding:clamp(26px,4vw,46px);max-width:min(620px,100%);max-height:100%;overflow:auto}
+#mops{max-width:640px}#mops h3{margin:18px 0 6px}#mops ol{margin:0;padding-left:24px}.si{color:var(--sun);font-weight:700}.el button:disabled{opacity:.5;cursor:not-allowed}
 #lat{position:absolute;left:26px;top:clamp(128px,16vw,158px);font-size:14px;line-height:1.5;max-width:46vw}
 #mtabs,#tabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 12px}
-#mtabs button,#tabs button{padding:8px 14px;background:#ffffff22;font-size:15px}
-#mtabs button[aria-pressed=true],#tabs button[aria-pressed=true]{background:#fff;color:#04333c}
-.op{display:flex;align-items:center;gap:8px;min-height:46px;border-bottom:1px solid #ffffff24;font-size:15px}
+#mtabs button,#tabs button{padding:8px 16px;background:var(--soft);font-size:15px}
+#mtabs button[aria-pressed=true],#tabs button[aria-pressed=true]{background:var(--mango);color:var(--plum)}
+.op{display:flex;align-items:center;gap:8px;min-height:50px;font-size:15px}
 .op span{flex:1}
 .op b{width:132px;text-align:center;font-size:15px}
-.op button{width:44px;background:#ffffff1f;font-size:22px;padding:0}
+.op button{width:44px;background:var(--soft);font-size:22px;padding:0}
 .op button.key{width:148px;font-size:15px}
 .op input[type=range]{width:130px;accent-color:var(--hot)}
 .op input[type=range]+b{width:72px;text-align:right}
-.op input[type=color]{width:72px;height:36px;padding:2px;border:0;background:#fff;cursor:pointer}
-.bar{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:8px}.bar span{width:90px}.bar i{flex:1;height:8px;background:#ffffff24}.bar u{display:block;height:100%;background:var(--sun)}
-.el{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.el button{text-align:left;padding:10px 12px;background:#ffffff1f;font-size:16px}.el button small{display:block;font-weight:500;font-size:13px;margin-top:2px}.el button[aria-pressed=true]{background:var(--hot);color:#240700}
+.op input[type=color]{width:72px;height:36px;padding:4px;border:0;border-radius:18px;background:var(--ink);cursor:pointer}.op input[type=color]::-webkit-color-swatch{border:0;border-radius:14px}
+.bar{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:8px}.bar span{width:90px}.bar i{flex:1;height:10px;border-radius:9px;background:var(--soft)}.bar u{display:block;height:100%;border-radius:9px;background:var(--sun)}
+.el{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.el button{text-align:left;padding:13px 20px;border-radius:28px 34px 26px 32px;background:var(--soft);font-size:16px}.el button small{display:block;font-weight:500;font-size:13px;margin-top:2px}.el button[aria-pressed=true]{background:var(--mango);color:var(--plum)}
+.zs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.zs button,.fi .go{border:0;border-radius:24px;background:var(--soft);color:inherit;font-weight:700}#mtabs[hidden]{display:none}.mp .fi .go{background:var(--mango);color:var(--plum);font-size:19px;padding:13px 30px;border-radius:30px 36px 28px 34px}.zs button{padding:9px 16px;min-height:40px;font-size:15px}.zs button[aria-pressed=true]{background:var(--mango);color:var(--plum)}
+.mp{display:grid;grid-template-columns:fit-content(430px) minmax(190px,1fr);gap:18px;align-items:start}.mp svg{width:auto;height:auto;max-width:100%;max-height:max(300px,calc(100vh - 215px));display:block;background:#1a8f96;border-radius:40px 52px 36px 48px}.mp .fi h3{margin:0;font:400 27px/1.1 Shrikhand,Gilroy,Outfit,sans-serif;color:var(--sun)}.mp .fi p{margin:6px 0}.mp .fi .go{margin-top:8px}
+.ti{fill:#8a5a4a}.pe{fill:#ffb13b}.mp g{cursor:pointer}.mp rect{fill:#fff4dc}.mp text{font:700 13px Gilroy,Outfit,sans-serif;fill:#451a2c}.pt{fill:#d8436b;stroke:#fff4dc;stroke-width:1.6}.ln{fill:none;stroke:#fff4dc;stroke-width:1.1;opacity:.6}.hit{fill:transparent}.mp g.on rect{fill:#ffd978}.mp g.on .ln{stroke:#ffd978;stroke-width:2.4;opacity:1}.mp g.on .pt{fill:#ffd978;stroke:#451a2c}.lima .ti{fill:#ffb13b}
+@media(max-width:620px){.mp{grid-template-columns:1fr}.mp svg{width:100%;max-height:none}}
+#perf{display:block;width:100%;margin-top:4px;background:#e8557a;border-radius:46px 34px 50px 38px}.gt{display:flex;justify-content:space-between;font-size:13px;margin:-6px 0 10px}
 #tal h3{margin:20px 0 4px;font-size:18px}
 #tal p{font-size:15px}
 #pad{position:fixed;inset:auto 0 0;display:none;justify-content:space-between;align-items:end;padding:14px;pointer-events:none}
@@ -75,7 +95,9 @@ dt{font-weight:700}dd{margin:0}
 .touch #mini{bottom:auto;top:92px}
 .touch #combo{bottom:310px}.touch #lat{font-size:12px}
 .touch #msg{top:250px}
-@media(max-width:800px){#tal{top:auto;width:100vw;height:52vh}}@media(max-width:640px){dl{font-size:14px}#lv{grid-template-columns:1fr 1fr}#mini{bottom:auto;top:92px}.panel{background:#022a33b8}}
+@media(max-width:800px){#tal{top:auto;height:52vh}}@media(max-width:640px){dl{font-size:14px}#lv{gap:8px 6px}#lv button{width:calc((100vw - 60px)/5);font-size:13px}#lv svg{width:56px;height:56px}#olas{height:68vh;width:250%}#mini{bottom:auto;top:92px}}
+@media(max-height:640px){h1 svg{width:min(400px,80vw)}#abajo{gap:12px}#ya{padding:10px 34px 12px;font-size:28px}#lv svg{width:56px;height:56px}}
+@media(prefers-reduced-motion:reduce){#olas{animation:none}button{transition:none}}
 </style>
 </head>
 <body>
@@ -93,26 +115,33 @@ dt{font-weight:700}dd{margin:0}
 </div>
 <div id="mini" hidden><button id="bp">Pausa</button><button id="bm">Sonido: sí</button></div>
 <section class="panel" id="menu">
-  <div><h1>Rompiente</h1><p>Corre la ola, métete al tubo, sal volando por el labio y cae limpio. Mangas, campeonato, gira, retos y duelo.</p></div>
-  <div><div id="lv"></div><div class="row"><button class="go" id="go5">Campeonato</button><button class="go" id="go6">Gira arcade</button><button id="go7">Retos</button><button id="go8">Duelo</button></div><div class="row"><button id="go0">Personajes</button><button id="go1">Personalizar</button><button id="go2">Ola libre</button><button id="go4">Trucos</button><button id="go3">Ajustes</button></div></div>
+  <svg id="olas" viewBox="0 0 1440 700" preserveAspectRatio="none" aria-hidden="true"><path fill="#ffd978" d="M0 110C170 15 330 40 500 140S850 325 1090 285S1360 170 1440 205V760H0Z"/><path fill="#ffb13b" d="M0 144C170 49 330 74 500 174S850 359 1090 319S1360 204 1440 239V760H0Z"/><path fill="#ff7a4d" d="M0 178C170 83 330 108 500 208S850 393 1090 353S1360 238 1440 273V760H0Z"/><path fill="#d8436b" d="M0 212C170 117 330 142 500 242S850 427 1090 387S1360 272 1440 307V760H0Z"/><path fill="#451a2c" d="M0 246C170 151 330 176 500 276S850 461 1090 421S1360 306 1440 341V760H0Z"/></svg>
+  <div><h1 aria-label="Rompiente"><svg viewBox="0 0 900 270" aria-hidden="true"><path id="arco" fill="none" d="M20 205C190 95 330 130 450 175S720 255 880 140"/><text fill="#451a2c" stroke="#451a2c" stroke-width="62"><textPath href="#arco" startOffset="50%" text-anchor="middle">Rompiente</textPath></text><text stroke="#d8436b" stroke-width="46"><textPath href="#arco" startOffset="50%" text-anchor="middle">Rompiente</textPath></text><text stroke="#ff7a4d" stroke-width="31"><textPath href="#arco" startOffset="50%" text-anchor="middle">Rompiente</textPath></text><text stroke="#ffb13b" stroke-width="16"><textPath href="#arco" startOffset="50%" text-anchor="middle">Rompiente</textPath></text><text fill="#fff4dc"><textPath href="#arco" startOffset="50%" text-anchor="middle">Rompiente</textPath></text></svg></h1></div>
+  <div id="abajo">
+    <button id="ya"></button>
+    <div id="lv"></div>
+    <div id="links"><button id="go9">Mapa de olas</button><button id="go5">Modos</button><button id="go0">Personajes</button><button id="go1">Tu estilo</button><button id="go3">Ajustes</button><button id="go6" aria-expanded="false" aria-controls="como">Cómo se juega</button></div>
+    <div id="como" hidden>
   <dl>
     <dt>← →</dt><dd>Subir y bajar la pared. En el aire, girar.</dd>
     <dt>↑ ↓</dt><dd>Acelerar. Frenar para que el tubo te alcance. ↓ con ←: corte de regreso.</dd>
+    <dt>Carving</dt><dd>Mantén ← o → en media pared y suelta. Q con ↓: vuelta de 360. En olas de derecha, ← y → se invierten.</dd>
     <dt>Espacio</dt><dd>Mantén para cargar el salto. En el aire, agarre: cambia con ↑, ↓, Q, F o T. Suelta antes de caer.</dd>
     <dt>Q, F, T</dt><dd>Flotar en la cresta, derrape al girar, estilo. En el aire, F gira la tabla.</dd>
     <dt>E</dt><dd>Trompo en la pared. En el aire, especial con la barra llena.</dd>
     <dt>C, P, M, R</dt><dd>Cámara, pausa, sonido, reiniciar. También funciona con mando.</dd>
-  </dl>
+  </dl><button id="go4">Ver todos los trucos</button></div>
+  </div>
 </section>
 <section class="panel" id="tal" hidden>
-  <div><h2>Taller</h2><div id="tabs"></div><div id="ops"></div></div>
+  <div><h2 id="th">Tu estilo</h2><div id="tabs"></div><div id="ops"></div></div>
   <div class="row"><button class="go" data-x="volver">Listo</button></div>
 </section>
 <section class="panel" id="modos" hidden>
-  <div><h2>Modos</h2><div id="mtabs"></div><div id="mops"></div></div>
+  <div><h2 id="mt">Modos</h2><div id="mtabs"></div><div id="mops"></div></div>
   <div class="row"><button data-x="volver">Menú</button></div>
 </section>
-<section class="panel" id="over" hidden style="justify-content:center">
+<section class="panel" id="over" hidden>
   <div><h2 id="ot"></h2><div id="res"></div><div class="row"><button class="go" id="b1"></button><button id="b2"></button><button id="b3">Menú</button></div></div>
 </section>
 <script src="three.min.js"></script>
@@ -120,6 +149,7 @@ dt{font-weight:700}dd{margin:0}
 <script src="surfista.js"></script>
 <script src="mar.js"></script>
 <script src="costa.js"></script>
+<script src="olas.js"></script>
 <script src="modos.js"></script>
 <script src="game.js"></script>
 </body>
