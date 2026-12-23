@@ -105,7 +105,12 @@ function pasoZonas(dt) {
 }
 function limpiaGuerra() { for (const b of BOT) escena.remove(b.g); BOT.length = 0; for (const w of MUROS) w.t = 0; pasoMuros(0); ZONAS.forEach((o, i) => { o.pr = i < Q.zona ? 1 : 0; o.quedan = undefined; }); COFRES.forEach(c => c.ab = 0); colaR.length = 0; radT = 0; }
 /* Menos capas de pelo cuando el personaje está lejos */
-const RAICES = new Map(); function detalle(G, d) { let l = RAICES.get(G); if (!l) { l = []; G.traverse(m => { if (m.userData.u) l.push(m); }); RAICES.set(G, l); } const f = (d < 7 ? 1 : d < 15 ? .5 : .28) * (calidad ? 1 : .6); for (const m of l) { const c = m.userData.lod(f); if (m.isInstancedMesh) m.count = c; } }
+const RAICES = new Map(); function detalle(G, d) { let l = RAICES.get(G); if (!l) { l = []; G.traverse(m => { if (m.userData.u) l.push(m); }); RAICES.set(G, l); } const f = (d < 7 ? 1 : d < 15 ? .5 : .28) * (basico ? .3 : calidad ? 1 : .5); for (const m of l) { const c = m.userData.lod(f); if (m.isInstancedMesh) m.count = c; } }
 
 /* Arranque: aquí ya están cargados todos los archivos. */
-ponCalidad(calidad); poblar(); irMenu(); ver('carga', false); requestAnimationFrame(cuadro);
+ponCalidad(calidad); poblar(); irMenu();
+/* Los shaders se compilan con la pantalla de carga puesta, para que la GPU no se cuelgue en el primer cuadro. */
+(async () => {
+  if (!window.__manual) { $('cTxt').textContent = 'Preparando los gráficos…'; paso(.016); ren.setRenderTarget(comp.renderTarget1); const c = ren.compileAsync(escena, cam).catch(e => avisoGL(e.message)); ren.setRenderTarget(null); await Promise.race([c, new Promise(k => setTimeout(k, 25000))]); }
+  ver('carga', false); LISTO = true; requestAnimationFrame(cuadro);
+})();

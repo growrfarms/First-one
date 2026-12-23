@@ -67,4 +67,6 @@ python3 mala-lana/herramientas/hornea.py
 ```
 
 ## Rendimiento
-Calidad baja, media y alta en la pausa. La resolución se ajusta sola. En combate con calidad media se midieron 3 842 991 triángulos y 1 251 llamadas de dibujo por cuadro. La fluidez en una tarjeta gráfica real no se ha medido.
+Arranca en calidad baja y sube a media si la GPU va sobrada. En partida se midieron 3 631 217 triángulos por cuadro en media, 3 003 383 en baja (1 996 914 en los cuadros sin sombra nueva) y 1 901 182 en modo básico. La fluidez en una tarjeta gráfica real no se ha medido.
+
+Si la escena sale negra o la GPU se reinicia, el juego pasa solo a modo básico (sin posproceso ni sombras). Si no puede arrancar, explica el motivo en pantalla. La pausa muestra la GPU detectada y los avisos.

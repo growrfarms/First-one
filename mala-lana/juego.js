@@ -4,8 +4,9 @@ const GUARDA = 'mala-lana-guerra', lee = () => { try { return JSON.parse(localSt
 const tactil = matchMedia('(pointer:coarse)').matches; if (tactil) document.body.classList.add('tac');
 
 /* ---------- Render ---------- */
-const ren = new THREE.WebGLRenderer({ canvas: $('c'), powerPreference: 'high-performance' });
-ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; ren.toneMapping = THREE.NeutralToneMapping; ren.toneMappingExposure = .98;
+const ren = (() => { try { return new THREE.WebGLRenderer({ canvas: $('c'), powerPreference: 'high-performance' }); } catch (e) { fallo('Este navegador no tiene gráficos 3D activos. Activa la aceleración por hardware en su configuración y reinícialo.', e.message); throw e; } })();
+ren.debug.onShaderError = (g, p, v, f) => { avisoGL('shader: ' + ((g.getShaderInfoLog(f) || '') + (g.getShaderInfoLog(v) || '') + (g.getProgramInfoLog(p) || '')).slice(0, 220)); };
+ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; ren.toneMapping = THREE.NeutralToneMapping; ren.toneMappingExposure = 1.3;
 const cam = new THREE.PerspectiveCamera(62, 1, .1, 900); ambiente(ren); escena.environmentIntensity = .55;
 const objRT = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }); objRT.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
 const comp = new THREE.EffectComposer(ren, objRT);
@@ -22,12 +23,13 @@ for(int k=0;k<2;k++){float R=k==0?.32:1.5;float s=min(.16,R/(z*pr.y*2.));for(int
 float ao=pow(clamp(1.-o/18.*2.3,0.,1.),1.35);gl_FragColor=vec4(mix(ao,1.,smoothstep(60.,120.,z)),0.,0.,1.);}` });
 const oclRT = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }), rOcl = ocl.render.bind(ocl);
 const lente = new THREE.ShaderPass({ uniforms: Object.assign({ tDiffuse: { value: null }, tO: { value: null }, px: { value: new THREE.Vector2() }, foco: { value: 8 }, ap: { value: 0 }, cO: { value: 1 } }, uZ), vertexShader: VS, fragmentShader: `varying vec2 v;uniform sampler2D tDiffuse,tO;uniform vec2 px;uniform float foco,ap,cO;${LEE_Z}
+float sano(float x){return x>=0.&&x<=200.?x:x>200.?200.:0.;}
 float co(float z){float d=z-foco;d=sign(d)*max(0.,abs(d)-foco*.14);return clamp(d/z*ap,-ap*.8,ap);}
 void main(){vec4 c=texture2D(tDiffuse,v);float z=zl(v);if(cO>0.){float o=0.,w=0.;for(int i=0;i<4;i++){vec2 u=v+(vec2(mod(float(i),2.),floor(float(i)/2.))*2.-1.)*px*2.;float k=exp(-abs(zl(u)-z)*4./(.4+z*.06))+.001;o+=texture2D(tO,u).r*k;w+=k;}o=mix(1.,o/w,cO);c.rgb*=mix(vec3(o),vec3(1.),vec3(.16,.07,.12)*(1.-o)*1.6);}
 if(ap>.0005){float m=abs(co(z));vec3 s=c.rgb;float w=1.;float g=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))*6.283;for(int i=0;i<40;i++){float f=sqrt((float(i)+.5)/40.),t=float(i)*2.39996+g;vec2 u=v+vec2(cos(t)*px.x/px.y,sin(t))*f*ap;float zi=zl(u),ci=abs(co(zi)),k=smoothstep(f*ap*.75,f*ap*1.05,zi>z+.3?min(ci,m):ci);vec3 q=min(texture2D(tDiffuse,u).rgb,vec3(6.));s+=q*k;w+=k;}c.rgb=s/w;}
-gl_FragColor=c;}` });
+gl_FragColor=vec4(sano(c.r),sano(c.g),sano(c.b),1.);}` });
 lente.material.depthTest = lente.material.depthWrite = false; const rLen = lente.render.bind(lente); let conOcl = true;
-const _dir = new V3(), rComp = comp.render.bind(comp); comp.render = (...x) => { cam.updateMatrixWorld(); cam.getWorldDirection(_dir); for (const f of ARBOLEDA) f(cam, _dir); rComp(...x); };
+let nSom = 0; const _dir = new V3(), rComp = comp.render.bind(comp); comp.render = (...x) => { pasoPelo(); sol.shadow.autoUpdate = calidad > 0; if (!calidad && (nSom ^= 1)) sol.shadow.needsUpdate = true; cam.updateMatrixWorld(); cam.getWorldDirection(_dir); for (const f of ARBOLEDA) f(cam, _dir); if (basico) { ren.setRenderTarget(null); ren.render(escena, cam); } else rComp(...x); };
 lente.render = (r, w, l, ...x) => {
   uZ.tZ.value = l.depthTexture; uZ.pr.value.set(cam.aspect, 1).multiplyScalar(Math.tan(cam.fov * Math.PI / 360) / cam.zoom); uZ.nf.value.set(cam.near, cam.far); for (const p of [ocl, lente]) for (const k in uZ) p.uniforms[k].value = uZ[k].value;
   const W = l.width, H = l.height; lente.uniforms.px.value.set(1 / W, 1 / H); lente.uniforms.cO.value = conOcl ? 1 : 0;
@@ -41,9 +43,9 @@ comp.addPass(new THREE.OutputPass());
 const grado = new THREE.ShaderPass({ uniforms: { tDiffuse: { value: null }, n: U.uNoche, t: U.uT, g: { value: 0 }, px: { value: new THREE.Vector2(1, 1) } }, vertexShader: VS, fragmentShader: `varying vec2 v;uniform sampler2D tDiffuse;uniform vec2 px;uniform float n,t,g;void main(){vec2 d=v-.5;float r=dot(d,d);vec3 c=vec3(texture2D(tDiffuse,v+d*r*(.002+g*.05)).r,texture2D(tDiffuse,v).g,texture2D(tDiffuse,v-d*r*(.002+g*.05)).b);
 vec3 q=(texture2D(tDiffuse,v+vec2(px.x,0.)).rgb+texture2D(tDiffuse,v-vec2(px.x,0.)).rgb+texture2D(tDiffuse,v+vec2(0.,px.y)).rgb+texture2D(tDiffuse,v-vec2(0.,px.y)).rgb)*.25;c+=clamp((c-q)*.45,-.05,.05);
 float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,.8+.45*smoothstep(.0,.25,c.r-max(c.g,c.b)));c=mix(c,c*c*(3.-2.*c),.5);c+=mix(vec3(.0,.008,.016),vec3(.03,.0,.01),n)*(1.-l)*(1.-l);c*=mix(vec3(.95,1.,1.05),vec3(1.05,1.,.92),smoothstep(.1,.7,l));c*=1.-r*.72;c+=(fract(sin(dot(v+fract(t),vec2(12.9,78.2)))*43758.5)-.5)*.022;gl_FragColor=vec4(c,1.);}` }); comp.addPass(grado); grado.uniforms.n = U.uNoche; grado.uniforms.t = U.uT;
-let calidad = tactil ? 0 : 1, escR = 1;
-function talla() { const w = innerWidth, h = innerHeight, p = Math.min(devicePixelRatio || 1, [.85, 1.25, 2][calidad]) * escR; cam.aspect = w / h; cam.updateProjectionMatrix(); ren.setPixelRatio(p); ren.setSize(w, h, false); comp.setPixelRatio(p); comp.setSize(w, h); grado.uniforms.px.value.set(1 / (w * p), 1 / (h * p)); }
-function ponCalidad(c) { calidad = +c; escR = 1; pasto.geometry.instanceCount = [16000, 38000, 60000][calidad]; const s = [1024, 2048, 4096][calidad]; if (sol.shadow.mapSize.x !== s) { sol.shadow.mapSize.set(s, s); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } } rayos.enabled = conOcl = calidad > 0; const m = calidad ? 4 : 0; for (const t of [comp.renderTarget1, comp.renderTarget2]) if (t.samples !== m) { t.samples = m; t.dispose(); } talla(); }
+let calidad = 0, escR = 1, basico = false, calAuto = true;
+function talla() { const w = innerWidth, h = innerHeight, p = Math.min(devicePixelRatio || 1, [.85, 1.25, 2][calidad]) * escR; if (w < 2 || h < 2) return; cam.aspect = w / h; cam.updateProjectionMatrix(); ren.setPixelRatio(p); ren.setSize(w, h, false); comp.setPixelRatio(p); comp.setSize(w, h); grado.uniforms.px.value.set(1 / (w * p), 1 / (h * p)); }
+function ponCalidad(c) { calidad = +c; escR = 1; pasto.geometry.instanceCount = basico ? 7000 : [16000, 38000, 60000][calidad]; const s = [1024, 2048, 4096][calidad]; if (sol.shadow.mapSize.x !== s) { sol.shadow.mapSize.set(s, s); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } } rayos.enabled = conOcl = calidad > 0; const m = calidad ? 4 : 0; for (const t of [comp.renderTarget1, comp.renderTarget2]) if (t.samples !== m) { t.samples = m; t.dispose(); } talla(); }
 addEventListener('resize', talla);
 
 /* ---------- Entrada ---------- */
@@ -286,15 +288,29 @@ function recluta() {
   if (!desdePausa || !J.armas.length) { J.vida = J.vmax; J.esc = 100; J.telas = 10; J.armas = [nuevaArma(sel, 0)]; J.sl = 0; const c = Q.zona ? (ZONAS[Q.zona] || { sale: [0, -30] }).sale : [0, 36]; J.p.set(c[0], suelo(...c) + (Q.fin ? 0 : 46), c[1]); J.seg.set(c[0], suelo(...c), c[1]); J.v.set(0, -8, 0); J.suelo = false; J.aire = 1; J.caida = true; yaw = PI; pit = -.35; J.dir = PI; J.base = null; suaveY = J.p.y; }
   J.vida = Math.min(J.vida, J.vmax); montaArma(J.R, J.d.t); formaEscuadron(); guardar(); const nv = !desdePausa; if (nv && !Q.vio.intro) { Q.vio.intro = 1; return hablar('General Dedal, por radio', 160, [`${J.f.nombre}, 112 años de guerra. Hoy se acaba, porque se acabó el presupuesto de trapeadores.`, 'El batallón anterior bajó cantando. Los encontramos en tres árboles distintos. A cada uno.', 'Salta, toma las tres banderas y destripa todo lo que tenga alas. Yo dirijo desde aquí, que hay techo y sándwiches.'], () => radio('General Dedal:', 'Sigue la flecha. Mantén Q para la Descosedora. A los que se arrastran, remátalos con Q.')); } jugar();
 }
-function pausar(s) { if (s && est === 'juego') { est = 'pausa'; pausaT = performance.now(); ver('pausa', true); if (document.pointerLockElement) document.exitPointerLock(); } else if (!s && est === 'pausa') { jugar(); traba(); } }
+function pausar(s) { if (s && est === 'juego') { est = 'pausa'; $('gl').textContent = gpu() + (NOTAS.length ? ' · ' + NOTAS.slice(-3).join(' · ') : ''); pausaT = performance.now(); ver('pausa', true); if (document.pointerLockElement) document.exitPointerLock(); } else if (!s && est === 'pausa') { jugar(); traba(); } }
 function final() { est = 'fin'; ver('hud', false); ver('tac', false); ver('fin', true); if (document.pointerLockElement) document.exitPointerLock(); const m = Math.floor(crono / 60), s = String(Math.floor(crono % 60)).padStart(2, '0'); $('res').textContent = `${J.f.nombre}. Tiempo: ${m}:${s}. Cadáveres: ${bajas}. Veces que te hicieron trapo: ${caidas}. Banderas: 3 de 3.`; }
 function nueva(g) { Object.assign(Q, { zona: 0, bot: 0, tomados: [], puerta: 0, fin: 0, vio: {} }, g ? g.Q : {}); if (g) sel = g.sel || 0; crono = bajas = caidas = 0; J.armas = []; J.furia = J.carn = 0; J.ej = null; J.sie = false; SON.furia(false); for (const t of TROZOS) escena.remove(t.g); TROZOS.length = 0; for (const f of FIAMBRES) escena.remove(f.E.G); FIAMBRES.length = CHORROS.length = 0; FORMACION.forEach(limpiaS); B.mu = 0; B.he = 0; finT = 0; B.activa = false; B.hp = 0; B.E.G.visible = false; nocheMeta = 0; SON.modo('paz'); $('jefa').style.display = 'none'; for (const b of PR) escena.remove(b.m); PR.length = 0; limpiaGuerra(); poblar(); irElige(); }
 const clic = (i, f) => $(i).addEventListener('click', () => { SON.abrir(); SON.f('ui'); f(); $(i).blur(); });
 clic('bNueva', () => nueva()); clic('bSeguir', () => nueva(lee())); clic('bCtrl', () => { est = 'ayuda'; ver('menu', false); ver('pausa', true); $('bCambia').hidden = true; }); clic('ant', () => mueve(-1)); clic('sig', () => mueve(1)); clic('bVa', recluta); clic('bSigue', () => { if (est === 'ayuda') { $('bCambia').hidden = false; ver('pausa', false); irMenu(); } else pausar(false); }); clic('bCambia', () => { if (B.activa) { pausar(false); aviso('De aquí no sale nadie entero', 1.8); } else irElige(true); }); clic('bOtra', irMenu);
-$('dif').onchange = e => dif = +e.target.value; $('cal').value = calidad; $('cal').onchange = e => ponCalidad(e.target.value); $('vol').oninput = e => SON.vol(+e.target.value); $('sen').oninput = e => sens = +e.target.value;
+$('dif').onchange = e => dif = +e.target.value; $('cal').value = calidad; $('cal').onchange = e => { calAuto = basico = false; sol.castShadow = true; ponCalidad(e.target.value); }; $('vol').oninput = e => SON.vol(+e.target.value); $('sen').oninput = e => sens = +e.target.value;
 
 /* ---------- Bucle ---------- */
-let ant = 0, fpsT = 0, fpsN = 0;
+let ant = 0, fpsT = 0, fpsN = 0, buenas = 0;
+/* ---------- Vigilancia: si la escena sale negra o la GPU se cae, baja de nivel en vez de quedarse en negro ---------- */
+let nCua = 0, negras = 0, caidasGL = 0;
+function ponBasico() { basico = true; calAuto = false; sol.castShadow = false; ponCalidad(0); $('cal').value = 0; }
+function negra() { const g = ren.getContext(), W = g.drawingBufferWidth, H = g.drawingBufferHeight, b = new Uint8Array(4); ren.setRenderTarget(null); let m = 0; for (let i = 0; i < 12; i++) { g.readPixels((W * (.1 + .8 * ((i * .618) % 1))) | 0, (H * (.08 + .075 * i)) | 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, b); m = Math.max(m, b[0], b[1], b[2]); } return m < 6; }
+function vigila() {
+  const k = ++nCua; if (!(k < 60 ? k % 10 === 4 : k % 400 === 0) || ren.domElement.width < 8) return;
+  if (!negra()) { negras = 0; return; } if (++negras < 2) return; negras = 0; nCua = 0;
+  if (!basico) { ponBasico(); avisoGL('escena en negro: modo básico'); } else fallo('La tarjeta gráfica no está dibujando la escena.', '');
+}
+$('c').addEventListener('webglcontextlost', e => { e.preventDefault(); caidasGL++; avisoGL('GPU reiniciada ×' + caidasGL); if (est === 'juego') pausar(true); if (caidasGL > 3) fallo('La tarjeta gráfica se reinicia una y otra vez. Cierra otras pestañas y vuelve a abrir el juego.', ''); });
+$('c').addEventListener('webglcontextrestored', () => { ambiente(ren); ponBasico(); nCua = 0; });
+/* Pelo: menos capas con la distancia también en vecinos, picas, formación y jefa */
+let peludos = null, nPel = 0;
+function pasoPelo() { if (nPel++ % 12) return; if (!peludos || nPel % 600 === 1) peludos = escena.children.filter(o => { let s = false; o.traverse(m => { if (m.userData.u) s = true; }); return s; }); for (const o of peludos) if (o.parent === escena && o.visible && o !== (J.R && J.R.G)) detalle(o, o.position.distanceTo(cam.position)); }
 function paso(dt) {
   dt = ritmo(dt);
   U.uT.value += dt; const gp = mando(dt); SON.latido();
@@ -312,6 +328,6 @@ function paso(dt) {
   const s = tmp.copy(cam.position).addScaledVector(U.uSol.value, 400).project(cam); rayos.uniforms.s.value.set(s.x * .5 + .5, s.y * .5 + .5); const al = cam.getWorldDirection(tm2).dot(U.uSol.value); rayos.uniforms.f.value = ss(.35, .8, al) * (1 - U.uNoche.value);
 }
 function cuadro(t) {
-  requestAnimationFrame(cuadro); if (window.__manual) return; const r = (t - ant) / 1000; ant = t; paso(lim(r, .001, .05)); comp.render();
-  if (r < .3 && document.visibilityState === 'visible') { fpsT += r; if (++fpsN >= 90) { const f = fpsN / fpsT; if (f < 42 && escR > .5) { escR = Math.max(.5, escR * .85); talla(); } else if (f > 57 && escR < 1) { escR = Math.min(1, escR * 1.08); talla(); } fpsT = fpsN = 0; } }
+  requestAnimationFrame(cuadro); if (window.__manual) return; const r = (t - ant) / 1000; ant = t; paso(lim(r, .001, .05)); if (ren.getContext().isContextLost()) return; comp.render(); vigila();
+  if (r < .3 && document.visibilityState === 'visible') { fpsT += r; if (++fpsN >= 90) { const f = fpsN / fpsT; if (f < 42 && escR > .5) { escR = Math.max(.5, escR * .85); talla(); } else if (f > 57 && escR < 1) { escR = Math.min(1, escR * 1.08); talla(); } else if (f > 55 && calAuto && !basico && !tactil && !calidad && ++buenas >= 2) { ponCalidad(1); $('cal').value = 1; } else if (f < 26 && calAuto && calidad) { calAuto = false; ponCalidad(0); $('cal').value = 0; } fpsT = fpsN = 0; } }
 }
