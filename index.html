@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rompiente</title>
+<meta name="claude:search" content="Rompiente es un juego de surf 3D arcade al estilo de los juegos de surf de PlayStation 2. La persona corre una ola que rompe, entra al tubo, hace aéreos con giros y agarres, y encadena combos en cuatro mangas contra reloj. Se juega con teclado, mando o pantalla táctil.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff;--sea:#04333c;--hot:#ff5a36;--sun:#ffe08a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:500 16px/1.45 Gilroy,Outfit,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:700 17px/1.2 Gilroy,Outfit,system-ui,sans-serif;color:inherit;border:0;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 10px #0229}
+#score{position:absolute;left:24px;top:16px;font-weight:900;font-size:clamp(34px,6vw,56px);line-height:1;font-variant-numeric:tabular-nums}
+#goal{position:absolute;left:26px;top:clamp(56px,8.6vw,80px);font-size:15px}
+#time{position:absolute;right:24px;top:16px;font-weight:900;font-size:clamp(30px,5vw,46px);line-height:1;font-variant-numeric:tabular-nums}
+#time.low{color:var(--sun)}
+#spd{position:absolute;right:26px;top:clamp(52px,7.4vw,68px);font-size:15px}
+#meter{position:absolute;left:26px;top:clamp(84px,11.4vw,112px);width:min(210px,38vw);height:12px;background:#0236;transform:skewX(-18deg)}
+#meter i{display:block;height:100%;width:0;background:var(--hot)}
+#meter.full i{background:var(--sun)}
+#meter+span{position:absolute;left:26px;top:clamp(100px,13vw,130px);font-size:14px}
+#combo{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:min(760px,92vw);text-align:center}
+#combo b{display:block;font-weight:900;font-size:clamp(24px,4.4vw,42px);line-height:1.05}
+#combo span{font-size:clamp(15px,2vw,19px)}
+#combo.lost{color:#ffb3a1;text-decoration:line-through}
+#msg{position:absolute;left:50%;top:12%;transform:translateX(-50%);width:92vw;text-align:center;font-weight:900;font-size:clamp(28px,6vw,60px);line-height:1.05;transition:opacity .25s;opacity:0}
+.panel{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:clamp(20px,4vw,52px);overflow:auto;touch-action:auto;background:linear-gradient(90deg,#022a33e6,#022a3399 42%,#022a3300 75%)}
+h1{margin:0 0 22px;font-weight:900;font-size:clamp(50px,10.5vw,124px);line-height:.92;letter-spacing:-.03em;transform:skewX(-8deg);transform-origin:0 100%}
+h2{margin:0;font-weight:900;font-size:clamp(34px,6vw,64px);line-height:1}
+.panel p{margin:10px 0 0;max-width:44ch;font-size:17px}
+#lv{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:500px}
+#lv button{text-align:left;padding:14px 16px;background:#fff;color:#04333c}
+#lv button small{display:block;font-weight:500;font-size:14px;margin-top:4px}
+#lv button.next{background:var(--hot);color:#240700}
+#lv button:disabled{background:#ffffff2e;color:#fff;cursor:not-allowed}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0;max-width:640px;font-size:15px}
+dt{font-weight:700}dd{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.row button{padding:12px 22px;background:#fff;color:#04333c}
+.row button.go{background:var(--hot);color:#240700}
+#res{font-size:18px;margin-top:14px;display:grid;gap:4px}
+#mini{position:fixed;right:20px;bottom:18px;display:flex;gap:8px}
+#mini button{background:#022a3399;padding:8px 14px;font-size:14px}
+#pad{position:fixed;inset:auto 0 0;display:none;justify-content:space-between;align-items:end;padding:14px;pointer-events:none}
+#pad div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pad button{pointer-events:auto;width:76px;height:76px;border-radius:50%;background:#ffffff38;font-size:13px;touch-action:none;padding:0;text-shadow:0 1px 4px #022a33}
+#pad button.on{background:#ffffff80}
+#pad svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.touch #pad.play{display:flex}
+.touch #mini{bottom:auto;top:92px}
+.touch #combo{bottom:200px}
+.touch #msg{top:158px}
+@media(max-width:640px){dl{font-size:14px}#lv{grid-template-columns:1fr 1fr}#mini{bottom:auto;top:92px}.panel{background:#022a33b8}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Juego de surf en 3D"></canvas>
+<div id="hud" hidden>
+  <div id="score">0</div><div id="goal"></div>
+  <div id="meter"><i></i></div><span id="mlab">Especial</span>
+  <div id="time"></div><div id="spd"></div>
+  <div id="msg" role="status"></div>
+  <div id="combo"><b></b><span></span></div>
+</div>
+<div id="pad">
+  <div><button data-k="left" aria-label="Izquierda: subir"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button data-k="right" aria-label="Derecha: bajar"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
+  <div><button data-k="down">Frenar</button><button data-k="up">Acelerar</button><button data-k="sp">Especial</button><button data-k="act">Salto y agarre</button></div>
+</div>
+<div id="mini" hidden><button id="bp">Pausa</button><button id="bm">Sonido: sí</button></div>
+<section class="panel" id="menu">
+  <div><h1>Rompiente</h1><p>Corre la ola, métete al tubo, sal volando por el labio y cae limpio. Cuatro mangas de 90 segundos.</p></div>
+  <div id="lv"></div>
+  <dl>
+    <dt>← →</dt><dd>Subir y bajar la pared. En el aire, girar.</dd>
+    <dt>↑ ↓</dt><dd>Acelerar. Frenar para que el tubo te alcance. ↓ con ←: corte de regreso.</dd>
+    <dt>Espacio</dt><dd>Mantén en la pared para cargar el salto. En el aire, agarre: suéltalo antes de caer.</dd>
+    <dt>E</dt><dd>Mortal en el aire, con la barra llena.</dd>
+    <dt>P, M, R</dt><dd>Pausa, sonido, reiniciar. También funciona con mando.</dd>
+  </dl>
+</section>
+<section class="panel" id="over" hidden style="justify-content:center">
+  <div><h2 id="ot"></h2><div id="res"></div><div class="row"><button class="go" id="b1"></button><button id="b2"></button><button id="b3">Menú</button></div></div>
+</section>
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
