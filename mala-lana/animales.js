@@ -6,6 +6,7 @@ const mate = (c, r = .8) => new THREE.MeshStandardMaterial({ color: c, roughness
 const PEL = (p, geo, x, y, z, o) => { const m = peludo(geo, o); m.position.set(x, y, z); p.add(m); return m; };
 
 function arma(tipo) {
+  if (tipo === 'sierra') return crearSierra();
   const S = monta('a_' + tipo), g = new THREE.Group(), D = S.M.dat; g.add(S.G); for (const n in S.ms) { const m = S.ms[n]; m.material.envMapIntensity = 1.6; }
   if (tipo === 'pompon') PEL(g, new THREE.IcosahedronGeometry(.15, 5), 0, .06, .78, { color: 0xf0407e, largo: .075, dens: 40, capas: 14 });
   Object.assign(g.userData, { boca: D.boca, atras: D.atras, delante: D.delante }); return g;
@@ -13,11 +14,11 @@ function arma(tipo) {
 
 /* ---------- Fichas ---------- */
 const TROPA = [
-  { id: 'facundo', nombre: 'Sargento Facundo', animal: 'Llama', lema: 'Veinte años de servicio y me pagan en hilo.', arma: 'Fusil de alfileres', hab: 'Globo de lana', habTxt: 'Se infla, sube y flota.', vel: 8.2, salto: 10.6, vida: 5, d: { t: 'alfileres', cad: .105, dano: 9, vel: 75, cargador: 32, disp: .018, rec: 1.2, radio: .25 }, enfr: 8, tono: 150, barras: [3, 3, 4, 3], tela: [0x5a6535, 0x3a4526, 0x8a8450, 0x2b3020] },
-  { id: 'brigida', nombre: 'Cabo Brígida', animal: 'Jabalí', lema: 'Yo no toco la puerta. La puerta me toca a mí.', arma: 'Escopeta de botones', hab: 'Embestida', habTxt: 'Carga y arrolla lo que haya delante.', vel: 7.6, salto: 10, vida: 6, d: { t: 'botones', cad: .75, dano: 11, vel: 58, cargador: 6, disp: .085, n: 8, rec: 1.5, radio: .3, vida: .38 }, enfr: 5, tono: 105, barras: [2, 5, 5, 2], tela: [0xb08a55, 0x7a5a34, 0xd8bd88, 0x5b4630] },
-  { id: 'renata', nombre: 'Soldado Renata', animal: 'Rana', lema: 'Salto primero y pregunto en el aire.', arma: 'Bazuca de pompones', hab: 'Salto bomba', habTxt: 'Salto enorme con impacto al caer. Tiene doble salto.', vel: 8.6, salto: 11.2, vida: 4, d: { t: 'pompon', cad: .95, dano: 48, vel: 34, cargador: 4, disp: .008, rec: 1.7, radio: .35, expl: 4.2, grav: 3 }, enfr: 7, tono: 235, barras: [4, 2, 5, 3], tela: [0x3d6b8c, 0x27465f, 0x7fa9bf, 0x1c2f42] },
-  { id: 'zarza', nombre: 'Teniente Zarza', animal: 'Zorra', lema: 'Si me viste, es que ya terminé.', arma: 'Aguja de precisión', hab: 'Camuflaje', habTxt: 'Invisible y con doble daño por unos segundos.', vel: 9.4, salto: 10.8, vida: 4, d: { t: 'aguja', cad: .8, dano: 62, vel: 150, cargador: 5, disp: .001, rec: 1.5, radio: .28, zoom: 1 }, enfr: 11, tono: 205, barras: [5, 2, 4, 5], tela: [0x4d3d5e, 0x2f2540, 0x7c6b8f, 0x211a2e] },
-  { id: 'armando', nombre: 'Capitán Armando', animal: 'Armadillo', lema: 'Mi plan es simple: que se cansen ellos.', arma: 'Lanzaovillos', hab: 'Modo bola', habTxt: 'Rueda blindado a toda velocidad.', vel: 7.2, salto: 9.8, vida: 7, d: { t: 'ovillo', cad: .5, dano: 30, vel: 27, cargador: 6, disp: .02, rec: 1.8, radio: .3, expl: 3.2, grav: 16 }, enfr: 8, tono: 88, barras: [1, 5, 4, 3], tela: [0x4b5a5c, 0x2e3a3c, 0x7d8d8c, 0x23292b] }
+  { id: 'facundo', nombre: 'Sargento Facundo', animal: 'Llama', lema: 'Veinte años matando y todavía me deben el uniforme.', arma: 'Fusil de alfileres', hab: 'Globo de lana', habTxt: 'Se infla, sube y flota.', vel: 8.2, salto: 10.6, vida: 5, d: { t: 'alfileres', cad: .105, dano: 9, vel: 75, cargador: 32, disp: .018, rec: 1.2, radio: .25 }, enfr: 8, tono: 150, barras: [3, 3, 4, 3], tela: [0x5a6535, 0x3a4526, 0x8a8450, 0x2b3020] },
+  { id: 'brigida', nombre: 'Cabo Brígida', animal: 'Jabalí', lema: 'No tomo prisioneros. Ocupan espacio.', arma: 'Escopeta de botones', hab: 'Embestida', habTxt: 'Carga y arrolla lo que haya delante.', vel: 7.6, salto: 10, vida: 6, d: { t: 'botones', cad: .75, dano: 11, vel: 58, cargador: 6, disp: .085, n: 8, rec: 1.5, radio: .3, vida: .38 }, enfr: 5, tono: 105, barras: [2, 5, 5, 2], tela: [0xb08a55, 0x7a5a34, 0xd8bd88, 0x5b4630] },
+  { id: 'renata', nombre: 'Soldado Renata', animal: 'Rana', lema: 'Si salpica, está bien hecho.', arma: 'Bazuca de pompones', hab: 'Salto bomba', habTxt: 'Salto enorme con impacto al caer. Tiene doble salto.', vel: 8.6, salto: 11.2, vida: 4, d: { t: 'pompon', cad: .95, dano: 48, vel: 34, cargador: 4, disp: .008, rec: 1.7, radio: .35, expl: 4.2, grav: 3 }, enfr: 7, tono: 235, barras: [4, 2, 5, 3], tela: [0x3d6b8c, 0x27465f, 0x7fa9bf, 0x1c2f42] },
+  { id: 'zarza', nombre: 'Teniente Zarza', animal: 'Zorra', lema: 'Si me viste, ya tienes un agujero.', arma: 'Aguja de precisión', hab: 'Camuflaje', habTxt: 'Invisible y con doble daño por unos segundos.', vel: 9.4, salto: 10.8, vida: 4, d: { t: 'aguja', cad: .8, dano: 62, vel: 150, cargador: 5, disp: .001, rec: 1.5, radio: .28, zoom: 1 }, enfr: 11, tono: 205, barras: [5, 2, 4, 5], tela: [0x4d3d5e, 0x2f2540, 0x7c6b8f, 0x211a2e] },
+  { id: 'armando', nombre: 'Capitán Armando', animal: 'Armadillo', lema: 'Mi plan: que se acaben ellos primero.', arma: 'Lanzaovillos', hab: 'Modo bola', habTxt: 'Rueda blindado a toda velocidad.', vel: 7.2, salto: 9.8, vida: 7, d: { t: 'ovillo', cad: .5, dano: 30, vel: 27, cargador: 6, disp: .02, rec: 1.8, radio: .3, expl: 3.2, grav: 16 }, enfr: 8, tono: 88, barras: [1, 5, 4, 3], tela: [0x4b5a5c, 0x2e3a3c, 0x7d8d8c, 0x23292b] }
 ];
 
 /* ---------- Polillas ---------- */
@@ -33,15 +34,15 @@ TEX_ALA.wrapS = TEX_ALA.wrapT = THREE.ClampToEdgeWrapping;
 const MAT_ALA = tejido(new THREE.MeshStandardMaterial({ map: TEX_ALA, alphaTest: .5, side: THREE.DoubleSide, roughness: .85, emissive: 0xffffff, emissiveMap: TEX_ALA, emissiveIntensity: .1 }), 'fieltro', 2.4, 1);
 const GEO_ALA = (() => { const g = new THREE.PlaneGeometry(1.15, 1.15, 10, 10); g.translate(.56, 0, 0); g.rotateX(-PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, .1 * Math.sin(x * 2.6) - .07 * x * x + .035 * Math.sin(z * 9) * x); } g.computeVertexNormals(); return g; })();
 function crearPolilla(o = {}) {
-  const S = monta(o.corona ? 'baronesa' : o.id || 'polilla', { capas: o.capas || 14, esfera: new THREE.Sphere(new V3(), 1.2), pelo: { dens: 48, cae: .3 } }), { G, H, pos, M } = S, q = H.q, E = { G, q, H, alas: [] };
+  const S = monta(o.corona ? 'baronesa' : o.id || 'polilla', { capas: o.capas || 14, esfera: new THREE.Sphere(new V3(), 1.2), pelo: { dens: 48, cae: .3 } }), { G, H, pos, M } = S, q = H.q, E = { G, q, H, ms: S.ms, alas: [] };
   if (o.color && !o.corona) { const c = new THREE.Color(o.color), l = Math.max(c.r, c.g, c.b); S.ms.pelo.material.color.setRGB(mez(1, c.r / l, .75), mez(1, c.g / l, .75), mez(1, c.b / l, .75)); }
-  E.ojos = E.lid = ponOjos(H.cab, pos.cab, M.ojos, M.dat.ojo); E.furia = o.furia ? -.8 : -.45;
+  E.ojos = E.lid = ponOjos(H.cab, pos.cab, M.ojos, M.dat.ojo); E.furia = o.id ? .1 : -.95; if (!o.id) { colmillos(H.cab); for (const e of E.ojos) { const m = e.b.children[0].material; m.emissive.setHex(0xff1a04); m.emissiveIntensity = o.corona ? 1.1 : .75; } }
   for (const s of [-1, 1]) { const a = grupo(q, s * .14, .14, .02), m = malla(GEO_ALA, MAT_ALA, 0, 0, .1, a); m.scale.x = s; E.alas.push(a); }
   return E;
 }
 function animarBicho(E, dt, t) { animarOjos(E.ojos, dt, E.furia); if (!E.H.pata0) return; E.H.abd.rotation.x = .12 + Math.sin(t * 5) * .09; for (const i of [0, 1]) { E.H['pata' + i].rotation.x = .25 + Math.sin(t * 7 + i * 2) * .22; E.H['ant' + i].rotation.x = Math.sin(t * 9 + i) * .13; E.H['ant' + i].rotation.z = Math.sin(t * 6 + i * 3) * .06; } }
 function crearTijera() {
-  const { G, H, pos, M } = monta('tijera', { esfera: new THREE.Sphere(new V3(0, .9, 0), 1.6) }), E = { G, q: H.q, H, hojas: [H.hoja0, H.hoja1], furia: -.7 }; E.ojos = E.lid = ponOjos(H.cab, pos.cab, M.ojos, M.dat.ojo); return E;
+  const S = monta('tijera', { esfera: new THREE.Sphere(new V3(0, .9, 0), 1.6) }), { G, H, pos, M } = S, E = { G, q: H.q, H, hojas: [H.hoja0, H.hoja1], furia: -.95 }; E.ojos = E.lid = ponOjos(H.cab, pos.cab, M.ojos, M.dat.ojo); for (const e of E.ojos) { const m = e.b.children[0].material; m.emissive.setHex(0xff1a04); m.emissiveIntensity = .7; } E.ms = S.ms; return E;
 }
 
 /* ---------- Vecinos ---------- */

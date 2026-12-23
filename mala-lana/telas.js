@@ -40,15 +40,15 @@ const VERT_P = 'vP=position;vNr=normal;';
 
 /* Material con color, oclusión y tipo de tela por vértice. */
 function matTaller(cam = [0x808080, 0x808080, 0x808080, 0x808080]) {
-  const m = new THREE.MeshStandardMaterial({ roughness: .8 }), u = { uTela: TELAS }; cam.forEach((c, i) => u['uCam' + i] = { value: new THREE.Color(c) });
+  const m = new THREE.MeshStandardMaterial({ roughness: .8 }), u = { uTela: TELAS, uSan: { value: 0 } }; cam.forEach((c, i) => u['uCam' + i] = { value: new THREE.Color(c) });
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aC,aM; varying vec4 vC_; varying vec2 vRM_; flat varying float vPat; varying vec3 vP,vNr;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VERT_P + 'vC_=vec4(pow(aC.rgb,vec3(2.2)),aC.a);vRM_=aM.yz;vPat=floor(aM.x*255.+.5);');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vC_; varying vec2 vRM_; flat varying float vPat; float gFelpa=0.;' + GLSL_TELA).replace('#include <lights_physical_pars_fragment>', LUZ_FIS)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vC_; varying vec2 vRM_; flat varying float vPat; uniform float uSan; float gFelpa=0.;' + GLSL_TELA).replace('#include <lights_physical_pars_fragment>', LUZ_FIS)
       .replace('#include <color_fragment>', `vec4 vC=clamp(vC_,0.,1.); vec2 vRM=clamp(vRM_,0.,1.); float pt=vPat; float es=pt==2.?5.2:pt==3.?3.2:pt==4.?3.4:pt==5.?1.6:pt==7.?3.:6.5; vec3 nr=normalize(vNr);
 gAO=vC.a; vec3 kc=vC.rgb; float fuerza=0.; if(pt>.5){ teje(vP*es,nr,pt); if(pt==6.) kc=camu(vP); kc*=mix(1.,.62+.62*gH,pt==4.||pt==5.?.45:.8)*(.93+.14*gVar); fuerza=pt==4.?.0016:pt==5.?.002:pt==2.?.007:.0035; }
-gFelpa=pt==4.||pt==5.||pt==0.?0.:pt==0.?.0:.55; gWrap=pt==0.&&vRM.y<.1?vec3(.38,.16,.1):pt==4.||pt==5.?vec3(0.):vec3(.16); diffuseColor.rgb*=kc;`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(vRM.x+(pt==4.?(.5-gH)*.35:0.),.05,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vRM.y;')
+gFelpa=pt==4.||pt==5.||pt==0.?0.:pt==0.?.0:.55; gWrap=pt==0.&&vRM.y<.1?vec3(.38,.16,.1):pt==4.||pt==5.?vec3(0.):vec3(.16); diffuseColor.rgb*=kc; float sn=nv3(vP*6.)*.62+nv3(vP*17.)*.38; float gSan=smoothstep(1.02-uSan*.6,1.08-uSan*.6,sn); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.002,.004),gSan*.94);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(clamp(vRM.x+(pt==4.?(.5-gH)*.35:0.),.05,1.),.22,gSan);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vRM.y;')
       .replace('#include <normal_fragment_maps>', 'if(fuerza>0.)normal=relieve(normal,-vViewPosition,gG*es*fuerza*14.,faceDirection);').replace('#include <aomap_fragment>', OCL);
   };
   m.customProgramCacheKey = () => 'taller'; m.userData.cam = u; return m;
@@ -72,17 +72,17 @@ vec3 se=vec3(length(mm[0].xyz),length(mm[1].xyz),length(mm[2].xyz)); vP=position
 }
 /* Pelaje: capas instanciadas con hebras cónicas, peinado, viento y contraluz. */
 function matPelo(o = {}) {
-  const u = { uTela: TELAS, uDens: { value: o.dens ?? 62 }, uLar: { value: o.largo ?? .4 }, uCae: { value: o.cae ?? .55 }, uT: null }; for (let i = 0; i < 4; i++) u['uCam' + i] = { value: new THREE.Color() };
+  const u = { uTela: TELAS, uDens: { value: o.dens ?? 62 }, uLar: { value: o.largo ?? .4 }, uCae: { value: o.cae ?? .55 }, uSan: { value: 0 }, uT: null }; for (let i = 0; i < 4; i++) u['uCam' + i] = { value: new THREE.Color() };
   const m = new THREE.MeshStandardMaterial({ roughness: .82 }); m.alphaToCoverage = true;
   m.onBeforeCompile = sh => {
     u.uT = U.uT; Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aC,aM; attribute float aS; uniform float uLar,uCae,uT; varying vec4 vC_; varying vec3 vP,vNr; varying float vS,vLa_;')
       .replace('#include <begin_vertex>', `${VERT_P} vC_=vec4(pow(aC.rgb,vec3(2.2)),aC.a); vS=aS; vLa_=aM.w*uLar; vec3 pe=vec3(sin(uT*2.1+position.y*5.)*.18,-uCae,-uCae*.35+sin(uT*1.7+position.x*6.)*.12); pe-=normal*dot(pe,normal)*.8;
 vec3 transformed=position+(normal*aS*(1.-.25*aS*uCae)+pe*aS*aS*.8)*vLa_;`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDens; varying vec4 vC_; varying float vS,vLa_; float gFelpa=0.;' + GLSL_TELA).replace('#include <lights_physical_pars_fragment>', LUZ_FIS)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDens,uSan; varying vec4 vC_; varying float vS,vLa_; float gFelpa=0.;' + GLSL_TELA).replace('#include <lights_physical_pars_fragment>', LUZ_FIS)
       .replace('#include <color_fragment>', `vec4 vC=clamp(vC_,0.,1.); float vLa=clamp(vLa_,0.,.5); vec3 nr=normalize(vNr),an=abs(nr); vec2 q=an.x>an.y&&an.x>an.z?vP.zy:an.y>an.z?vP.xz+3.7:vP.xy+7.1; float den=uDens*mix(1.5,1.,smoothstep(.02,.09,vLa)); q=q*den; q+=.35*sin(q.yx*.37); vec2 c0=floor(q); float r=hv(c0),al=1.;
 if(vS>.001){ if(vLa<.004)discard; vec2 jt=vec2(r,hv(c0+9.3))*.5+.25; float d=length(fract(q)-jt),h=.5+.5*hv(c0+4.1),ra=.62*pow(max(0.,1.-vS/h),.6); float w=max(fwidth(q.x)+fwidth(q.y),.02)*.5; al=smoothstep(ra+w*.5,ra-w*.5,d)*step(vS,h+.02); if(al<.12)discard; }
-float me=nv3(vP*9.); gAO=vC.a*mix(.42,1.05,smoothstep(0.,.75,vS+smoothstep(.05,.0,vLa)*.8)); diffuseColor.rgb*=vC.rgb*(.8+.3*r)*(.86+.26*me)*mix(.62,1.16,mix(1.,vS,smoothstep(.0,.05,vLa))); diffuseColor.a=al; gFelpa=.75; gWrap=vec3(.42,.34,.28);`)
+float me=nv3(vP*9.); gAO=vC.a*mix(.42,1.05,smoothstep(0.,.75,vS+smoothstep(.05,.0,vLa)*.8)); diffuseColor.rgb*=vC.rgb*(.8+.3*r)*(.86+.26*me)*mix(.62,1.16,mix(1.,vS,smoothstep(.0,.05,vLa))); float sn=nv3(vP*6.)*.62+nv3(vP*17.)*.38; float gSan=smoothstep(1.02-uSan*.6,1.08-uSan*.6,sn); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.003,.005)*(.5+.7*vS),gSan*.9); diffuseColor.a=al; gFelpa=.75; gWrap=vec3(.42,.34,.28);`)
       .replace('#include <aomap_fragment>', OCL);
   };
   m.customProgramCacheKey = () => 'pelo'; m.userData.pelo = u; return m;

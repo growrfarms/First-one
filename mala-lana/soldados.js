@@ -54,5 +54,5 @@ function animarSoldado(R, dt, e) {
   /* Orejas y cola con resorte */
   const ax = -.5 * v - ai * .5 + Math.cos(F * 2) * .13 * v; R.orejas.forEach((n, i) => { const w = n.userData.v, m = Math.sin(t * 3.1 + i * 2) > .97 ? .35 : 0; w.x += ((ax - n.rotation.x) * 130 - w.x * 11) * dt; n.rotation.x += w.x * dt; n.rotation.z = (i ? -1 : 1) * (.12 * v + m); });
   R.cola.forEach((n, i) => { n.rotation.y = Math.sin(t * (2 + v * 5) - i * .7) * (.16 + .1 * v); n.rotation.x = Math.sin(t * 1.6 - i * .6) * .07 + (v * .1 + ai * .16) * (i ? .5 : 1); });
-  animarOjos(R.ojos, dt, R.golpe > 0 || R.ret > .1 ? -.9 : h > .3 ? .6 : e.v > 3 || p ? -.35 : .1, h > .3 ? 0 : null);
+  animarOjos(R.ojos, dt, R.golpe > 0 || R.ret > .1 ? -.9 : h > .3 ? .6 : -.6, h > .3 ? 0 : null);
 }
