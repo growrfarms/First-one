@@ -30,4 +30,4 @@ Admite mando y pantalla táctil.
 Cuerpos, pieles y peinados derivados de MakeHuman, CC0 1.0.
 
 ## Otros juegos
-- [`mala-lana/`](mala-lana/README.md): acción y plataformas 3D con cinco animales militares.
+- [`mala-lana/`](mala-lana/README.md): tiros en tercera persona en 3D, guerra entre dos colonias, con cinco animales militares.

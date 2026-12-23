@@ -118,14 +118,16 @@ if(vS>.01&&df>.86*(1.-vS/(.45+.6*rf)))discard;
 diffuseColor.rgb*=mix(.38,1.12,vS)*(.84+.3*rf);`);
   };
   const m = new THREE.InstancedMesh(g, mat, n * ms.length), c = new THREE.Color();
+  /* Capas en orden salteado: recortar `count` baja el detalle sin acortar el pelo. */
+  const ord = [0, n - 1]; for (const p of [4, 2, 1]) for (let k = p; k < n - 1; k += p) if (!ord.includes(k)) ord.push(k);
   for (let k = 0; k < n; k++) for (let i = 0; i < ms.length; i++) {
-    const q = k * ms.length + i; s[q] = k / (n - 1); m.setMatrixAt(q, ms[i]);
+    const q = k * ms.length + i; s[q] = ord[k] / (n - 1); m.setMatrixAt(q, ms[i]);
     if (o.colores) m.setColorAt(q, c.set(o.colores[i % o.colores.length]));
   }
   g.setAttribute('aS', new THREE.InstancedBufferAttribute(s, 1));
   m.castShadow = o.sombra ?? true; m.receiveShadow = true; m.frustumCulled = false; m.userData.u = u; PELOS.push(m);
   /* La sombra solo necesita la capa base. */
-  m.onBeforeShadow = () => { m.count = ms.length; }; m.onAfterShadow = () => { m.count = n * ms.length; };
+  let act = n * ms.length; m.userData.lod = f => act = Math.max(2, Math.ceil(n * f)) * ms.length; m.onBeforeShadow = () => { m.count = ms.length; }; m.onAfterShadow = () => { m.count = act; };
   return m;
 }
 /* Pinta vértices de una geometría según su posición. */
