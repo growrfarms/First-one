@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Mala Lana</title>
+<meta name="claude:search" content="Mala Lana es un juego original de acción y plataformas en 3D con humor ácido, en español. Se elige entre cinco animales militares, cada uno con arma y habilidad propias, y se recorre una isla hecha de costura para derrotar a la Baronesa Polilla. Aventura en tercera persona para teclado, mando o pantalla táctil.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&display=swap">
+<style>
+:root{--cr:#fff3dc;--ti:#2a1330;--ro:#d6353f;--am:#ffbe3d}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--ti);color:var(--cr);font:500 17px/1.4 Gilroy,Outfit,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:3px solid var(--am);outline-offset:3px}
+.capa{position:fixed;inset:0;display:none}.capa.on{display:flex}
+.par{background:var(--ro);color:#fff;font-weight:700;font-size:20px;padding:13px 30px;border-radius:12px;box-shadow:0 5px 0 #7d1822,0 12px 24px #0006;outline:2px dashed #ffffffa0;outline-offset:-7px;min-height:48px}
+.par:hover{filter:brightness(1.1)}.par:active{transform:translateY(4px);box-shadow:0 1px 0 #7d1822}.par.b{background:#4a2a5c;box-shadow:0 5px 0 #28123a}
+#carga{align-items:center;justify-content:center;flex-direction:column;gap:14px;background:var(--ti);z-index:9}
+#menu{flex-direction:column;align-items:flex-start;justify-content:center;padding:5vw;gap:18px;background:linear-gradient(90deg,#1c0a24d0,#1c0a2400 62%)}
+h1{font-weight:900;font-size:clamp(62px,12vw,158px);line-height:.82;letter-spacing:-.045em;text-shadow:0 .035em 0 #7d1822,0 .09em .16em #0009;rotate:-4deg}
+#menu p{max-width:26em;text-shadow:0 1px 6px #000a}
+.fila{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+#elige{align-items:flex-end;justify-content:space-between;padding:4vh 4vw;gap:20px;flex-wrap:wrap;pointer-events:none}#elige>*{pointer-events:auto}
+#ficha{background:#200d29e0;border-radius:18px;padding:22px 26px;width:min(430px,100%);outline:2px dashed #fff3dc55;outline-offset:-9px}
+#ficha h2{font-weight:900;font-size:32px;line-height:1.05}#ficha i{font-style:normal;opacity:.85;display:block;margin:6px 0 12px}
+#ficha dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px}#ficha dt{opacity:.7}.ba{display:flex;gap:4px;align-items:center}.ba b{height:11px;flex:1;border-radius:4px;background:#fff2}.ba b.s{background:var(--am)}
+.fl{width:58px;height:58px;border-radius:50%;background:var(--am);color:var(--ti);font-size:28px;font-weight:900;box-shadow:0 5px 0 #a86b10}
+#hud{pointer-events:none;display:none}#hud.on{display:block}
+#vida{position:absolute;left:22px;bottom:20px}#vida .n{font-weight:700;text-shadow:0 2px 4px #000a}
+#car{display:flex;gap:5px;margin-top:5px}#car s{width:26px;height:32px;border-radius:5px;background:linear-gradient(#c98a4a 0 18%,var(--ro) 18% 28%,#f0606a 28% 38%,var(--ro) 38% 50%,#f0606a 50% 62%,var(--ro) 62% 82%,#c98a4a 82%);box-shadow:0 2px 5px #0008}#car s.v{background:linear-gradient(#7c6a58 0 18%,#3a2a3a 18% 82%,#7c6a58 82%);opacity:.65}
+#arm{position:absolute;right:22px;bottom:20px;text-align:right;text-shadow:0 2px 4px #000b}#mun{font-weight:900;font-size:44px;line-height:1}#mun small{font-size:20px;opacity:.7}
+#hab{display:inline-block;width:190px;height:26px;border-radius:8px;background:#0007;position:relative;overflow:hidden;margin-top:6px;font-size:14px;font-weight:700;line-height:26px;text-align:center}#hab b{position:absolute;inset:0;background:#7d4fc0;transform-origin:left}#hab.l b{background:#2f9f63}#hab span{position:relative}
+#bol{position:absolute;right:22px;top:18px;text-align:right;font-weight:900;font-size:25px;text-shadow:0 2px 5px #000a}#bol span{color:var(--am)}
+#mis{position:absolute;left:22px;top:18px;max-width:min(360px,56vw);font-weight:700;text-shadow:0 2px 5px #000c}
+#mira{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2.5px solid #fff;border-radius:50%;opacity:.85;box-shadow:0 0 3px #000}#mira::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#fff}#mira.e{border-color:#ff4a3a}#mira.h{scale:1.35;border-color:var(--am)}
+#marca{position:absolute;left:0;top:0;font-weight:900;color:var(--am);text-align:center;width:90px;margin:-34px -45px;text-shadow:0 2px 4px #000;line-height:1}#marca b{display:block;width:0;margin:3px auto;border:10px solid transparent;border-top:13px solid var(--am);border-bottom:0}
+#aviso{position:absolute;left:0;right:0;top:21%;text-align:center;font-weight:900;font-size:clamp(28px,5.4vw,62px);line-height:1;text-shadow:0 4px 0 #7d1822,0 8px 20px #000a;opacity:0;transition:opacity .3s;padding:0 16px}
+#acc{position:absolute;left:50%;bottom:23%;transform:translateX(-50%);background:var(--am);color:var(--ti);font-weight:700;padding:8px 18px;border-radius:10px;display:none}
+#jefa{position:absolute;left:50%;top:22px;transform:translateX(-50%);width:min(560px,50vw);text-align:center;font-weight:900;display:none;text-shadow:0 2px 4px #000}#jefa div{height:17px;border-radius:7px;background:#0009;overflow:hidden;margin-top:4px}#jefa b{display:block;height:100%;background:repeating-linear-gradient(90deg,#d6353f 0 13px,#f0606a 13px 17px);transform-origin:left}
+#rojo{position:absolute;inset:0;box-shadow:inset 0 0 170px #d00020;opacity:0}#lente{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#0000 25vh,#000 25.5vh);display:none}
+#dial{align-items:flex-end;justify-content:center;padding:0 16px 5vh}#dial::before,#dial::after{content:"";position:absolute;left:0;right:0;height:9vh;background:#0d0512}#dial::before{top:0}#dial::after{bottom:0}
+#glo{position:relative;z-index:1;background:var(--cr);color:var(--ti);border-radius:20px;padding:20px 26px 16px;width:min(720px,100%);min-height:128px;outline:2px dashed #2a133066;outline-offset:-8px;box-shadow:0 12px 30px #0008;font-size:19px}#glo h3{color:var(--ro);font-weight:900;font-size:21px}#glo em{font-style:normal;font-size:14px;opacity:.65;display:block;text-align:right}
+.pan{align-items:center;justify-content:center;flex-direction:column;gap:16px;background:#1c0a24d8;padding:20px;text-align:center;overflow:auto;touch-action:auto}.pan h2{font-weight:900;font-size:clamp(36px,7vw,74px);line-height:1}
+.pan table{border-collapse:collapse;text-align:left}.pan td{padding:4px 14px}.pan td:first-child{font-weight:700;color:var(--am)}
+.pan label{display:flex;gap:12px;align-items:center}select,input{font:inherit;accent-color:var(--ro);min-height:36px}select{border-radius:8px;padding:4px 8px}
+#tac{pointer-events:none;display:none}.tac #tac.on{display:block}#tac button{pointer-events:auto;position:absolute;border-radius:50%;background:#2a1330a8;border:2px dashed #fff3dcaa;font-weight:700;font-size:13px;width:66px;height:66px;touch-action:none}#pal{position:absolute;left:26px;bottom:92px;width:128px;height:128px;border-radius:50%;border:2px dashed #fff3dc88;background:#2a133055}#pal b{position:absolute;left:37px;top:37px;width:54px;height:54px;border-radius:50%;background:#fff3dcbb}
+.tac #arm{bottom:auto;top:92px}.tac #mun{font-size:28px}.tac #hab,.tac #nar{display:none}
+@media(max-width:700px){#elige{padding:14px;align-content:flex-end;justify-content:center}#ficha{padding:16px 20px;font-size:15px}#ficha h2{font-size:25px}#car s{width:19px;height:24px}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud" class="capa"><div id="rojo"></div><div id="lente"></div><div id="mis"></div><div id="bol"></div><div id="marca"></div><div id="mira"></div><div id="aviso"></div><div id="acc"></div><div id="jefa">Baronesa Polilla<div><b></b></div></div><div id="vida"><div class="n"></div><div id="car"></div></div><div id="arm"><div id="mun"></div><div id="nar"></div><div id="hab"><b></b><span></span></div></div></div>
+<div id="tac" class="capa"><div id="pal"><b></b></div><button data-k="disparo" style="right:22px;bottom:104px;width:92px;height:92px;background:#d6353fc0">Fuego</button><button data-k="Space" style="right:128px;bottom:58px">Saltar</button><button data-k="KeyF" style="right:128px;bottom:138px">Poder</button><button data-k="KeyQ" style="right:36px;bottom:24px">Golpe</button><button data-k="KeyE" style="right:36px;bottom:206px">Hablar</button><button data-k="KeyR" style="right:206px;bottom:30px;width:54px;height:54px;font-size:11px">Recarga</button><button data-k="Escape" style="left:50%;top:10px;width:48px;height:48px;margin-left:-24px">II</button></div>
+<div id="menu" class="capa"><h1>Mala<br>Lana</h1><p>El banco te embargó hasta el pellejo. La Compañía Hilacha no cobra desde hace años. Es hora de renegociar.</p><div class="fila"><button class="par" id="bNueva">Nueva partida</button><button class="par b" id="bSeguir" hidden>Continuar</button><button class="par b" id="bCtrl">Controles</button></div></div>
+<div id="elige" class="capa"><div id="ficha"></div><div class="fila"><button class="fl" id="ant" aria-label="Anterior">‹</button><button class="par" id="bVa">Reclutar</button><button class="fl" id="sig" aria-label="Siguiente">›</button></div></div>
+<div id="dial" class="capa"><div id="glo"><h3></h3><div></div><em>E, Espacio o clic</em></div></div>
+<div id="pausa" class="capa pan"><h2>Pausa</h2><table><tr><td>W A S D</td><td>Moverse</td></tr><tr><td>Ratón</td><td>Mirar, disparar; clic derecho, apuntar</td></tr><tr><td>Espacio</td><td>Saltar; mantener en el aire, paracaídas</td></tr><tr><td>F / Q</td><td>Habilidad / culatazo</td></tr><tr><td>R / E</td><td>Recargar / hablar</td></tr><tr><td>P o Esc</td><td>Pausa. También funciona con mando.</td></tr></table>
+<label>Calidad <select id="cal"><option value="0">Baja</option><option value="1">Media</option><option value="2">Alta</option></select></label><label>Volumen <input type="range" id="vol" min="0" max="1" step=".05" value=".8"></label><label>Sensibilidad <input type="range" id="sen" min=".3" max="2.5" step=".1" value="1"></label><div class="fila"><button class="par" id="bSigue">Seguir</button><button class="par b" id="bCambia">Cambiar de soldado</button></div></div>
+<div id="fin" class="capa pan"><h2>Deuda saldada</h2><p id="res"></p><button class="par" id="bOtra">Volver al inicio</button></div>
+<div id="carga" class="capa on"><h1 style="font-size:64px">Mala Lana</h1><p id="cTxt">Enhebrando la isla…</p></div>
+<script src="three.lib.js"></script><script src="mundo.js"></script><script src="animales.js"></script><script src="audio.js"></script><script src="juego.js"></script>
+</body></html>

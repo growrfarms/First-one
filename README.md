@@ -28,3 +28,6 @@ Admite mando y pantalla táctil.
 
 ## Licencias
 Cuerpos, pieles y peinados derivados de MakeHuman, CC0 1.0.
+
+## Otros juegos
+- [`mala-lana/`](mala-lana/README.md): acción y plataformas 3D con cinco animales militares.
