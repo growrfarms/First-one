@@ -149,7 +149,7 @@ class Rider {
   constructor(cfg) { this.g = new THREE.Group(); this.board = new THREE.Group(); this.body = new THREE.Group(); this.g.add(this.board, this.body);
     this.bones = D.bones.map(() => { const b = new THREE.Bone(); b.matrixAutoUpdate = false; return b; }); this.sk = new THREE.Skeleton(this.bones, this.bones.map(() => new THREE.Matrix4()));
     this.U = { sL: { value: V() }, sC: { value: 0 }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, chY: { value: 1.3 }, pB: { value: new THREE.Vector4() }, cP: { value: new THREE.Color() }, nk: { value: new THREE.Vector2() } };
-    this.p = { c: .4, l: 0, a: 0, g: 0, tu: 0, es: 0, tw: 0, st: 0, w: 0, f: 0, nr: 0 }; this.cvB = document.createElement('canvas'); this.cvC = document.createElement('canvas'); this.t = 0; this.set(cfg); }
+    this.p = { c: .4, l: 0, a: 0, g: 0, tu: 0, es: 0, tw: 0, st: 0, w: 0, f: 0, nr: 0, cv: 0, lv: 0, hs: 0, ce: 0, pa: 0 }; this.cvB = document.createElement('canvas'); this.cvC = document.createElement('canvas'); this.t = 0; this.set(cfg); }
   skin(g, m) { const s = new THREE.SkinnedMesh(g, m); s.bindMode = 'detached'; s.bind(this.sk, new THREE.Matrix4()); s.frustumCulled = false; s.castShadow = s.receiveShadow = true; this.body.add(s); return s; }
   set(cfg) {
     const c = this.cfg = Object.assign({}, DEF, cfg), sx = c.cuerpo ? 'F' : 'M'; for (const k in OPT) if (!(c[k] >= 0 && c[k] < OPT[k].length)) c[k] = DEF[k];
@@ -190,15 +190,16 @@ class Rider {
     const fm = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(c.quilla).convertSRGBToLinear(), roughness: .25, clearcoat: 1, side: THREE.DoubleSide });
     B.f.forEach(([s, z, h]) => { const f = new THREE.Mesh(finGeo(h), fm); f.position.set(bx(B, s), rk(B, s) - th(B, s) * .4, z); f.rotation.set(-Math.sign(z) * .1, -Math.sign(z) * -.05, 0); this.board.add(f); });
     this.lg = new THREE.BufferGeometry(); this.lp = new Float32Array(20 * 5 * 3); this.lg.setAttribute('position', new THREE.BufferAttribute(this.lp, 3)); const li = []; for (let i = 0; i < 19; i++) for (let j = 0; j < 5; j++) { const a = i * 5 + j, d = i * 5 + (j + 1) % 5; li.push(a, d, a + 5, d, d + 5, a + 5); } this.lg.setIndex(li); this.lg.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(300).fill(.577), 3));
-    const lm = new THREE.Mesh(this.lg, new THREE.MeshStandardMaterial({ color: new THREE.Color(c.t3).convertSRGBToLinear(), roughness: .4, side: 2 })); lm.frustumCulled = false; this.body.add(lm);
+    const lm = new THREE.Mesh(this.lg, new THREE.MeshStandardMaterial({ color: new THREE.Color(c.t3).convertSRGBToLinear(), roughness: .4, side: 2 })); lm.frustumCulled = false; this.body.add(lm); this.lm = lm;
     this.board.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
     this.len = {}; for (const s of ['L', 'R']) { const R = this.R, d = (a, b) => R[a + s].h.distanceTo(R[b + s].h); this.len[s] = { t: d('thigh', 'shin'), s: d('shin', 'foot'), u: d('uarm', 'farm'), f: d('farm', 'hand') }; }
     this.mh = this.R.thighL.h.clone().add(this.R.thighR.h).multiplyScalar(.5);
   }
   /* Estado: c agache, l giro, air, g/gt agarre, tube, hand mano en pared, dx sentido de marcha (±1), ws lado de la ola, up vector vertical local */
+  golpe(v) { this.p.cv += v; }
   pose(s, dt) {
     const P = this.p, k = 1 - Math.exp(-dt * (s.fast || 9)); this.t += dt; this.tt.value += dt; const T = this.t;
-    P.c += (s.c - P.c) * k; P.l += (s.l - P.l) * k; P.a += ((s.air ? 1 : 0) - P.a) * k; P.g += ((s.g ? 1 : 0) - P.g) * Math.min(1, k * 1.3); P.tu += ((s.tube ? 1 : 0) - P.tu) * k; P.f += ((s.wipe ? 1 : 0) - P.f) * k; P.es += ((s.est ? 1 : 0) - P.es) * k; P.st += ((s.idle ? 1 : 0) - P.st) * k; P.tw += ((s.spin || 0) - P.tw) * k; P.nr += ((s.nar ? 1 : 0) - P.nr) * k * .35;
+    for (let i = 0, n = Math.max(1, Math.ceil(Math.min(dt, .12) / .015)), e = Math.min(dt, .12) / n; i < n; i++) { P.cv += ((s.c - P.c) * 130 - P.cv * 15) * e; P.c += P.cv * e; P.lv += ((s.l - P.l) * 95 - P.lv * 13) * e; P.l += P.lv * e; } P.c = clp(P.c, -.05, 1.08); P.hs += ((s.hs ? 1 : 0) - P.hs) * k * .8; P.ce += ((s.cel ? 1 : 0) - P.ce) * k; P.pa += ((s.pared ? 1 : 0) - P.pa) * k; P.a += ((s.air ? 1 : 0) - P.a) * k; P.g += ((s.g ? 1 : 0) - P.g) * Math.min(1, k * 1.3); P.tu += ((s.tube ? 1 : 0) - P.tu) * k; P.f += ((s.wipe ? 1 : 0) - P.f) * k; P.es += ((s.est ? 1 : 0) - P.es) * k; P.st += ((s.idle ? 1 : 0) - P.st) * k; P.tw += ((s.spin || 0) - P.tw) * k; P.nr += ((s.nar ? 1 : 0) - P.nr) * k * .35;
     const { c, l, a, g, tu, f, st } = P, dx = this.dx = (this.dx || 1) + (s.dx - (this.dx || 1)) * k, cz = this.cfg.postura ? -1 : 1, X = V(1, 0, 0), Z = V(0, 0, cz), Yv = V(0, 1, 0), tr = V(dx, 0, 0), B = this.S;
     const u = Yv.clone().addScaledVector(s.up || Yv, (1 - a) * .8).normalize(); if (u.y < .5) { u.y = .5; u.normalize(); }
     u.addScaledVector(V(0, 0, 1), l * .16 * (1 - a)).normalize();
@@ -206,7 +207,7 @@ class Rider {
     const dirv = y => Z.clone().multiplyScalar(Math.cos(y)).addScaledVector(X, Math.sin(y) * dx);
     const tors = (yaw, pit) => { const fw = dirv(yaw), up = u.clone().multiplyScalar(Math.cos(pit)).addScaledVector(fw, Math.sin(pit)).normalize(); return fr(fw, up); };
     const br = Math.sin(T * 1.7) * .012, tz = l * cz * .35;
-    const qp = tors(mix(.45, .2, g) + tz + P.tw * .2, mix(.18, .62, c) + tu * .1), qc = tors(mix(.85, .35, g) + tz * 1.8 + P.tw * .5, mix(.2, .95, c) + g * .2 - tu * .12 + br), qh = tors(mix(1.22, .8, g) + tz * .8 + P.tw * .75, mix(.02, .22, c) + g * .25);
+    const qp = tors(mix(.45, .2, g) + tz + P.tw * .2, mix(.18, .62, c) + tu * .1), qc = tors(mix(.85, .35, g) + tz * 1.8 + P.tw * .5, mix(.2, .95, c) + g * .2 - tu * .12 + br), qh = tors(mix(1.22, .8, g) + tz * 1.5 + P.tw * .95, mix(.02, .22, c) + g * .25);
     const R = this.R, pos = {}, rot = {}, set = (n, p, q) => { pos[n] = p; rot[n] = q; }, fk = (par, n) => pos[par].clone().add(R[n].h.clone().sub(R[par].h).applyQuaternion(rot[par]));
     const legL = this.len.L.t + this.len.L.s, sole = R.footL.h.y, hgt = mix(legL * .93, legL * .46, c) + br * .3;
     const deck = s2 => deckY(B, s2, 0), nx = P.nr * ((1 - CEN) * B.L * .86 - .3), fs = [.335 + nx, -.4 + nx * 1.18], mid = u.clone().multiplyScalar(hgt + sole).add(V(-.03, deck(.43), 0)).addScaledVector(Z, -.24 * c - .02).addScaledVector(V(0, 0, 1), l * .12).addScaledVector(X, dx * (.03 - .05 * tu) + nx * 1.08);
@@ -230,17 +231,23 @@ class Rider {
       const wob = Math.sin(T * 2.3 + sg) * .02 + Math.sin(T * 5.1 + sg * 2) * .012 * (1 - st);
       let h = front ? sh.clone().addScaledVector(X, lead * al * .74).addScaledVector(Z, al * .3).addScaledVector(u, -al * (.22 - .1 * a) + wob) : sh.clone().addScaledVector(X, -lead * al * .55).addScaledVector(Z, al * .34).addScaledVector(u, al * (-.06 + .22 * a) - wob);
       h.addScaledVector(V(0, 0, 1), l * (front ? .3 : .22)).addScaledVector(u, -Math.abs(l) * (front ? .16 : -.12)).addScaledVector(X, -lead * P.tw * (front ? .25 : -.2));
+      h.addScaledVector(u, clp(P.cv, -6, 6) * (front ? .035 : .045)).addScaledVector(X, -lead * clp(P.lv, -6, 6) * (front ? .02 : -.03));
+      if (P.pa > .01 && !front) h.lerp(V(-.25 * lead, .25, (s.ws || 1) * .75), P.pa);
       if (st > .01) h.lerp(sh.clone().addScaledVector(u, -al * .9).addScaledVector(X, sg * .2).addScaledVector(Z, .1), st);
       if (tu > .01) h.lerp(front ? sh.clone().addScaledVector(X, lead * al * .8).addScaledVector(u, -al * .3).addScaledVector(Z, .1) : sh.clone().addScaledVector(V(0, 0, 1), s.ws * al * (.8 + .1 * (s.hand ? 1 : 0))).addScaledVector(X, -lead * al * .25).addScaledVector(u, -al * (s.hand ? .3 : .05)), tu);
       if (P.es > .01) h.lerp(sh.clone().addScaledVector(u, al * (front ? .8 : .72)).addScaledVector(X, (front ? .3 : -.42) * lead * al).addScaledVector(Z, .08), P.es);
+      if (P.ce > .01) h.lerp(sh.clone().addScaledVector(u, al * (.86 + .08 * Math.sin(T * 14))).addScaledVector(X, sg * .3 * al), P.ce);
       const gt = s.gt || 0, mine = gt === 4 ? true : gt === 5 ? false : gt === 1 || gt === 3 || gt === 7 ? front : !front; if (g > .01) { if (mine) { const gx = (gt === 4 ? (front ? .3 : -.34) : [.04, .52, -.62, -.1, 0, 0, .16, .72][gt]) * lead, gs = clp(CEN + gx / B.L, .05, .95), sd = gt === 3 || gt === 6 ? -cz : cz; h.lerp(V(gx, deck(gs) - .02, sd * (hw(B, gs) + .015)), g); } else h.lerp(sh.clone().addScaledVector(X, (front ? 1 : -1) * lead * al * (gt === 5 ? .97 : .5)).addScaledVector(u, al * (gt === 5 ? .12 : .72)).addScaledVector(Z, -al * .1), g); }
       if (f > .02) h.lerp(sh.clone().add(V(sg * .3 + .2 * Math.sin(T * 11 + sg), .35 * Math.cos(T * 9 + sg * 3), .25 * Math.sin(T * 10))), f);
+      if (P.hs > .01) h.lerp(V(pos.chest.x + (front ? .2 : -.2) * lead, pos.chest.y + al * .92, pos.chest.z * .35), P.hs);
       const ad = V().subVectors(h, sh).normalize(), rest = R['uarm' + s2].t.clone().sub(R['uarm' + s2].h).normalize().applyQuaternion(qc), sw = Q4().setFromUnitVectors(rest, ad); cq.premultiply(Q4().slerp(sw, .28)); set('clav' + s2, sh0, cq); const sj = fk('clav' + s2, 'uarm' + s2);
       const ep = u.clone().multiplyScalar(-1).addScaledVector(dirv(.6), -.55).addScaledVector(X, sg * .25), e = ik(sj, h, n.u, n.f, ep); lim('uarm' + s2, sj, V().subVectors(e.m, sj), e.p, V(0, -.25, -1)); lim('farm' + s2, e.m, V().subVectors(e.e, e.m), e.p, V(0, -.25, -1));
       set('hand' + s2, e.e, rot['farm' + s2]); const rf = rot['farm' + s2], hd = R['hand' + s2].t.clone().sub(R['hand' + s2].h).normalize(), ax = V().crossVectors(hd, V(0, -1, 0)).normalize(), cu1 = mix(.32, 1.05, mine ? g : 0) + .05 * Math.sin(T * 3 + sg), bend = v => rf.clone().multiply(Q4().setFromAxisAngle(ax, v));
       set('fa' + s2, fk('hand' + s2, 'fa' + s2), bend(cu1)); set('fb' + s2, fk('fa' + s2, 'fb' + s2), bend(cu1 * 2)); set('th' + s2, fk('hand' + s2, 'th' + s2), bend(cu1 * .4));
     }
     const m = this.m || (this.m = new THREE.Matrix4()), one = V(1, 1, 1); for (const n in pos) { const M = this.bones[BN[n]].matrixWorld; M.compose(pos[n], rot[n], one); M.multiply(m.makeTranslation(-R[n].h.x, -R[n].h.y, -R[n].h.z)); } this.sk.update(); this.head.matrix.copy(this.bones[BN.head].matrixWorld); this.head.matrixWorldNeedsUpdate = true;
+    // parado de manos: el cuerpo se invierte sobre los brazos
+    { const w = P.hs * P.hs * (3 - 2 * P.hs), y = pos.chest.y + (this.len.L.u + this.len.L.f) * .92 + .15; this.body.rotation.z = Math.PI * w; this.body.position.set(0, y * w, 0); this.lm.visible = P.hs < .05; }
     // correa de tobillo
     const A = V(bx(B, .035) + B.nk, deck(.035) + .01, 0), C = back.clone().add(V(0, .03, 0)), pt = t => A.clone().lerp(C, t).add(V(-.22 * Math.sin(Math.PI * t) * 1, .05 * Math.sin(Math.PI * t) + .012 * Math.sin(t * 9 + T * 8), .16 * Math.sin(Math.PI * t) * Math.cos(T * 2)));
     for (let i = 0; i < 20; i++) { const p = pt(i / 19); for (let j = 0; j < 5; j++) { const w = j * 1.2566; this.lp.set([p.x + Math.cos(w) * .0045, p.y + Math.sin(w) * .0045, p.z + Math.sin(w + 1) * .003], (i * 5 + j) * 3); } } this.lg.attributes.position.needsUpdate = true;

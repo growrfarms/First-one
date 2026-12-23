@@ -48,9 +48,11 @@ dt{font-weight:700}dd{margin:0}
 #mini{position:fixed;right:20px;bottom:18px;display:flex;gap:8px}
 #mini button{background:#022a3399;padding:8px 14px;font-size:14px}
 #tal{right:auto;width:min(440px,100vw);justify-content:flex-start;padding:clamp(16px,2.6vw,32px);background:#022a33e0}
-#tabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 12px}
-#tabs button{padding:8px 14px;background:#ffffff22;font-size:15px}
-#tabs button[aria-pressed=true]{background:#fff;color:#04333c}
+#modos{justify-content:flex-start;background:linear-gradient(90deg,#022a33f2,#022a33d9 60%,#022a3366)}#mops{max-width:640px}#mops h3{margin:18px 0 6px}#mops ol{margin:0;padding-left:24px}.si{color:var(--sun);font-weight:700}.el button:disabled{opacity:.5;cursor:not-allowed}
+#lat{position:absolute;left:26px;top:clamp(128px,16vw,158px);font-size:14px;line-height:1.5;max-width:46vw}
+#mtabs,#tabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 12px}
+#mtabs button,#tabs button{padding:8px 14px;background:#ffffff22;font-size:15px}
+#mtabs button[aria-pressed=true],#tabs button[aria-pressed=true]{background:#fff;color:#04333c}
 .op{display:flex;align-items:center;gap:8px;min-height:46px;border-bottom:1px solid #ffffff24;font-size:15px}
 .op span{flex:1}
 .op b{width:132px;text-align:center;font-size:15px}
@@ -66,12 +68,13 @@ dt{font-weight:700}dd{margin:0}
 #pad{position:fixed;inset:auto 0 0;display:none;justify-content:space-between;align-items:end;padding:14px;pointer-events:none}
 #pad div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #pad button{pointer-events:auto;width:76px;height:76px;border-radius:50%;background:#ffffff38;font-size:13px;touch-action:none;padding:0;text-shadow:0 1px 4px #022a33}
+#pad div+div button{height:62px}
 #pad button.on{background:#ffffff80}
 #pad svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .touch #pad.play{display:flex}
 .touch #mini{bottom:auto;top:92px}
-.touch #combo{bottom:290px}
-.touch #msg{top:158px}
+.touch #combo{bottom:310px}.touch #lat{font-size:12px}
+.touch #msg{top:250px}
 @media(max-width:800px){#tal{top:auto;width:100vw;height:52vh}}@media(max-width:640px){dl{font-size:14px}#lv{grid-template-columns:1fr 1fr}#mini{bottom:auto;top:92px}.panel{background:#022a33b8}}
 </style>
 </head>
@@ -80,18 +83,18 @@ dt{font-weight:700}dd{margin:0}
 <div id="hud" hidden>
   <div id="score">0</div><div id="goal"></div>
   <div id="meter"><i></i></div><span id="mlab">Especial</span>
-  <div id="time"></div><div id="spd"></div>
+  <div id="lat"></div><div id="time"></div><div id="spd"></div>
   <div id="msg" role="status"></div>
   <div id="combo"><b></b><span></span></div>
 </div>
 <div id="pad">
   <div><button data-k="left" aria-label="Izquierda: subir"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button data-k="right" aria-label="Derecha: bajar"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
-  <div><button data-k="down">Frenar</button><button data-k="up">Acelerar</button><button data-k="flo">Flotar</button><button data-k="der">Derrape</button><button data-k="sp">Especial</button><button data-k="act">Salto y agarre</button></div>
+  <div><button data-k="down">Frenar</button><button data-k="up">Acelerar</button><button data-k="flo">Flotar</button><button data-k="der">Derrape</button><button data-k="est">Estilo</button><button data-k="sp">Especial</button><button data-k="act">Salto y agarre</button></div>
 </div>
 <div id="mini" hidden><button id="bp">Pausa</button><button id="bm">Sonido: sí</button></div>
 <section class="panel" id="menu">
-  <div><h1>Rompiente</h1><p>Corre la ola, métete al tubo, sal volando por el labio y cae limpio. Cuatro mangas de 90 segundos.</p></div>
-  <div><div id="lv"></div><div class="row"><button id="go0">Personajes</button><button id="go1">Personalizar</button><button id="go2">Ola libre</button><button id="go4">Trucos</button><button id="go3">Ajustes</button></div></div>
+  <div><h1>Rompiente</h1><p>Corre la ola, métete al tubo, sal volando por el labio y cae limpio. Mangas, campeonato, gira, retos y duelo.</p></div>
+  <div><div id="lv"></div><div class="row"><button class="go" id="go5">Campeonato</button><button class="go" id="go6">Gira arcade</button><button id="go7">Retos</button><button id="go8">Duelo</button></div><div class="row"><button id="go0">Personajes</button><button id="go1">Personalizar</button><button id="go2">Ola libre</button><button id="go4">Trucos</button><button id="go3">Ajustes</button></div></div>
   <dl>
     <dt>← →</dt><dd>Subir y bajar la pared. En el aire, girar.</dd>
     <dt>↑ ↓</dt><dd>Acelerar. Frenar para que el tubo te alcance. ↓ con ←: corte de regreso.</dd>
@@ -105,6 +108,10 @@ dt{font-weight:700}dd{margin:0}
   <div><h2>Taller</h2><div id="tabs"></div><div id="ops"></div></div>
   <div class="row"><button class="go" data-x="volver">Listo</button></div>
 </section>
+<section class="panel" id="modos" hidden>
+  <div><h2>Modos</h2><div id="mtabs"></div><div id="mops"></div></div>
+  <div class="row"><button data-x="volver">Menú</button></div>
+</section>
 <section class="panel" id="over" hidden style="justify-content:center">
   <div><h2 id="ot"></h2><div id="res"></div><div class="row"><button class="go" id="b1"></button><button id="b2"></button><button id="b3">Menú</button></div></div>
 </section>
@@ -112,6 +119,8 @@ dt{font-weight:700}dd{margin:0}
 <script src="gente.js"></script>
 <script src="surfista.js"></script>
 <script src="mar.js"></script>
+<script src="costa.js"></script>
+<script src="modos.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
