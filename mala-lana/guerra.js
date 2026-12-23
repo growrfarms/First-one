@@ -8,13 +8,13 @@ const ZONAS = [
   { n: 'Torre Carrete', x: 47, z: -2.5, total: 20, sale: [18, 4], voz: 'Tres de tres. El cuartel enemigo abrió la puerta. O es una trampa o es mala administración.' }
 ];
 /* Banderas, círculos y cojines de cobertura */
-const TELAS_COJ = [0x5a6d8c, 0xb8763e, 0x7a8a4a, 0x9a4a5a].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: .95 }));
+const TELAS_COJ = [[0x3d7fd0, 'pana'], [0xffa53a, 'tela'], [0x62b84a, 'punto'], [0xe8506a, 'fieltro']].map(([c, t]) => tejido(new THREE.MeshStandardMaterial({ color: c, roughness: .95 }), t, 1.3, 1)), GEO_COJ = cojin(1.12, .62, .82);
 ZONAS.forEach((o, k) => {
   const y = o.y = suelo(o.x, o.z), g = o.g = new THREE.Group(); g.position.set(o.x, y, o.z); escena.add(g);
   malla(new THREE.CylinderGeometry(.06, .08, 7, 12), MAT.acero, 0, 3.5, 0, g); malla(new THREE.SphereGeometry(.2, 18, 12), MAT.oro, 0, 7.1, 0, g);
-  const bg = new THREE.PlaneGeometry(2.6, 1.5, 14, 6); bg.translate(1.35, 0, 0); o.band = malla(bg, new THREE.MeshStandardMaterial({ color: 0x7a3fb0, side: THREE.DoubleSide, roughness: .85 }), 0, 5, 0, g); o.base = bg.attributes.position.array.slice();
+  const bg = new THREE.PlaneGeometry(2.6, 1.5, 14, 6); bg.translate(1.35, 0, 0); o.band = malla(bg, tejido(new THREE.MeshStandardMaterial({ color: 0x8a45d0, side: THREE.DoubleSide, roughness: .85 }), 'tela', 1.4, 1), 0, 5, 0, g); o.base = bg.attributes.position.array.slice();
   o.luz = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 2.6, 64, 1, true), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: new THREE.Color(0xa060ff) }, p: { value: 0 }, t: U.uT }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 v;uniform vec3 c;uniform float p,t;void main(){float a=pow(1.-v.y,2.5)*.5;a*=.6+.4*step(.5,fract(v.x*40.+t*.3));vec3 k=mix(c,vec3(1.,.7,.15),step(v.x,p));gl_FragColor=vec4(k*a*1.6,a);}' })); o.luz.position.y = 1.1; g.add(o.luz); o.pr = 0;
-  for (let i = 0; i < 5; i++) { const a = i / 5 * 2 * PI + .5 + k, R = 5.4, x = o.x + Math.cos(a) * R, z = o.z + Math.sin(a) * R, h = suelo(x, z), c = new THREE.Group(); c.position.set(x, h, z); c.rotation.y = -a + PI / 2; escena.add(c); for (let q = 0; q < 5; q++) { const m = malla(new THREE.RoundedBoxGeometry(1.05, .5, .72, 5, .2), TELAS_COJ[(q + i) % 4], q < 3 ? (q - 1) * 1 : (q - 3.5) * 1, q < 3 ? .24 : .68, 0, c); m.rotation.y = (q % 2 - .5) * .14; malla(new THREE.SphereGeometry(.07, 10, 8), MAT.oro, m.position.x, m.position.y, .37, c); } for (const s of [-1, 0, 1]) cil(x - Math.sin(a) * s, z + Math.cos(a) * s, .5, h - 1, h + .92); }
+  for (let i = 0; i < 5; i++) { const a = i / 5 * 2 * PI + .5 + k, R = 5.4, x = o.x + Math.cos(a) * R, z = o.z + Math.sin(a) * R, h = suelo(x, z), c = new THREE.Group(); c.position.set(x, h, z); c.rotation.y = -a + PI / 2; escena.add(c); for (let q = 0; q < 5; q++) { const m = malla(GEO_COJ, TELAS_COJ[(q + i) % 4], q < 3 ? (q - 1) * 1 : (q - 3.5) * 1, q < 3 ? .24 : .68, 0, c); m.rotation.y = (q % 2 - .5) * .14; malla(new THREE.SphereGeometry(.07, 10, 8), MAT.oro, m.position.x, m.position.y, .37, c); } for (const s of [-1, 0, 1]) cil(x - Math.sin(a) * s, z + Math.cos(a) * s, .5, h - 1, h + .92); }
 });
 
 /* ---------- Radio: avisos que no interrumpen ---------- */
@@ -63,7 +63,7 @@ function pasoBotin(dt) {
 
 /* ---------- Muros instantáneos ---------- */
 const MUROS = [], GEO_MURO = new THREE.RoundedBoxGeometry(3.6, 2.3, .28, 4, .12), TEX_MURO = lienzo(384, 256, (g, w, h) => { const c = ['#5a7da8', '#d8a13a', '#b8443c', '#6f9a4c', '#e8d6b0', '#7d5aa8']; for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) { g.fillStyle = c[(i * 5 + j * 3 + i * j) % 6]; g.fillRect(i * 64, j * 64, 64, 64); g.setLineDash([9, 6]); g.strokeStyle = '#fff8'; g.lineWidth = 3; g.strokeRect(i * 64 + 6, j * 64 + 6, 52, 52); } });
-const matMuro = new THREE.MeshStandardMaterial({ map: TEX_MURO, roughness: .95 }); { const u = GEO_MURO.attributes.uv, p = GEO_MURO.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i) / 3.6 + .5, p.getY(i) / 2.3 + .5); }
+const matMuro = tejido(new THREE.MeshStandardMaterial({ map: TEX_MURO, roughness: .95 }), 'tela', 1.3, 1); { const u = GEO_MURO.attributes.uv, p = GEO_MURO.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i) / 3.6 + .5, p.getY(i) / 2.3 + .5); }
 function ponMuro() {
   if (J.telas <= 0) { aviso('Sin tela', .8); return; } if (!J.suelo) return; J.telas--; SON.f('tela'); SON.f('cae'); const s = Math.sin(yaw), c = Math.cos(yaw), x = J.p.x + s * 2.3, z = J.p.z + c * 2.3, y = suelo(x, z); if (Math.abs(y - J.p.y) > 2) { J.telas++; return; }
   const m = malla(GEO_MURO, matMuro, x, y + 1.1, z, escena); m.rotation.y = yaw; const w = { m, hp: 110, t: 28, ap: 0, y, cs: [] }; for (let i = -2; i <= 2; i++) w.cs.push(cil(x + c * i * .75, z - s * i * .75, .3, y - 1, y + 2.25, { muro: w })); MUROS.push(w); if (MUROS.length > 8) MUROS[0].t = 0; PART.echar(tmp.set(x, y + .4, z), 14, [0xf3e6cf, 0xd8a13a, 0x5a7da8], { f: 4, vida: .5 });
@@ -105,7 +105,7 @@ function pasoZonas(dt) {
 }
 function limpiaGuerra() { for (const b of BOT) escena.remove(b.g); BOT.length = 0; for (const w of MUROS) w.t = 0; pasoMuros(0); ZONAS.forEach((o, i) => { o.pr = i < Q.zona ? 1 : 0; o.quedan = undefined; }); COFRES.forEach(c => c.ab = 0); colaR.length = 0; radT = 0; }
 /* Menos capas de pelo cuando el personaje está lejos */
-const RAICES = new Map(); function detalle(G, d) { let l = RAICES.get(G); if (!l) { l = []; G.traverse(m => { if (m.userData.u) l.push(m); }); RAICES.set(G, l); } const f = d < 7 ? 1 : d < 16 ? .5 : .3; for (const m of l) m.count = m.userData.lod(f); }
+const RAICES = new Map(); function detalle(G, d) { let l = RAICES.get(G); if (!l) { l = []; G.traverse(m => { if (m.userData.u) l.push(m); }); RAICES.set(G, l); } const f = (d < 7 ? 1 : d < 15 ? .5 : .28) * (calidad ? 1 : .6); for (const m of l) { const c = m.userData.lod(f); if (m.isInstancedMesh) m.count = c; } }
 
 /* Arranque: aquí ya están cargados todos los archivos. */
 ponCalidad(calidad); poblar(); irMenu(); ver('carga', false); requestAnimationFrame(cuadro);

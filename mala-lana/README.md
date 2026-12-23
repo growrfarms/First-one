@@ -41,8 +41,23 @@ Admite mando y pantalla táctil. La partida se guarda en el navegador.
 ## Archivos
 - `index.html`: pantallas y estilos.
 - `mundo.js`: isla, cielo, agua, pasto, pelaje por capas, utilería y partículas.
-- `animales.js`: soldados, armas, enemigos y vecinos.
+- `telas.js`: materiales (tela, punto, fieltro, cuero, madera, piel, pelaje, ojos) y montaje de modelos con esqueleto.
+- `modelos.js`: modelos esculpidos, generado por `herramientas/hornea.py`. No se edita a mano.
+- `animales.js`: fichas, armas, enemigos y vecinos.
+- `soldados.js`: animación de los soldados (manos sobre el arma, pasos, orejas, cola y mirada).
 - `audio.js`: música y efectos sintetizados.
 - `juego.js`: render, controles, física, misiones, jefa y cámara.
 - `guerra.js`: banderas, oleadas, escuadrón, botín, muros, radio y arranque.
 - `three.lib.js`: Three.js 0.180.0 con posproceso (licencia MIT), empaquetado con esbuild.
+- `herramientas/`: escultor en Python. Para rehacer los modelos (o solo algunos, por nombre):
+
+```bash
+pip install numpy scikit-image bpy
+```
+
+```bash
+python3 mala-lana/herramientas/hornea.py
+```
+
+## Rendimiento
+Calidad baja, media y alta en la pausa. La resolución se ajusta sola. En combate con calidad media se midieron 3 531 533 triángulos y 833 llamadas de dibujo por cuadro; en baja, 3 041 529. La fluidez en una tarjeta gráfica real no se ha medido.
