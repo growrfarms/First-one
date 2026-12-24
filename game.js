@@ -21,7 +21,7 @@ const LV = [
   { n: 'Ola libre', d: 'A tu medida', H: 4.6, c: 11, goal: 0, pal: 'Día', vie: .3 }
 ];
 const HEAT = 90, EL = Surfista.ELENCO;
-const KD = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown', act: 'Space', sp: 'KeyE', flo: 'KeyQ', der: 'KeyF', est: 'KeyT', cam: 'KeyC' };
+const KD = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown', cut: 'KeyZ', gir: 'KeyX', act: 'Space', sp: 'KeyE', flo: 'KeyQ', der: 'KeyF', est: 'KeyT', cam: 'KeyC' };
 let save = { un: 1, best: [0, 0, 0, 0], r: {}, ola: { H: 4.6, c: 11, vie: .3, pal: 'Día', m: 0 }, keys: { ...KD }, mus: .7, fx: .9, cam: 0, cal: 1, forma: 0, lado: {}, pla: {}, oi: 6, sen: 1, asis: 1, inv: 0, vib: 1, camp: null, tit: [0, 0, 0], gira: [], rec: {}, p2: 3 };
 try { const s = JSON.parse(localStorage.getItem('rompiente') || 'null'); if (s && Array.isArray(s.best)) save = Object.assign(save, s, { keys: Object.assign({ ...KD }, s.keys), ola: Object.assign(save.ola, s.ola) }); } catch (e) {}
 if (!PAL[save.ola.pal]) save.ola.pal = 'Día';
@@ -104,15 +104,16 @@ function burst(n, p, sp, size = .5) { for (let i = 0; i < n * 2.4; i++) { const 
 const hemi = new THREE.HemisphereLight(0xffffff, 0x3f8f98, .35), dl = new THREE.DirectionalLight(0xffffff, 1.6); scene.add(hemi, dl, dl.target);
 dl.castShadow = true; dl.shadow.mapSize.set(1024, 1024); { const c = dl.shadow.camera; c.left = c.bottom = -5; c.right = c.top = 5; c.near = 1; c.far = 90; } dl.shadow.bias = -.0006; dl.shadow.normalBias = .015;
 Surfista.aniso(Math.min(16, R.capabilities.getMaxAnisotropy()));
+if (save.ev !== 6) { save.ev = 6; const a = save.r, i = a.per >= 0 ? a.per % EL.length : Object.keys(a).some(k => k in Surfista.DEF && JSON.stringify(a[k]) !== JSON.stringify(Surfista.DEF[k])) ? -1 : 0; if (i >= 0) save.r = { ...Surfista.DEF, ...EL[i][2], per: i }; }
 const rider = new Surfista.Rider(save.r), man = rider.g; scene.add(man);
 let TB = Surfista.TABLA[rider.cfg.tabla];
 function setPose(dt) {
   const air = S.st === 'air', sw = S.sw ? -1 : 1, up = v3(0, 1, 0).applyQuaternion(man.quaternion.clone().invert()), gr = air && S.grab > 0;
-  rider.pose({ dx: sw, ws: -sw, up, l: -S.turn * sw, air, g: gr || S.pop > .3 && S.st === 'face', gt: S.pop > .3 && !air ? 4 : S.gt, tube: S.tube, hand: I.act && !S.hs, wipe: S.st === 'wipe', est: S.est > 0 || air && S.aE > 0 && I.est && !I.act || S.fe > 0, nar: S.nar > 0, hs: S.hs > 0, cel: S.cel > 0 && Math.abs(I.x) < .2 && !S.tube, pared: S.td > 0 || S.cm > .12 || S.c3 > 0, spin: air ? clamp(S.rv * .16, -1, 1) : clamp(S.sl || 0, -1, 1) * -.8, c: S.st === 'wipe' ? .3 : air ? (gr ? .95 : .58) : S.pop > .3 ? 1 : S.hs ? .1 : S.bol ? 1 : S.td || S.c3 ? .85 : S.cs && S.ca > .15 ? .72 : S.nar ? .2 : S.flo ? .6 : S.tube ? .82 : S.est ? .12 : clamp(.42 + S.charge * .5 + (I.up ? .16 * (1 + Math.sin(U.t.value * 5) * .5) : 0) + Math.abs(S.turn) * .3 + (S.t < .35 && S.cae ? .4 : 0) + Math.sin(T * 13) * .012 * Math.min(1, S.sp / 12), 0, 1), fast: 10 }, dt);
+  rider.pose({ dx: sw, ws: -sw, up, l: -S.turn * sw, air, g: gr || S.pop > .3 && S.st === 'face', gt: S.pop > .3 && !air ? 4 : S.gt, tube: S.tube, hand: I.act && !S.hs, wipe: S.st === 'wipe', est: S.est > 0 || air && S.aE > 0 && I.est && !I.act || S.fe > 0, nar: S.nar > 0, hs: S.hs > 0, cel: S.cel > 0 && Math.abs(I.x) < .2 && !S.tube, acel: S.ac * (S.tube ? 0 : 1), freno: S.fr, pared: S.ct > .08 && S.ct < .45 || S.td > 0 || S.cm > .12 || S.c3 > 0, spin: air ? clamp(S.rv * .16, -1, 1) : S.g3 ? 1 : clamp(S.sl || 0, -1, 1) * -.8, c: S.st === 'wipe' ? .3 : air ? (gr ? .95 : .58) : S.pop > .3 ? 1 : S.hs ? .1 : S.bol ? 1 : S.td || S.c3 || S.ct ? .82 : S.g3 ? .7 : S.cs && S.ca > .15 ? .72 : S.nar ? .2 : S.flo ? .6 : S.tube ? .82 : S.est ? .12 : clamp(.42 + S.charge * .5 + (I.up ? .16 * (1 + Math.sin(U.t.value * 5) * .5) : 0) + Math.abs(S.turn) * .3 + (S.t < .35 && S.cae ? .4 : 0) + Math.sin(T * 13) * .012 * Math.min(1, S.sp / 12), 0, 1), fast: 10 }, dt);
 }
 
 /* ---------- Estado y física ---------- */
-const I = { x: 0, up: 0, down: 0, act: 0, sp: 0, flo: 0, der: 0, est: 0 };
+const I = { x: 0, up: 0, down: 0, cut: 0, gir: 0, act: 0, sp: 0, flo: 0, der: 0, est: 0 };
 let J = { tipo: 'manga', t: HEAT }, L = LV[1], lvl = 1, mode = 'menu', S = {}, xc = 0, T = 0, tl = HEAT, score = 0, spec = 0, combo = [], comboT = 0, comboLost = 0, stats = {}, shake = 0, banked = 0;
 let palA = '', forA = '';
 const flags = () => ({ tube: 0, tmax: 0, air: 0, spin: 0, combo: 0, wipes: 0 });
@@ -136,13 +137,13 @@ function wipe(why) {
   burst(120, { x: S.x, y: S.y, z: S.z }, 5, .8); if (mode === 'play') { say(why); sfx('wipe'); }
 }
 const GN = ['Agarre al canto', 'Agarre de punta', 'Agarre de cola', 'Agarre de talón', 'Agarre doble', 'Sin manos', 'Agarre cruzado', 'Agarre estirado'];
-const FM = () => MODOS.FIRMA[Math.max(0, rider.cfg.per)] || MODOS.FIRMA[0], EN = ['', 'Mortal', 'Tornillo', 'Mortal al frente', 'Doble mortal', 'Remolino', 'Tornillo inverso', 'Firma'], EP = [0, 2600, 3000, 2800, 4200, 3400, 3200, 5200], EA = [null, [0, 0, 1], [1, 0, 0], [0, 0, -1], [0, 0, 1], [.78, .62, 0], [-1, 0, 0], null], EV = [0, 1, 1, 1, 2, 1, 1, 2], ED = [0, .85, .85, .85, 1.3, .95, .85, 1.25];
+const FM = () => MITOS.FIRMA[Math.max(0, rider.cfg.per)] || MITOS.FIRMA[0], EN = ['', 'Mortal', 'Tornillo', 'Mortal al frente', 'Doble mortal', 'Remolino', 'Tornillo inverso', 'Firma'], EP = [0, 2600, 3000, 2800, 4200, 3400, 3200, 5200], EA = [null, [0, 0, 1], [1, 0, 0], [0, 0, -1], [0, 0, 1], [.78, .62, 0], [-1, 0, 0], null], EV = [0, 1, 1, 1, 2, 1, 1, 2], ED = [0, .85, .85, .85, 1.3, .95, .85, 1.25];
 const BF = ['', 'Tabla giratoria', 'Tabla inversa', 'Tabla en trompo'], BP = [0, 520, 640, 780];
 /* Catálogo: nombre, cómo se hace (las teclas se escriben con su nombre interno entre llaves) */
 const TRU = {
-  Pared: [['Golpe al labio', 'Sube a la cresta y baja'], ['Golpe vertical', 'Llega a la cresta casi recto y baja'], ['Golpe tendido', '{est} al golpear el labio'], ['Cola al aire', '{der} al golpear el labio'], ['Giro de fondo', 'Baja a la base y sube con {left}'], ['Carving', 'Mantén {left} o {right} en media pared y suelta'], ['Carving de potencia', 'Carving con mucha velocidad'], ['Carving con mano al agua', 'Carving con {est}'], ['Giros enlazados', 'Tres giros seguidos, arriba y abajo. Cuentan los golpes al labio'], ['Carving 360', '{flo} + {down} en media pared'], ['Corte de regreso', '{down} + {left}, luego {right}'], ['Rebote en la espuma', 'Corte de regreso junto a la espuma'], ['Derrape', '{der} al girar'], ['Trompo', '{sp} en la pared, usa un tercio de la barra'], ['Flotante', '{flo} en la cresta'], ['Flotante con estilo', '{flo} + {est} en la cresta'], ['Estilo', 'Mantén {est}'], ['Paseo a la punta', '{est} + {up}, vale doble con Longboard'], ['Bola', '{est} + {down}'], ['Salto en la pared', 'Carga {act} y suelta en media pared'], ['Parado de manos', '{est} + {act}'], ['Cambio de guardia', 'Dos toques a {est}'], ['Derrape tendido', '{der} + {est} al girar'], ['Cola firme', '{der} + {down}, mantiene vivo el combo']],
-  Tubo: [['Tubo', 'Frena y deja que la ola te cubra'], ['Estilo en el tubo', '{est} dentro'], ['Mano en la pared', '{act} dentro'], ['Trompo en el tubo', '{sp} dentro']],
-  Aire: [['Aéreo', 'Sal por el labio con velocidad'], ['Giro 180 a 1080', '{left} o {right}'], [GN[0], '{act}'], [GN[1], '{act} + {up}'], [GN[2], '{act} + {down}'], [GN[3], '{act} + {flo}'], [GN[4], '{act} + {der}'], [GN[5], '{act} + {est}'], [GN[6], '{act} + {flo} + {down}'], [GN[7], '{act} + {flo} + {up}'], [BF[1], '{der}'], [BF[2], '{der} + {down}'], [BF[3], '{der} + {up}'], ['Pose en el aire', '{est}'], ['Giro con agarre', 'Agarre y giro de 360 o más'], ['Cambio de agarre', 'Dos agarres en el mismo salto'], ['Tabla doble', '{der} dos veces en el mismo salto'], ['Caída de revés', 'Cae mirando atrás'], ['Del tubo al aire', 'Despega al salir del tubo']],
+  Pared: [['Golpe al labio', 'Sube a la cresta y baja'], ['Golpe vertical', 'Llega a la cresta casi recto y baja'], ['Golpe tendido', '{est} al golpear el labio'], ['Cola al aire', '{der} al golpear el labio'], ['Giro de fondo', 'Baja a la base y sube con {left}'], ['Carving', 'Mantén {left} o {right} en media pared y suelta'], ['Carving de potencia', 'Carving con mucha velocidad'], ['Carving con mano al agua', 'Carving con {est}'], ['Giros enlazados', 'Tres giros seguidos, arriba y abajo. Cuentan los golpes al labio'], ['Carving 360', '{flo} + {down} en media pared'], ['Corte de regreso', '{cut}. También {down} + {left}, luego {right}'], ['Rebote en la espuma', '{cut} cerca de la espuma'], ['Giro 180 en la pared', '{gir}, un toque'], ['Giro 360 en la pared', 'Mantén {gir}'], ['Derrape', '{der} al girar'], ['Trompo', '{sp} en la pared, usa un tercio de la barra'], ['Flotante', '{flo} en la cresta'], ['Flotante con estilo', '{flo} + {est} en la cresta'], ['Estilo', 'Mantén {est}'], ['Paseo a la punta', '{est} + {up}, vale doble con Longboard'], ['Bola', '{est} + {down}'], ['Salto en la pared', 'Toca {act} en media pared. Con más carga, más alto'], ['Parado de manos', '{est} + {act}'], ['Cambio de guardia', 'Dos toques a {est}'], ['Derrape tendido', '{der} + {est} al girar'], ['Cola firme', '{der} + {down}, mantiene vivo el combo']],
+  Tubo: [['Tubo', '{down} pisa la cola y te frena hasta que la ola te cubra. {up} para salir'], ['Estilo en el tubo', '{est} dentro'], ['Mano en la pared', '{act} dentro'], ['Trompo en el tubo', '{sp} dentro']],
+  Aire: [['Aéreo', 'Sal por el labio con velocidad'], ['Giro 180 a 1080', '{gir}: cada toque suma 180, mantener sigue girando. También {left} o {right}'], [GN[0], '{act}. Cada toque hace un truco distinto'], [GN[1], '{act} + {up}'], [GN[2], '{act} + {down}'], [GN[3], '{act} + {flo}'], [GN[4], '{act} + {der}'], [GN[5], '{act} + {est}'], [GN[6], '{act} + {flo} + {down}'], [GN[7], '{act} + {flo} + {up}'], [BF[1], '{der}'], [BF[2], '{der} + {down}'], [BF[3], '{der} + {up}'], ['Pose en el aire', '{est}'], ['Giro con agarre', 'Agarre y giro de 360 o más'], ['Cambio de agarre', 'Dos agarres en el mismo salto'], ['Tabla doble', '{der} dos veces en el mismo salto'], ['Caída de revés', 'Cae mirando atrás'], ['Del tubo al aire', 'Despega al salir del tubo']],
   'Especial, con la barra llena': [[EN[1], '{sp}'], [EN[2], '{sp} + {down}'], [EN[3], '{sp} + {up}'], [EN[4], '{sp} + {flo}, pide mucha altura'], [EN[5], '{sp} + {est}'], [EN[6], '{sp} + {der}'], [EN[7], '{sp} + {flo} + {est}, distinta en cada personaje']]
 };
 /* Carving: un giro sostenido sobre el canto. Cuenta el ángulo recorrido, dónde empieza y cómo se enlaza con el anterior */
@@ -158,7 +159,12 @@ function carva(dt, der, tube) {
 function enlaza(o) { S.cN = T - S.cT < 2.6 && o !== S.cO ? S.cN + 1 : 1; S.cT = T; S.cO = o; if (S.cN >= 3) trick('Giros enlazados', 150 + Math.min(S.cN, 6) * 90); }
 function step(dt) {
   T += dt; xc += (L.c + Math.sin(T * .37) * L.c * .07 + Math.sin(T * .9) * L.c * .04 + (S.tube ? clamp(S.tubeT - 4, 0, 4) * 1.2 : 0)) * dt; const q = S.x - xc; S.safe -= dt;
-  if (S.st === 'face' && S.c3) { // vuelta entera sobre el canto
+  const cE = I.cut && !S.cP, gE = I.gir && !S.gP; S.cP = I.cut; S.gP = I.gir; S.ac = lerp(S.ac || 0, S.st === 'face' && I.up ? 1 : 0, Math.min(1, dt * 7)); S.fr = lerp(S.fr || 0, S.st === 'face' && I.down ? 1 : 0, Math.min(1, dt * 9));
+  if (S.st === 'face' && S.ct) { // corte de regreso: arco hacia la espuma y vuelta
+    const a = S.ct; S.ct = Math.min(1, S.ct + dt / 1.3); const k = S.ct < .5; S.th = k ? lerp(S.c0, 2.35, ss(0, .5, S.ct)) : lerp(2.35, -.25, ss(.5, 1, S.ct)); S.turn = (k ? 1 : -1) * Math.min(1, Math.sin(Math.PI * (S.ct * 2 % 1)) * 1.5); S.x += (L.c * .98 + Math.cos(S.th) * 3.6) * dt; S.v = clamp(S.v + Math.sin(S.th) * 2 * dt, 3, 6.5); Object.assign(S, pick());
+    if (Math.random() < dt * (k ? 110 : 60)) for (let i = 0; i < 6; i++) emit(S.x + Math.cos(S.th) * .7, S.y + .1, S.z, rnd(1, 7), rnd(2, 6), rnd(0, 4), i % 3 ? rnd(.06, .16) : rnd(.35, .8), rnd(.4, .9));
+    if (a < .5 && !k) { shake = calm ? 0 : .22; S.cq = q; } if (S.ct >= 1) { S.ct = 0; S.turn = 0; S.sp = Math.max(S.sp * .92, L.c * 1.04); trick('Corte de regreso', 420); if (S.cq < 5.5) trick('Rebote en la espuma', 520); enlaza(1); }
+  } else if (S.st === 'face' && S.c3) { // vuelta entera sobre el canto
     S.c3 = Math.min(1, S.c3 + dt / 1.15); const e = S.c3 * S.c3 * (3 - 2 * S.c3); S.th = S.c0 + e * Math.PI * 2; S.turn = 1; S.x += (L.c * .97 + Math.cos(S.th) * 3.4) * dt; S.v = clamp(S.v + Math.sin(S.th) * 2.2 * dt, 2.6, 6.4); Object.assign(S, pick());
     if (Math.random() < dt * 90) for (let i = 0; i < 5; i++) emit(S.x - Math.cos(S.th) * .8, S.y + .1, S.z, rnd(-2, 4), rnd(2, 5), rnd(0, 4), i % 3 ? rnd(.06, .16) : rnd(.3, .7), rnd(.4, .9));
     if (S.c3 >= 1) { S.c3 = 0; S.th -= Math.PI * 2; S.turn = 0; S.sp = Math.max(S.sp * .9, L.c); trick('Carving 360', 900); }
@@ -171,13 +177,16 @@ function step(dt) {
     if (I.est && !S.eP) { if (S.tap < .32 && !tube && !S.flo) { S.sw = S.sw ? 0 : 1; S.cg = 1; S.tap = 9; trick('Cambio de guardia', 150); } else S.tap = 0; } S.eP = I.est;
     const hs = I.est && I.act && !tube && !S.flo; if (hs) { S.hs += dt; S.charge = 0; } else { if (S.hs > .6) trick('Parado de manos', 420 + Math.min(S.hs, 3) * 380); S.hs = 0; }
     const cf = I.der && I.down && Math.abs(I.x) < .3 && !tube && !S.flo; if (cf) { S.cf += dt; S.sp -= 1.2 * dt; if (S.cf < 3) comboT = Math.max(comboT, 1); } else { if (S.cf > .5) trick('Cola firme', 120 + Math.min(S.cf, 3) * 160); S.cf = 0; }
-    if (S.aP && !I.act && S.charge > .5 && S.v < 6.3 && !tube && !S.flo && !S.hs && !S.tr) { S.st = 'air'; S.t = 0; S.vy = (6.2 + S.charge * 2.4) * TB.a; S.vx = Math.max(S.sp * Math.cos(S.th), L.c * .97); S.rot = S.rv = S.gT = S.fl = S.flip = S.bf = S.bt = S.aE = S.nar = S.bol = S.man = S.est = S.charge = S.hi = S.cut = S.top = S.cf = 0; S.bn = []; S.gs = {}; S.ol = 1; S.y0 = S.y; S.aP = 0; burst(35, S, 4); if (mode === 'play') sfx('air'); return; } S.aP = I.act;
+    if (S.aP && !I.act && S.charge > .25 && S.v < 6.3 && !tube && !S.flo && !S.hs && !S.tr) { S.st = 'air'; S.t = 0; S.vy = (5.4 + S.charge * 3.2) * TB.a; S.vx = Math.max(S.sp * Math.cos(S.th), L.c * .97); S.rot = S.rv = S.gT = S.fl = S.flip = S.bf = S.bt = S.aE = S.nar = S.bol = S.man = S.est = S.charge = S.hi = S.cut = S.top = S.cf = 0; S.bn = []; S.gs = {}; S.ol = 1; S.g3 = S.gk = S.aA = 0; S.gk = -1; S.gq = undefined; S.y0 = S.y; S.aP = 0; burst(35, S, 4); if (mode === 'play') sfx('air'); return; } S.aP = I.act;
     const nar = I.est && I.up && !tube && !S.flo && Math.abs(I.x) < .3, bol = I.est && I.down && !S.flo && !hs;
     if (nar) S.nar += dt; else { if (S.nar > .6) trick('Paseo a la punta', (150 + Math.min(S.nar, 3) * 230) * (rider.cfg.tabla === 2 ? 2 : 1)); S.nar = 0; }
     if (bol) S.bol += dt; else { if (S.bol > .5) trick('Bola', 120 + Math.min(S.bol, 2.5) * 130); S.bol = 0; }
     if (tube && I.act) S.man += dt; else { if (S.man > .5) trick('Mano en la pared', 160 + Math.min(S.man, 3) * 190); S.man = 0; }
     if (I.sp && !S.spP && !S.tr && spec >= .34 && !S.flo) { S.tr = .001; spec -= .34; if (mode === 'play') sfx('tube'); } S.spP = I.sp;
     if (S.tr) { S.tr += dt / .75; if (S.tr >= 1) { S.tr = 0; trick(tube ? 'Trompo en el tubo' : 'Trompo', tube ? 1300 : 650); burst(40, S, 5); } }
+    if (cE && !tube && !S.flo && !S.hs && !S.tr && !S.g3 && S.v < 6.7) { S.ct = .001; S.c0 = S.th; S.cs = 0; S.cL = T; if (mode === 'play') sfx('air'); return; }
+    if (gE && !tube && !S.flo && !S.hs && !S.tr && !S.g3) { S.g3 = .001; S.g2 = 0; if (mode === 'play') sfx('air'); }
+    if (S.g3) { S.g3 += dt / .42; if (S.g3 >= 1) { if (I.gir && !S.g2) { S.g2 = 1; S.g3 = .001; } else { S.g3 = 0; S.sp = Math.max(S.sp * .95, 4); if (!S.g2) S.sw = S.sw ? 0 : 1; trick(S.g2 ? 'Giro 360 en la pared' : 'Giro 180 en la pared', S.g2 ? 560 : 240); burst(40, S, 5); } } }
     if (I.est && S.flo) S.fe += dt;
     if (I.est && !S.flo && !nar && !bol && !hs && !der && !S.cs) S.est += dt; else { if (S.est > .5) trick(tube ? 'Estilo en el tubo' : 'Estilo', (tube ? 220 : 90) + Math.min(S.est, 2.5) * (tube ? 260 : 110)); S.est = 0; }
     const rate = 3 * save.sen * TB.g * (1 - .25 * S.charge) * (der ? 1.4 : 1) * (S.est ? .55 : 1); S.turn += (I.x - S.turn) * Math.min(1, dt * 9);
@@ -189,8 +198,8 @@ function step(dt) {
     carva(dt, der, tube);
     const sl = Math.max(0, s.ty), eq = L.c * 1.2 * TB.v, k = 6.4 / (eq * eq);
     let ac = 7.6 * sl * (Math.cos(S.th) > -.2 ? 1 : .3) - 9.8 * s.ty * Math.sin(S.th) * (S.th > 0 ? .62 : 1) - k * S.sp * S.sp - Math.abs(S.turn) * .8;
-    if (I.up) ac += 3.2; if (I.down && !cf) ac -= 11; if (q > 30) ac -= (q - 30) * .4;
-    S.sp = clamp(S.sp + ac * dt, 4, L.c * 1.9);
+    if (I.up) ac += 7.5; if (I.down && !cf) ac -= tube ? 7 : 13; if (q > 30) ac -= (q - 30) * .4;
+    S.sp = clamp(S.sp + ac * dt, 4, L.c * 2);
     S.x += S.sp * Math.cos(S.th) * dt; let vs = S.sp * Math.sin(S.th);
     S.v += vs / s.len * dt; if (S.t < 9) S.t += dt;
     // flotante sobre la cresta
@@ -212,16 +221,20 @@ function step(dt) {
     // despegue
     if (S.v > 7 && !tube && !S.flo) {
       vs = S.sp * Math.sin(S.th);
-      if (vs > 4.2) { S.st = 'air'; S.t = 0; S.vy = Math.min(12.5, 1.6 + (vs * .74 + S.charge * 2.8) * TB.a); S.vx = Math.max(S.sp * Math.cos(S.th), L.c * .97); S.rot = 0; S.rv = 0; S.gT = 0; S.gs = {}; S.fl = 0; S.flip = 0; S.bf = S.bt = S.aE = S.nar = S.bol = S.man = S.tr = S.est = S.hs = S.cf = S.ol = S.cg = 0; S.bn = []; S.tub = S.exT < 2.2; S.y0 = S.y; S.top = 0; S.charge = 0; S.hi = 0; S.cut = 0; burst(50, S, 5); if (mode === 'play') sfx('air'); }
+      if (vs > 4.2) { S.st = 'air'; S.t = 0; S.vy = Math.min(12.5, 1.6 + (vs * .74 + S.charge * 2.8) * TB.a); S.vx = Math.max(S.sp * Math.cos(S.th), L.c * .97); S.rot = 0; S.rv = 0; S.gT = 0; S.gs = {}; S.fl = 0; S.flip = 0; S.bf = S.bt = S.aE = S.nar = S.bol = S.man = S.tr = S.est = S.hs = S.cf = S.ol = S.cg = 0; S.bn = []; S.tub = S.exT < 2.2; S.y0 = S.y; S.g3 = S.aA = 0; S.gk = -1; S.gq = undefined; S.top = 0; S.charge = 0; S.hi = 0; S.cut = 0; burst(50, S, 5); if (mode === 'play') sfx('air'); }
       else { S.v = 7; S.th -= dt * 6; }
     }
     if (S.st === 'face') Object.assign(S, pick());
     if (Math.random() < dt * (20 + 90 * Math.abs(S.turn)) && S.sp > 7) for (let i = 0; i < 6; i++) emit(S.x - Math.cos(S.th) * .8, S.y + .1, S.z, S.sp * .45 + rnd(-1, 1), rnd(1, 3) + Math.abs(S.turn) * 3, rnd(0, 2) + S.turn * 3, i % 3 ? rnd(.06, .16) : rnd(.25, .6), rnd(.3, .8));
   } else if (S.st === 'air') {
     S.t += dt; S.vy -= 13 * dt; S.y += S.vy * dt; S.x += S.vx * dt; const s = surf(q, 5.2); S.z += (s.z + .3 - S.z) * Math.min(1, dt * 1.8); S.top = Math.max(S.top, S.y - S.y0);
-    S.rv += (I.x * 6.6 - S.rv) * Math.min(1, dt * 7); S.rot += S.rv * dt;
-    if (Math.abs(I.x) < .15) { const e = Math.round(S.rot / Math.PI) * Math.PI - S.rot; S.rot += e * Math.min(1, dt * [2, 3.5, 8][save.asis]); }
-    if (I.act && S.t > .12) { S.gt = I.flo ? (I.up ? 7 : I.down ? 6 : 3) : I.der ? 4 : I.est ? 5 : I.up ? 1 : I.down ? 2 : 0; S.grab = 1; S.gT += dt; S.gs[S.gt] = (S.gs[S.gt] || 0) + dt; } else S.grab = 0;
+    const rem = S.vy / 13 + Math.sqrt(Math.max(0, S.vy * S.vy + 26 * (S.y - s.y))) / 13; // segundos que faltan para caer
+    if (gE && rem > .42) { S.gd = I.x < -.3 ? -1 : 1; S.gq = (S.gq === undefined ? Math.round(S.rot / Math.PI) * Math.PI : S.gq) + Math.PI * S.gd; S.gh = 0; }
+    if (S.gq !== undefined) { S.gh += dt; const d = S.gq - S.rot; if (I.gir && S.gh > .18 && Math.abs(d) < .6 && rem > .55) S.gq += Math.PI * S.gd; S.rv = 8 * Math.sign(d); if (Math.abs(d) <= 8 * dt) { S.rot = S.gq; S.gq = undefined; S.rv = 0; } else S.rot += S.rv * dt; }
+    else { S.rv += (I.x * 6.6 - S.rv) * Math.min(1, dt * 7); S.rot += S.rv * dt; }
+    if (I.act && !S.aA) S.gk = (S.gk === undefined ? -1 : S.gk) + 1; S.aA = I.act;
+    if (S.gq === undefined && Math.abs(I.x) < .15) { const e = Math.round(S.rot / Math.PI) * Math.PI - S.rot; S.rot += e * Math.min(1, dt * [2, 3.5, 8][save.asis]); }
+    if (I.act && S.t > .12) { S.gt = I.flo ? (I.up ? 7 : I.down ? 6 : 3) : I.der ? 4 : I.est ? 5 : I.up ? 1 : I.down ? 2 : [0, 3, 1, 4, 7, 2, 6][Math.max(0, S.gk) % 7]; S.grab = 1; S.gT += dt; S.gs[S.gt] = (S.gs[S.gt] || 0) + dt; } else S.grab = 0;
     if (I.sp && spec >= 1 && !S.fl) { S.fl = I.flo && I.est ? 7 : I.flo ? 4 : I.est ? 5 : I.der ? 6 : I.down ? 2 : I.up ? 3 : 1; spec = 0; if (mode === 'play') { say('¡' + (S.fl === 7 ? FM()[0] : EN[S.fl]) + '!'); sfx('tube'); } }
     if (S.bf && S.bt >= 1 && I.der && !S.dP && S.bn.length < 1) { S.bn.push(S.bf); S.bf = 0; } S.dP = I.der;
     if (I.der && !I.act && !I.sp && !S.bf && S.t > .1 && !S.fl) { S.bf = I.up ? 3 : I.down ? 2 : 1; S.bt = 0; } if (S.bf && S.bt < 1) S.bt = Math.min(1, S.bt + dt / .6);
@@ -257,14 +270,14 @@ function land(q) {
   if (n % 2 && !S.ol) trick('Caída de revés', 160); if (S.tub) trick('Del tubo al aire', 900);
   if (S.gT > .4 && deg >= 360) trick('Giro con agarre', 350 + deg);
   if (clean && (deg || S.fl || S.bf)) trick('Caída limpia', 200);
-  if (n % 2) S.sw = S.sw ? 0 : 1; S.rot = 0; S.st = 'face'; S.tube = 0; S.v = 5.2; S.th = -.45; S.turn = 0; S.grab = 0; S.flip = 0; S.fl = 0; S.safe = .8; S.t = 0; S.cae = 1; S.flo = S.der = S.est = S.sl = S.nar = S.bol = S.tr = S.man = S.bf = S.bt = S.aE = S.fe = S.ol = S.hs = S.cf = S.cg = S.td = S.cs = S.c3 = S.cm = 0; S.tub = 0; S.spP = 1; S.bn = []; S.aP = 0; S.exT = 9; rider.golpe(clean ? 5 : 8);
+  if (n % 2) S.sw = S.sw ? 0 : 1; S.rot = 0; S.st = 'face'; S.tube = 0; S.v = 5.2; S.th = -.45; S.turn = 0; S.ct = S.g3 = 0; S.gq = undefined; S.grab = 0; S.flip = 0; S.fl = 0; S.safe = .8; S.t = 0; S.cae = 1; S.flo = S.der = S.est = S.sl = S.nar = S.bol = S.tr = S.man = S.bf = S.bt = S.aE = S.fe = S.ol = S.hs = S.cf = S.cg = S.td = S.cs = S.c3 = S.cm = 0; S.tub = 0; S.spP = 1; S.bn = []; S.aP = 0; S.exT = 9; rider.golpe(clean ? 5 : 8);
   S.sp = Math.max(L.c * (clean ? 1.3 : .95), S.vx); burst(70, S, 5, .6); shake = calm ? 0 : .35; if (mode === 'play') { sfx('land'); if (!clean) say('Caída justa'); }
 }
 
 /* ---------- Piloto automático del menú ---------- */
 const bot = { plan: 'pump', t: 0, n: 0 };
 function drive(o, dt) {
-  const q = S.x - xc; o.x = o.up = o.down = o.act = o.sp = o.flo = o.der = o.est = 0; bot.t += dt;
+  const q = S.x - xc; o.x = o.up = o.cut = o.gir = o.down = o.act = o.sp = o.flo = o.der = o.est = 0; bot.t += dt;
   if (S.st === 'air') { const goal = bot.n % 3 === 1 ? Math.PI : 2 * Math.PI, rem = S.vy / 13 + Math.sqrt(Math.max(0, S.vy * S.vy + 26 * (S.y - surf(q, 5.2).y))) / 13; if (S.rot < goal - .55 && rem > .3) o.x = 1; else if (rem > .5 && bot.n % 2) o.act = 1; if (spec >= 1 && rem > 1) o.sp = 1; bot.plan = 'pump'; bot.t = 0; return; }
   if (S.st === 'wipe') { bot.plan = 'pump'; bot.t = 0; return; }
   if (bot.plan === 'pump') { o.up = 1; if (bot.t > 1.3 && q > 4) { bot.n++; bot.plan = bot.n % 3 === 0 ? 'tube' : 'down'; bot.t = 0; } }
@@ -287,6 +300,8 @@ function draw(dt) {
   man.quaternion.multiply(qb.setFromAxisAngle(Y, S.rot + (S.sw ? Math.PI : 0)));
   if (S.st === 'face' && Math.abs(S.sl) > .01) man.quaternion.multiply(qb.setFromAxisAngle(Y, S.sl * .75));
   if (S.flip) man.quaternion.multiply(qb.setFromAxisAngle(v3(...(S.fl === 7 ? FM()[1] : EA[S.fl])).normalize(), ss(0, 1, S.flip) * Math.PI * 2 * (S.fl === 7 ? FM()[2] : EV[S.fl]) * (S.sw ? -1 : 1)));
+  if (S.g3) man.quaternion.multiply(qb.setFromAxisAngle(Y, (S.g2 + ss(0, 1, S.g3)) * Math.PI));
+  if (S.st === 'face' && (S.fr > .02 || S.ac > .02) && !S.cf) man.quaternion.multiply(qb.setFromAxisAngle(v3(0, 0, 1), (S.fr * .2 - S.ac * .05) * (S.sw ? -1 : 1))); // pisar la cola levanta la punta
   if (S.cf) man.quaternion.multiply(qb.setFromAxisAngle(v3(0, 0, 1), Math.min(1, S.cf * 5) * .3 * (S.sw ? -1 : 1)));
   if (S.cg) man.quaternion.multiply(qb.setFromAxisAngle(Y, S.cg * Math.PI));
   if (S.tr) man.quaternion.multiply(qb.setFromAxisAngle(Y, ss(0, 1, S.tr) * Math.PI * 2));
@@ -303,7 +318,8 @@ function draw(dt) {
   }
   mar.estela(); mar.parts(dt);
   // cámara
-  tc += ((S.tube ? 1 : 0) - tc) * (1 - Math.exp(-dt * 4)); const h = L.H, por = innerWidth < innerHeight ? 1.25 : 1;
+  // la cámara corta al interior del tubo y sale por la boca, sin cruzar el labio
+  const den = S.st === 'face' && (S.tube && S.tubeT > .22 || S.den && q < 5.2); if (den && tc < .5 || !den && S.den && S.st !== 'face') { tc = den ? 1 : 0; camP.x = -1e4; } S.den = den; tc += ((den ? 1 : 0) - tc) * (1 - Math.exp(-dt * 4)); const h = L.H, por = innerWidth < innerHeight ? 1.25 : 1;
   const ax = S.st === 'air' ? 1 : 0, cm = save.cam, out = cm === 1 ? v3(S.x - 6.6 * por, Math.max(1.5, S.y * .55 + h * .36 + .7 + ax * .5), Math.max(S.z, 0) * .45 + h * 1.12 + 2.2 * por)
     : cm === 2 ? v3(S.x + 1.5, Math.max(1.3, S.y * .6 + h * .2 + .5), Math.max(S.z, 0) + h * .55 + 3 * por) : v3(S.x - 3.3 * por, Math.max(1.3, S.y * .8 + h * .13 + .75 + ax * .2), Math.max(S.z, 0) * .8 + h * .45 + 1.5 * por);
   out.z = Math.max(out.z, lerp(0, h * 2.05 + 1.4, ss(5, -1, out.x - xc))); // fuera de la cortina del labio
@@ -315,7 +331,7 @@ function draw(dt) {
   camP.x += S.lx === undefined ? 0 : clamp(S.x - S.lx, -1, 60); camL.x += S.lx === undefined ? 0 : clamp(S.x - S.lx, -1, 60); S.lx = S.x;
   camP.lerp(want, 1 - Math.exp(-dt * 6)); camL.lerp(look, 1 - Math.exp(-dt * 8)); cam.position.copy(camP);
   shake = Math.max(0, shake - dt * 2); if (shake) cam.position.add(v3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(shake * .14));
-  cam.fov = lerp(por > 1 ? 70 : 56, 80, tc) + clamp((S.sp - L.c) * .8, 0, 8) * (1 - tc); cam.updateProjectionMatrix(); cam.lookAt(camL);
+  cam.fov = lerp(por > 1 ? 70 : 56, 80, tc) + clamp((S.sp - L.c) * 1.2, 0, 13) * (1 - tc); cam.updateProjectionMatrix(); cam.lookAt(camL);
   { const pp = cm === 3 && mode === 'play' && S.st !== 'wipe'; rider.head.visible = !pp; if (pp) { const hp = v3(0, .1, 0).add(rider.R.head.h).applyMatrix4(rider.bones[5].matrixWorld).applyQuaternion(man.quaternion).add(man.position); cam.position.copy(hp).add(v3(.12, .12, .05)); cam.fov = 84; cam.updateProjectionMatrix(); cam.lookAt(hp.x + 6, hp.y - .5 + S.th * 1.6, hp.z + .5 - S.turn * .8); } }
   mar.sky.position.copy(cam.position); costa.mover(cam.position.x);
   dl.position.copy(U.sun.value).multiplyScalar(30).add(man.position); dl.position.z += 26; dl.target.position.copy(man.position);
@@ -502,9 +518,9 @@ document.querySelectorAll('#pad button').forEach(b => { const s = on => e => { e
 addEventListener('contextmenu', e => e.preventDefault());
 let padP = 0, padC = 0;
 function input() {
-  const g = k => K[k] || TK[k] ? 1 : 0; let x = g('left') - g('right'), up = g('up'), dn = g('down'), act = g('act'), sp = g('sp'), flo = g('flo'), der = g('der'), est = g('est');
-  try { const p = [...navigator.getGamepads()].find(Boolean); if (p) { const b = i => p.buttons[i] && p.buttons[i].pressed ? 1 : 0, ax = p.axes[0] || 0, ay = p.axes[1] || 0; if (Math.abs(ax) > .2) x = -ax; if (b(14)) x = 1; if (b(15)) x = -1; up |= b(12) | b(7) | (ay < -.5); dn |= b(13) | b(6) | (ay > .5); act |= b(0) | b(2); sp |= b(3); flo |= b(1) | b(4); der |= b(5); est |= b(10) | b(11); if (b(8) && !padC && mode === 'play') camb(); padC = b(8); if (b(9) && !padP) mode === 'play' ? over(true) : mode === 'pause' && resume(); padP = b(9); } } catch (e) {}
-  I.x = !save.inv === (L.m !== 1) ? x : -x; I.up = up; I.down = dn; I.act = act; I.sp = sp; I.flo = flo; I.der = der; I.est = est;
+  const g = k => K[k] || TK[k] ? 1 : 0; let x = g('left') - g('right'), up = g('up'), dn = g('down'), act = g('act'), cut = g('cut'), gir = g('gir'), sp = g('sp'), flo = g('flo'), der = g('der'), est = g('est');
+  try { const p = [...navigator.getGamepads()].find(Boolean); if (p) { const b = i => p.buttons[i] && p.buttons[i].pressed ? 1 : 0, ax = p.axes[0] || 0, ay = p.axes[1] || 0; if (Math.abs(ax) > .2) x = -ax; if (b(14)) x = 1; if (b(15)) x = -1; up |= b(12) | b(7) | (ay < -.5); dn |= b(13) | b(6) | (ay > .5); act |= b(0); cut |= b(2); gir |= b(3); sp |= b(4); flo |= b(1); der |= b(5); est |= b(10) | b(11); if (b(8) && !padC && mode === 'play') camb(); padC = b(8); if (b(9) && !padP) mode === 'play' ? over(true) : mode === 'pause' && resume(); padP = b(9); } } catch (e) {}
+  I.x = !save.inv === (L.m !== 1) ? x : -x; I.up = up; I.down = dn; I.act = act; I.cut = cut; I.gir = gir; I.sp = sp; I.flo = flo; I.der = der; I.est = est;
 }
 
 /* ---------- Taller: opciones ---------- */
@@ -512,9 +528,10 @@ const O = Surfista.OPT, CA = Surfista.CARA, TAB = {
   elenco: ['Personajes', []],
   surfista: ['Surfista', [['Cuerpo', 'cuerpo'], ['Postura', 'postura'], ['Edad', 'edad'], ['Físico', 'fisico'], ['Piel', 'piel'], ['Ojos', 'ojo'], ['Peinado', 'pelo'], ['Color de pelo', 'cPelo', 1], ['Barba', 'barba'], ['Sombrero', 'gorro'], ['Ropa', 'traje'], ['Corte de licra o traje', 'corte'], ['Color principal', 'c1', 1], ['Color secundario', 'c2', 1], ['Estampado de bermuda', 'tela'], ['Fondo de bermuda', 'c3', 1], ['Dibujo de bermuda', 'c4', 1]]],
   rostro: ['Rostro y cuerpo', []],
+  mito: ['Criatura', [['Cabeza', 'bestia'], ['Piel', 'mpiel'], ['Color del lomo', 'mA', 1], ['Color del vientre', 'mB', 1], ['Color de ojos y brillo', 'mE', 1], ['Tamaño', 'talla'], ['Arma en la espalda', 'arma']]],
   tabla: ['Tabla', [['Forma', 'tabla'], ['Diseño', 'arte'], ['Color 1', 't1', 1], ['Color 2', 't2', 1], ['Color 3', 't3', 1], ['Quillas y antideslizante', 'quilla', 1]]],
   ola: ['Ola libre', []], trucos: ['Trucos', []], ajustes: ['Ajustes', []]
-}, AN = { left: 'Subir / girar a la izquierda', right: 'Bajar / girar a la derecha', up: 'Acelerar', down: 'Frenar', act: 'Salto y agarre', sp: 'Especial', flo: 'Flotar en la cresta', der: 'Derrape', est: 'Estilo', cam: 'Cambiar cámara' };
+}, AN = { left: 'Subir / girar a la izquierda', right: 'Bajar / girar a la derecha', up: 'Adelante: más velocidad', down: 'Atrás: pisar la cola y frenar', cut: 'Cutback', gir: 'Giro 180 y 360', act: 'Trucos en el aire', sp: 'Especial', flo: 'Flotar en la cresta', der: 'Derrape', est: 'Estilo', cam: 'Cambiar cámara' };
 const BD = ['Equilibrada: gira y salta bien', 'Más velocidad en olas chicas', 'Muy estable, gira y salta menos', 'La más rápida, para olas grandes'];
 const sw = (t, v, a) => `<div class="op"><span>${t}</span><button data-${a}="-1" aria-label="${t}: anterior">‹</button><b>${v}</b><button data-${a}="1" aria-label="${t}: siguiente">›</button></div>`;
 const rg = (t, k, a, b, st, v, u) => `<label class="op"><span>${t}</span><input type="range" data-r="${k}" min="${a}" max="${b}" step="${st}" value="${v}"><b>${u}</b></label>`;
@@ -525,10 +542,12 @@ const fola = () => `<svg id="perf" viewBox="0 0 300 120" aria-hidden="true"><cir
 function taller(t = ed) {
   if (!ed) mode = 'taller'; ed = t; $('menu').hidden = true; $('tal').hidden = false; const c = rider.cfg, o = save.ola; const fx = document.activeElement && document.activeElement.dataset, key = fx && JSON.stringify(fx);
   $('tabs').innerHTML = Object.keys(TAB).map(k => `<button data-t="${k}" aria-pressed="${k === t}">${TAB[k][0]}</button>`).join('');
-  let h = TAB[t][1].map(([n, k, col]) => col ? `<label class="op"><span>${n}</span><input type="color" data-c="${k}" value="${c[k]}"></label>` : sw(n, O[k][c[k]], 'o="' + k + '" data-d')).join('');
+  const oc = c.bestia ? ['edad', 'ojo', 'pelo', 'cPelo', 'barba', 'gorro'].concat(c.mpiel ? 'piel' : []) : []; // lo que una cabeza de monstruo tapa
+  let h = TAB[t][1].filter(e => !oc.includes(e[1])).map(([n, k, col]) => col ? `<label class="op"><span>${n}</span><input type="color" data-c="${k}" value="${c[k]}"></label>` : sw(n, O[k][c[k]], 'o="' + k + '" data-d')).join('');
   if (t === 'tabla') { const T = Surfista.TABLA[c.tabla], b = (n, v, m) => `<div class="bar"><span>${n}</span><i><u style="width:${Math.round(clamp((v - .6) / (m - .6), .05, 1) * 100)}%"></u></i></div>`; h += `<p>${BD[c.tabla]}</p>` + b('Velocidad', T.v * .9, 1) + b('Giro', T.g, 1.1) + b('Salto', T.a, 1.1) + b('Estabilidad', T.e, 1.4); }
-  if (t === 'surfista' || t === 'tabla') h += '<div class="row"><button data-x="azar">Al azar</button><button data-x="base">Restablecer</button></div>';
-  if (t === 'elenco') h = `<p>${EL.length} personajes. Cada uno trae su tabla y se puede cambiar en las otras pestañas.</p><div class="el">` + EL.map((e, i) => `<button data-e="${i}" aria-pressed="${c.per === i}">${e[0]}<small>${e[1]}</small></button>`).join('') + '</div>';
+  if (t === 'surfista' || t === 'tabla' || t === 'mito') h += '<div class="row"><button data-x="azar">Al azar</button><button data-x="base">Restablecer</button></div>';
+  if (t === 'mito') h += '<p>Con cabeza y piel humanas vuelven peinado, barba, sombrero y ojos en Surfista.</p>';
+  if (t === 'elenco') h = `<p>${EL.length} monstruos de la mitología. Cada uno trae su tabla y se puede cambiar en las otras pestañas.</p><div class="el">` + EL.map((e, i) => `<button data-e="${i}" aria-pressed="${c.per === i}">${e[0]}<small>${e[1]}</small></button>`).join('') + '</div>';
   if (t === 'rostro') h = rg('Estatura', 'c:alto', -1, 1, .05, c.alto, pc(c.alto)) + Object.keys(CA).map(k => rg(CA[k], 'c:' + k, D.f[k][0] ? -1 : 0, 1, .05, c.f[k] || 0, pc(c.f[k] || 0))).join('') + '<div class="row"><button data-x="azar">Al azar</button><button data-x="base">Restablecer</button></div>';
   if (t === 'trucos') h = Object.keys(TRU).map(k => `<h3>${k}</h3><dl>` + TRU[k].map(([a, b]) => `<dt>${a}</dt><dd>${b.replace(/\{(\w+)\}/g, (_, x) => tecla(x))}</dd>`).join('') + '</dl>').join('');
   $('th').textContent = { ajustes: 'Ajustes', ola: 'Ola libre', trucos: 'Trucos', elenco: 'Personajes' }[t] || 'Tu estilo';
@@ -540,17 +559,17 @@ function salirEd() { if (!ed) return; ed = 0; cap = null; $('tal').hidden = true
 const viste = d => { rider.set(Object.assign({}, rider.cfg, d)); save.r = rider.cfg; TB = Surfista.TABLA[rider.cfg.tabla]; store(); };
 $('tal').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, n = (v, k, m) => (v + +k + m) % m;
-  if (d.t) { cap = null; $('tal').scrollTop = 0; return taller(d.t); } if (d.e) { rider.set({ ...Surfista.DEF, ...EL[d.e][2], per: +d.e }); viste({}); return taller(); } if (d.o) { viste({ [d.o]: n(rider.cfg[d.o], d.d, O[d.o].length) }); return taller(); }
+  if (d.t) { cap = null; $('tal').scrollTop = 0; return taller(d.t); } if (d.e) { rider.set({ ...Surfista.DEF, ...EL[d.e][2], per: +d.e }); viste({}); return taller(); } if (d.o) { if (d.o === 'bestia') rider.cfg.ex = undefined; viste({ [d.o]: n(rider.cfg[d.o], d.d, O[d.o].length) }); return taller(); }
   if (d.p) { const P = Object.keys(PAL); save.ola.pal = P[n(P.indexOf(save.ola.pal), d.p, 4)]; store(); start(4, 'taller'); return taller(); }
   if (d.ld) { save.ola.m = save.ola.m ? 0 : 1; store(); return taller(); }
   if (d.k) { save.cam = n(save.cam, d.k, 4); store(); return taller(); } if (d.q) { save.cal = n(save.cal, d.q, 4); dpr = dprM(); size(); store(); return taller(); }
   if (d.as) { save.asis = n(save.asis, d.as, 3); store(); return taller(); } if (d.in) { save.inv = save.inv ? 0 : 1; store(); return taller(); } if (d.vb) { save.vib = save.vib ? 0 : 1; store(); return taller(); }
-  if (d.pk) { save.keys = d.pk === '1' ? { left: 'KeyA', right: 'KeyD', up: 'KeyW', down: 'KeyS', act: 'KeyJ', sp: 'KeyK', flo: 'KeyL', der: 'KeyU', est: 'KeyI', cam: 'KeyC' } : { ...KD }; mapa(); store(); return taller(); }
+  if (d.pk) { save.keys = d.pk === '1' ? { left: 'KeyA', right: 'KeyD', up: 'KeyW', down: 'KeyS', cut: 'KeyJ', gir: 'KeyK', act: 'Space', sp: 'KeyO', flo: 'KeyL', der: 'KeyU', est: 'KeyI', cam: 'KeyC' } : { ...KD }; mapa(); store(); return taller(); }
   if (d.key) { cap = d.key; return taller(); }
   if (d.x === 'libre') return play(4); if (d.x === 'volver') return menu(); if (d.x === 'teclas') { save.keys = { ...KD }; mapa(); store(); return taller(); }
   if (ed === 'rostro') { const f = {}; if (d.x === 'azar') for (const k in CA) if (Math.random() < .5) f[k] = Math.round(rnd(D.f[k][0] ? -.6 : 0, .6) * 20) / 20; viste({ f, alto: d.x === 'azar' ? Math.round(rnd(-.8, .8) * 20) / 20 : 0 }); return taller(); }
-  const ks = TAB[ed][1]; if (d.x === 'base') { const o = {}; ks.forEach(([, k]) => o[k] = Surfista.DEF[k]); viste(o); return taller(); }
-  if (d.x === 'azar') { const o = {}, hx = () => '#' + new THREE.Color().setHSL(Math.random(), rnd(.25, .85), rnd(.2, .75)).getHexString(), pel = ['#17110d', '#3a2415', '#6b4524', '#c99b55', '#a8492a', '#d9d2c5']; ks.forEach(([, k, col]) => o[k] = k === 'cPelo' ? pel[Math.random() * 6 | 0] : col ? hx() : Math.random() * O[k].length | 0); viste(o); return taller(); }
+  const ks = TAB[ed][1]; if (d.x === 'base') { const o = {}; ks.forEach(([, k]) => o[k] = Surfista.DEF[k]); if (ed === 'mito') { const E = EL[rider.cfg.per]; ks.forEach(([, k]) => E && k in E[2] && (o[k] = E[2][k])); o.ex = E ? E[2].ex : undefined; } viste(o); return taller(); }
+  if (d.x === 'azar') { const o = {}, hx = () => '#' + new THREE.Color().setHSL(Math.random(), rnd(.25, .85), rnd(.2, .75)).getHexString(), pel = ['#17110d', '#3a2415', '#6b4524', '#c99b55', '#a8492a', '#d9d2c5']; ks.forEach(([, k, col]) => o[k] = k === 'cPelo' ? pel[Math.random() * 6 | 0] : col ? hx() : Math.random() * O[k].length | 0); if (ed === 'mito') { o.ex = undefined; o.bestia = o.bestia || 1; o.mpiel = o.mpiel || 2; } viste(o); return taller(); }
 });
 let pin = 0;
 $('tal').addEventListener('input', e => { const d = e.target.dataset, v = e.target.value; if (d.c) { clearTimeout(pin); pin = setTimeout(() => viste({ [d.c]: v }), 60); } if (d.r && d.r.startsWith('c:')) { const k = d.r.slice(2); e.target.nextElementSibling.textContent = pc(+v); clearTimeout(pin); pin = setTimeout(() => viste(k === 'alto' ? { alto: +v } : { f: { ...rider.cfg.f, [k]: +v } }), 90); return; } if (d.r) { const o = d.r in save.ola ? save.ola : save; o[d.r] = +v; vol(); store(); const u = e.target.nextElementSibling; if (d.r === 'forma') $('perf').lastElementChild.setAttribute('d', perfil()); u.textContent = d.r === 'forma' ? fnom(+v) : d.r === 'H' ? (+v).toFixed(1) + ' m' : d.r === 'c' ? Math.round(v * 3.6) + ' km/h' : Math.round(v * 100) + ' %'; } });

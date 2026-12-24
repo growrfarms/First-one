@@ -24,7 +24,5 @@ const MODOS = {
     { k: 'boyas', n: 'Carrera de boyas', d: 'Junta todas las que puedas en 75 s', l: 0, t: 75, u: ' boyas' },
     { k: 'vidas', n: 'Supervivencia', d: 'Tres caídas y la ola acelera sin parar', l: 1, t: 0, u: ' puntos' },
     { k: 'truco', n: 'Truco a truco', d: 'Haz el truco pedido y gana tiempo', l: 0, t: 25, u: ' trucos' }
-  ],
-  // firma de cada personaje: nombre, eje, vueltas
-  FIRMA: [['Rayo doble', [0, 0, 1], 2], ['Vuelta del abuelo', [.4, 1, 0], 2], ['Salida de escena', [1, .3, 0], 2], ['Luna llena', [0, 0, -1], 2], ['Caracola', [.6, .8, 0], 2], ['Ojo del tifón', [0, 1, .5], 3], ['Niebla baja', [-1, .4, 0], 2], ['Forja', [0, 0, 1], 2], ['Faro giratorio', [0, 1, .25], 3], ['Charlestón', [-1, 0, .5], 2], ['Corte negro', [1, 0, 0], 3], ['Estampida', [0, 0, -1], 2], ['Tallo al viento', [.3, 1, .3], 2], ['Paradoja', [.7, 0, .7], 2], ['Entrada triunfal', [0, .6, .8], 2], ['Salud', [-.7, .5, 0], 2], ['Llave inglesa', [1, 0, 0], 2], ['Remolino de arena', [.2, 1, 0], 3], ['Panal', [.5, .5, .7], 2], ['Marea verde', [-.4, .9, 0], 2], ['Fosa', [1, -.5, 0], 2], ['Erupción', [0, .3, 1], 3], ['Eclipse', [0, .8, -.6], 2]]
+  ]
 };

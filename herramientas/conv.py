@@ -23,8 +23,9 @@ def body(s,h):
     p+=tgt(f'macrodetails_proportions_{g}-young-maxmuscle-averageweight-idealproportions')*.6
     b=p[:13380]; k=h/(b[:,1].max()-b[:,1].min()); p[:,1]-=b[:,1].min(); return p*k, k
 fv=a['faceVerts'].reshape(-1,4); fu=a['faceUVs'].reshape(-1,4); uv=a['uvs'].reshape(-1,2)
-# huesos reducidos
-B=['pelvis','sp1','sp2','chest','neck','head']+[b+s for s in 'LR' for b in ['clav','uarm','farm','hand','fa','fb','th','thigh','shin','foot']]
+# huesos: cada dedo con sus tres falanges y antebrazo en dos tramos para la torsión
+DD=[f'd{i}{x}' for i in range(1,6) for x in 'abc']
+B=['pelvis','sp1','sp2','chest','neck','head']+[b+s for s in 'LR' for b in ['clav','uarm','farm','farm2','hand']+DD+['thigh','shin','foot']]
 names=[b['name'] for b in m['bones']] if isinstance(m['bones'],list) else None
 def mp(n):
     s=n[-1] if n[-2:] in('.L','.R') else ''; q=n[:-2] if s else n
@@ -34,10 +35,9 @@ def mp(n):
     if q in('spine01','breast'): return 'chest'
     if q in('clavicle','shoulder01'): return 'clav'+s
     if q.startswith('upperarm'): return 'uarm'+s
-    if q.startswith('lowerarm'): return 'farm'+s
+    if q.startswith('lowerarm'): return ('farm2' if q.endswith('02') else 'farm')+s
     if q=='wrist' or q.startswith('metacarpal'): return 'hand'+s
-    if q.startswith('finger1'): return 'th'+s
-    if q.startswith('finger'): return ('fa' if q.endswith('-1') else 'fb')+s
+    if q.startswith('finger'): return 'd'+q[6]+'abc'[int(q[8])-1]+s
     if q.startswith('upperleg'): return 'thigh'+s
     if q.startswith('lowerleg'): return 'shin'+s
     if q=='foot' or q.startswith('toe'): return 'foot'+s
@@ -110,11 +110,12 @@ def out():
     G=dict(bones=B,uv=b64(np.round(uv[ui]*65535).astype('<u2')),idx=b64(tri(q).astype('<u2')),vi=b64(vi.astype('<u2')),si=b64(top[vi].astype('u1')),sw=b64(np.round(tw[vi]*255).astype('u1')),body={},hair={},ropa={},f={},m={})
     E_=np.unique(np.sort(np.concatenate([fv[:,[0,1]],fv[:,[1,2]],fv[:,[2,3]],fv[:,[3,0]]]),1),axis=0)
     J=lambda n:[int(x) for x in m['joints'][n]]; hd=lambda n:J(n+'____head'); tl=lambda n:J(n+'____tail'); bn={}
-    fg=lambda S,j,e:sum([J(f'finger{i}-{j}.{S}____{e}') for i in range(2,6)],[])
     bn=dict(pelvis=[hd('spine05'),hd('spine04')],sp1=[hd('spine04'),hd('spine02')],sp2=[hd('spine02'),hd('spine01')],chest=[hd('spine01'),hd('neck01')],neck=[hd('neck01'),hd('head')],head=[hd('head'),tl('head')])
     for S in 'LR':
         h=lambda n:hd(n+'.'+S)
-        bn.update({'clav'+S:[h('clavicle'),h('upperarm01')],'uarm'+S:[h('upperarm01'),h('lowerarm01')],'farm'+S:[h('lowerarm01'),h('wrist')],'hand'+S:[h('wrist'),fg(S,1,'head')],'fa'+S:[fg(S,1,'head'),fg(S,2,'head')],'fb'+S:[fg(S,2,'head'),fg(S,3,'tail')],'th'+S:[h('finger1-1'),tl('finger1-3.'+S)],'thigh'+S:[h('upperleg01'),h('lowerleg01')],'shin'+S:[h('lowerleg01'),h('foot')],'foot'+S:[h('foot'),tl('foot.'+S)],'eye'+S:[h('eye'),tl('eye.'+S)]})
+        for i in range(1,6):
+            for j_ in (1,2,3): bn[f'd{i}'+'abc'[j_-1]+S]=[h(f'finger{i}-{j_}'),tl(f'finger{i}-{j_}.{S}')]
+        bn.update({'clav'+S:[h('clavicle'),h('upperarm01')],'uarm'+S:[h('upperarm01'),h('lowerarm01')],'farm'+S:[h('lowerarm01'),h('wrist')],'farm2'+S:[h('lowerarm02'),h('wrist')],'hand'+S:[h('wrist'),h('finger3-1')],'thigh'+S:[h('upperleg01'),h('lowerleg01')],'shin'+S:[h('lowerleg01'),h('foot')],'foot'+S:[h('foot'),tl('foot.'+S)],'eye'+S:[h('eye'),tl('eye.'+S)]})
     G['bn']=bn
     pM,_=body('M',1.8); x,y,z=pM.T; H=wf[:,B.index('head')]>.35; H[13380:]=False
     lim=1.612+(.15-z)*.53; barba=sm(0,.008,lim-y)*sm(.052,.07,z)*sm(1.545,1.556,y); bocaE=(x/.03)**2+((y-1.613)/.0125)**2; fuera=np.where(z>.125,sm(.8,1.35,bocaE),1); barba*=fuera*(np.abs(x)<.085)
@@ -125,7 +126,7 @@ def out():
         g='male' if s=='M' else 'female'; p,k=body(s,h); j=lambda n,e='head':p[m['joints'][f'{n}____{e}']].mean(0)
         ju={k_:p[v[0]].mean(0) for k_,v in bn.items()}; arm=np.full(19158,-.4); leg=np.full(19158,-.4)
         for S in 'LR':
-            for A_,c0,c1,c2,ws in [(arm,'uarm','farm','hand',['clav','uarm','farm','hand','fa','fb','th']),(leg,'thigh','shin','foot',['thigh','shin','foot'])]:
+            for A_,c0,c1,c2,ws in [(arm,'uarm','farm','hand',['clav','uarm','farm','farm2','hand']+DD),(leg,'thigh','shin','foot',['thigh','shin','foot'])]:
                 W=wf[:,[B.index(q_+S) for q_ in ws]].sum(1); x0,x1,x2=[ju[c+S] for c in (c0,c1,c2)]
                 t1=((p-x0)@(x1-x0))/((x1-x0)@(x1-x0)); t2=((p-x1)@(x2-x1))/((x2-x1)@(x2-x1)); u=np.where(t1<1,np.minimum(t1,1)*.5,.5+.5*np.maximum(t2,0)); u=np.where(t1>.9,np.maximum(u,.5+.5*t2),u)
                 sel=W>.02; A_[sel]=np.maximum(A_[sel],np.where(W[sel]>.5,u[sel],np.minimum(u[sel],.12*W[sel])-.02))

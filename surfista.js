@@ -45,40 +45,16 @@ const OPT = {
   barba: ['Sin barba', 'De días', 'Bigote', 'Candado', 'Completa'], gorro: ['Sin sombrero', 'Sombrero de ala'],
   traje: ['Traje largo', 'Traje corto', 'Licra y bermuda', 'Licra larga y bermuda', 'Bermuda', 'Gala con corbatín', 'Traje cruzado', 'Kimono', 'Túnica', 'Flecos', 'Elegante', 'De taller', 'De calle'],
   corte: ['Liso', 'Mangas', 'Laterales', 'Pecho'], tela: ['Lisa', 'Rayas', 'Hojas', 'Cuadros'],
-  tabla: ['Shortboard', 'Fish', 'Longboard', 'Gun'], arte: ['Liso', 'Franjas', 'Rayos', 'Retro', 'Olas', 'Mármol', 'Cuadros', 'Puntas']
+  tabla: ['Shortboard', 'Fish', 'Longboard', 'Gun'], bestia: MITOS.CABEZAS, mpiel: MITOS.PIELES, talla: ['Normal', 'Grande', 'Coloso'], arma: MITOS.ARMAS,
+  arte: ['Liso', 'Franjas', 'Rayos', 'Retro', 'Olas', 'Mármol', 'Cuadros', 'Puntas']
 };
 const HK = ['short02', 'short04', 'short01', 'short03', 'bob01', 'long01', 'ponytail01', 'afro01', 'braid01', null, 'culturalibre_hair_02', 'rehmanpolanski_hair_bun_brown', null];
 const RK = ['bowtie', 'cruzado', 'kimono', 'tunica', 'flapper', 'elegante', 'obrero', 'casual'], EK = ['brown', 'blue', 'green', 'grey'];
 const PIEL = [['caucasian', 1.06, 1.03, 1], ['asian', 1, 1, 1], ['caucasian', .8, .69, .6], ['african', 1.45, 1.4, 1.35], ['african', 1, 1, 1], ['african', .66, .63, .62]];
 /* Rostro: cada valor va de -1 a 1 */
 const CARA = { cuadrada: 'Cara cuadrada', redonda: 'Cara redonda', rectangular: 'Cara alargada', triangular: 'Cara triangular', frente: 'Frente', pomulos: 'Pómulos', mejillas: 'Mejillas', hundidas: 'Mejillas hundidas', mandibula: 'Mandíbula', menton: 'Ancho del mentón', mentonAlto: 'Alto del mentón', mentonSal: 'Mentón saliente', hoyuelo: 'Hoyuelo', cejas: 'Altura de cejas', cejasAng: 'Ángulo de cejas', cejasSal: 'Arco de cejas', ojos: 'Tamaño de ojos', ojosAlto: 'Apertura de ojos', ojosSep: 'Separación de ojos', ojosAng: 'Inclinación de ojos', ojeras: 'Ojeras', parpado: 'Párpado caído', nariz: 'Alto de nariz', narizAncho: 'Ancho de nariz', narizLargo: 'Largo de nariz', narizHueso: 'Hueso de nariz', narizPunta: 'Punta de nariz', narizCurva: 'Curva de nariz', boca: 'Ancho de boca', labioSup: 'Labio superior', labioInf: 'Labio inferior', sonrisa: 'Sonrisa', surcos: 'Líneas de expresión', orejas: 'Orejas', orejasPunta: 'Orejas en punta', orejasSal: 'Orejas salientes', cuello: 'Cuello', espalda: 'Espalda', pecho: 'Pecho', barriga: 'Barriga' };
-/* Elenco original: nombre, lema, aspecto */
-const ELENCO = [
-  ['Centella', 'Vuela más alto que nadie', { fisico: 1, piel: 2, ojo: 2, pelo: 2, cPelo: '#c98a2b', traje: 0, corte: 2, c1: '#23262d', c2: '#f5a81c', tabla: 3, arte: 2, t1: '#23262d', t2: '#f5a81c', t3: '#fff3d0', quilla: '#f5a81c', alto: .6, f: { cuadrada: .5, mandibula: .5, nariz: .3, cejasAng: .4, espalda: .6, sonrisa: .3 } }],
-  ['Don Salitre', 'Cincuenta temporadas en el agua', { edad: 2, fisico: 2, piel: 3, pelo: 11, cPelo: '#e9e4d8', barba: 4, traje: 4, tela: 1, c3: '#d8c39a', c4: '#7c3b23', tabla: 2, arte: 3, t1: '#f3e6c6', t2: '#7c3b23', t3: '#2d5b4c', quilla: '#7c3b23', f: { rectangular: .5, narizHueso: .5, narizAncho: .4, sonrisa: .5, surcos: .7, orejas: .5 } }],
-  ['Medianoche', 'Detective, galán, última ola de la noche', { edad: 1, piel: 0, ojo: 2, pelo: 0, cPelo: '#9a7440', barba: 2, gorro: 1, traje: 6, c1: '#c9c3bb', tabla: 0, arte: 1, t1: '#15151a', t2: '#8d8d95', t3: '#5a1522', quilla: '#5a1522', alto: .8, f: { rectangular: .7, hoyuelo: .8, narizCurva: .5, narizLargo: .3, ojosSep: .3, parpado: .4, boca: .4 } }],
-  ['Marea', 'Lee el mar antes que el radar', { cuerpo: 1, piel: 4, pelo: 7, cPelo: '#1a120e', traje: 1, corte: 1, c1: '#0f7f86', c2: '#f7d046', tabla: 1, arte: 4, t1: '#f7f2e2', t2: '#0f7f86', t3: '#f7d046', f: { pomulos: .5, labioSup: .4, labioInf: .4, sonrisa: .5 } }],
-  ['Coral', 'Rápida en olas chicas', { cuerpo: 1, postura: 1, piel: 2, ojo: 0, pelo: 8, cPelo: '#4a1f16', traje: 2, corte: 1, c1: '#ff7a5c', c2: '#fff0dc', tela: 2, c3: '#5b1f3a', c4: '#ff9d7f', tabla: 1, arte: 7, t1: '#fff0dc', t2: '#ff7a5c', t3: '#5b1f3a', f: { redonda: .4, ojos: .4, narizPunta: .5, mejillas: .3 } }],
-  ['Tifón', 'Calma antes del giro', { fisico: 1, piel: 1, pelo: 11, cPelo: '#120f10', barba: 3, traje: 7, c1: '#5f7fb8', tabla: 3, arte: 5, t1: '#f4efe4', t2: '#22304f', t3: '#8c9bb8', quilla: '#22304f', f: { cuadrada: .6, cejasSal: .5, cejasAng: .4, narizAncho: .2, mandibula: .4 } }],
-  ['Bruma', 'Aparece dentro del tubo', { cuerpo: 1, fisico: 2, piel: 0, ojo: 3, pelo: 5, cPelo: '#15171c', traje: 0, corte: 2, c1: '#5c6670', c2: '#cfd8de', tabla: 0, arte: 5, t1: '#e8edf0', t2: '#5c6670', t3: '#aebac4', alto: .4, f: { rectangular: .4, hundidas: .5, ojosAng: .4, labioInf: .3, narizHueso: .3 } }],
-  ['Cobre', 'Fuerza bruta en la pared', { fisico: 1, piel: 0, ojo: 1, pelo: 1, cPelo: '#8f3a18', barba: 4, traje: 2, corte: 0, c1: '#2f4a3a', c2: '#d08a3c', tela: 3, c3: '#4a2a1a', c4: '#d08a3c', tabla: 3, arte: 1, t1: '#e9d9b8', t2: '#b1481c', t3: '#2f4a3a', alto: .5, f: { cuadrada: .5, narizAncho: .5, cejasSal: .4, mejillas: .3 } }],
-  ['Faro', 'Guardián del rompiente', { edad: 2, fisico: 3, piel: 0, ojo: 1, pelo: 0, cPelo: '#d9d6cf', barba: 4, traje: 11, c1: '#ffffff', tabla: 2, arte: 1, t1: '#ffffff', t2: '#c23b2a', t3: '#c23b2a', quilla: '#c23b2a', f: { redonda: .4, narizAncho: .6, narizPunta: .3, orejas: .4, surcos: .5, barriga: .2 } }],
-  ['Perla', 'Baila hasta la punta', { cuerpo: 1, piel: 0, ojo: 2, pelo: 4, cPelo: '#1c0f0c', traje: 9, c1: '#ffffff', tabla: 2, arte: 6, t1: '#f6ead2', t2: '#151515', t3: '#c9a24a', quilla: '#c9a24a', f: { triangular: .5, ojos: .5, cejas: .4, boca: -.4, labioSup: .3 } }],
-  ['Obsidiana', 'Nadie le quita la prioridad', { cuerpo: 1, fisico: 1, piel: 5, pelo: 12, traje: 0, corte: 3, c1: '#0d0e12', c2: '#8c4be0', tabla: 3, arte: 7, t1: '#0d0e12', t2: '#8c4be0', t3: '#3a1d63', quilla: '#8c4be0', alto: .6, f: { pomulos: .7, mandibula: .3, cuello: -.3, ojosAng: .4, labioSup: .3 } }],
-  ['Trueno', 'Hace temblar la espuma', { fisico: 3, piel: 4, pelo: 7, cPelo: '#120d0b', barba: 3, traje: 4, tela: 2, c3: '#7a1f2b', c4: '#f3c14b', tabla: 2, arte: 2, t1: '#f3c14b', t2: '#7a1f2b', t3: '#1c1c22', alto: 1, f: { redonda: .5, narizAncho: .5, cuello: .7, sonrisa: .5 } }],
-  ['Junco', 'Liviano como la espuma', { fisico: 2, postura: 1, piel: 1, pelo: 1, cPelo: '#2a1c14', traje: 3, corte: 1, c1: '#e8f0c8', c2: '#5f8f3a', tela: 1, c3: '#2f4d24', c4: '#a9c96a', tabla: 0, arte: 3, t1: '#f3f6e2', t2: '#5f8f3a', t3: '#d9b23c', alto: .9, f: { rectangular: .6, orejasSal: .7, narizLargo: .3, cuello: -.5 } }],
-  ['Olivo', 'Filósofo de la marea', { edad: 1, piel: 2, pelo: 2, cPelo: '#4b382a', barba: 4, traje: 8, c1: '#ffffff', tabla: 2, arte: 0, t1: '#b98d5c', t2: '#7b5836', t3: '#e8dcc0', quilla: '#5d6b36', f: { narizHueso: .5, narizCurva: .3, frente: .4, ojeras: .3 } }],
-  ['Gala', 'Llega tarde y gana', { cuerpo: 1, edad: 1, piel: 3, ojo: 0, pelo: 11, cPelo: '#2b1610', traje: 10, c1: '#ffffff', tabla: 0, arte: 7, t1: '#fbf4ea', t2: '#a31545', t3: '#e3b04b', quilla: '#a31545', f: { pomulos: .5, cejasAng: .4, mentonSal: .3, labioInf: .4 } }],
-  ['Brindis', 'Surfea sin despeinarse', { piel: 3, ojo: 0, pelo: 10, cPelo: '#0f0c0b', barba: 1, traje: 5, c1: '#ffffff', tabla: 3, arte: 1, t1: '#101216', t2: '#ffffff', t3: '#c9a24a', quilla: '#c9a24a', alto: .3, f: { triangular: .3, menton: -.3, sonrisa: .7, narizLargo: .2, cejas: .2 } }],
-  ['Tuerca', 'Arregla tablas con cinta', { edad: 1, fisico: 3, piel: 2, pelo: 9, barba: 2, cPelo: '#2a1a12', traje: 11, c1: '#c8d6ea', tabla: 1, arte: 6, t1: '#f2c21a', t2: '#222222', t3: '#222222', quilla: '#444444', f: { narizAncho: .5, narizPunta: .4, mejillas: .4, orejas: .3, barriga: .15 } }],
-  ['Duna', 'Vino del desierto a buscar agua', { piel: 3, ojo: 2, pelo: 0, cPelo: '#1b130f', barba: 1, traje: 12, c1: '#ffffff', tabla: 0, arte: 4, t1: '#f0dcb4', t2: '#c98b4a', t3: '#7a4a2a', f: { rectangular: .3, narizLargo: .4, ojosAng: .3, cejasSal: .3 } }],
-  ['Ámbar', 'Reina de los aéreos', { cuerpo: 1, piel: 0, ojo: 1, pelo: 6, cPelo: '#d8a850', traje: 1, corte: 3, c1: '#ffb52e', c2: '#3b1d5a', tabla: 0, arte: 2, t1: '#fff4d6', t2: '#ffb52e', t3: '#3b1d5a', f: { cuadrada: .3, sonrisa: .5, narizPunta: .3, hoyuelo: .3 } }],
-  ['Sargazo', 'Mitad gente, mitad arrecife', { fisico: 2, piel: 1, ojo: 2, pelo: 5, cPelo: '#2f7d4a', traje: 0, corte: 1, c1: '#1d3b2f', c2: '#7fc46a', tabla: 1, arte: 5, t1: '#1d3b2f', t2: '#7fc46a', t3: '#d7e8a0', quilla: '#7fc46a', f: { triangular: .6, orejasPunta: 1, pomulos: .5, ojosAng: .5, ojos: .3 } }],
-  ['Abisal', 'Conoce el fondo', { cuerpo: 1, postura: 1, piel: 4, ojo: 3, pelo: 5, cPelo: '#6a3fa0', traje: 0, corte: 3, c1: '#141a3a', c2: '#e05ad0', tabla: 3, arte: 4, t1: '#141a3a', t2: '#6a3fa0', t3: '#e05ad0', quilla: '#e05ad0', f: { pomulos: .6, orejasPunta: .8, ojos: .4, labioSup: .4, labioInf: .3 } }],
-  ['Volcán', 'Erupción garantizada', { fisico: 1, piel: 3, pelo: 9, cPelo: '#1a0f0c', barba: 3, traje: 1, corte: 1, c1: '#b3201a', c2: '#1a1a1a', tabla: 3, arte: 2, t1: '#1a1a1a', t2: '#b3201a', t3: '#ff8a1c', quilla: '#ff8a1c', f: { cuadrada: .7, mandibula: .6, cejasAng: .6, cejasSal: .5, narizAncho: .4, cuello: .6 } }],
-  ['Plenilunio', 'Setenta años, cero caídas', { cuerpo: 1, edad: 2, piel: 1, ojo: 0, pelo: 6, cPelo: '#e6e6ea', traje: 3, corte: 1, c1: '#2b3a67', c2: '#e6e6ea', tela: 3, c3: '#2b3a67', c4: '#9fb0d8', tabla: 2, arte: 5, t1: '#eef0f6', t2: '#2b3a67', t3: '#9fb0d8', f: { redonda: .4, sonrisa: .7, surcos: .5, parpado: .3 } }]
-];
-const DEF = { cuerpo: 0, postura: 0, piel: 2, pelo: 1, cPelo: '#3a2415', traje: 2, corte: 1, c1: '#f2efe6', c2: '#e2452b', tela: 2, c3: '#12404f', c4: '#f0b94a', tabla: 0, arte: 1, t1: '#fbf8ef', t2: '#e2452b', t3: '#0f5f73', quilla: '#16313a', edad: 0, fisico: 0, ojo: 0, barba: 0, gorro: 0, alto: 0, per: -1, f: {} };
+const ELENCO = MITOS.ELENCO;
+const DEF = { cuerpo: 0, postura: 0, piel: 2, pelo: 1, cPelo: '#3a2415', traje: 2, corte: 1, c1: '#f2efe6', c2: '#e2452b', tela: 2, c3: '#12404f', c4: '#f0b94a', tabla: 0, arte: 1, t1: '#fbf8ef', t2: '#e2452b', t3: '#0f5f73', quilla: '#16313a', edad: 0, fisico: 0, ojo: 0, barba: 0, gorro: 0, alto: 0, per: -1, f: {}, bestia: 0, mpiel: 0, mA: '#4a5a86', mB: '#c3d2ea', mE: '#5cffe0', talla: 0, arma: 0 };
 // comportamiento por tabla: velocidad, giro, salto, estabilidad
 const TABLA = [{ v: 1, g: 1.08, a: 1.08, e: .9 }, { v: 1.05, g: 1, a: .98, e: 1 }, { v: .97, g: .74, a: .72, e: 1.35 }, { v: 1.1, g: .86, a: .94, e: 1.12 }];
 
@@ -148,35 +124,37 @@ const SUIT = `#ifdef USE_UV
 class Rider {
   constructor(cfg) { this.g = new THREE.Group(); this.board = new THREE.Group(); this.body = new THREE.Group(); this.g.add(this.board, this.body);
     this.bones = D.bones.map(() => { const b = new THREE.Bone(); b.matrixAutoUpdate = false; return b; }); this.sk = new THREE.Skeleton(this.bones, this.bones.map(() => new THREE.Matrix4()));
-    this.U = { sL: { value: V() }, sC: { value: 0 }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, chY: { value: 1.3 }, pB: { value: new THREE.Vector4() }, cP: { value: new THREE.Color() }, nk: { value: new THREE.Vector2() } };
-    this.p = { c: .4, l: 0, a: 0, g: 0, tu: 0, es: 0, tw: 0, st: 0, w: 0, f: 0, nr: 0, cv: 0, lv: 0, hs: 0, ce: 0, pa: 0 }; this.cvB = document.createElement('canvas'); this.cvC = document.createElement('canvas'); this.t = 0; this.set(cfg); }
+    this.U = { sL: { value: V() }, sC: { value: 0 }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, chY: { value: 1.3 }, pB: { value: new THREE.Vector4() }, cP: { value: new THREE.Color() }, mT: { value: 0 }, tt: this.tt, mA: { value: new THREE.Color() }, mB: { value: new THREE.Color() }, mE: { value: new THREE.Color() }, nk: { value: new THREE.Vector2() } };
+    this.p = { c: .4, l: 0, a: 0, g: 0, tu: 0, es: 0, tw: 0, st: 0, w: 0, f: 0, nr: 0, cv: 0, lv: 0, hs: 0, ce: 0, pa: 0, ac: 0, fr: 0 }; this.cvB = document.createElement('canvas'); this.cvC = document.createElement('canvas'); this.t = 0; this.set(cfg); }
   skin(g, m) { const s = new THREE.SkinnedMesh(g, m); s.bindMode = 'detached'; s.bind(this.sk, new THREE.Matrix4()); s.frustumCulled = false; s.castShadow = s.receiveShadow = true; this.body.add(s); return s; }
   set(cfg) {
     const c = this.cfg = Object.assign({}, DEF, cfg), sx = c.cuerpo ? 'F' : 'M'; for (const k in OPT) if (!(c[k] >= 0 && c[k] < OPT[k].length)) c[k] = DEF[k];
     for (const G of [this.body, this.board]) while (G.children.length) { const o = G.children[0]; G.remove(o); o.geometry && o.geometry.dispose(); }
     const lin = x => new THREE.Color(x).convertSRGBToLinear(), [race, r, gg, bb] = c.piel === 3 && c.edad ? ['caucasian', .62, .48, .39] : PIEL[c.piel], U = this.U;
-    const mc = { viejo: [0, .4, .8][c.edad] }; if (c.fisico) mc[['', 'musculo', 'flaco', 'gordo'][c.fisico]] = [0, .9, .8, .55][c.fisico]; if (race !== 'caucasian') mc[race === 'asian' ? 'asiatico' : 'africano'] = .7; else mc.caucasico = .6;
-    const P = forma(sx, mc, c.f, c.alto), N = normales(P, IX, NV, VI);
+    const mc = { viejo: [0, .4, .8][c.edad] }; if (c.fisico) mc[['', 'musculo', 'flaco', 'gordo'][c.fisico]] = [0, .9, .8, .55][c.fisico] * (c.bestia && c.fisico !== 2 ? c.masa || 1 : 1); if (c.bestia && c.talla) mc.gordo = (mc.gordo || 0) + [0, .12, .28][c.talla]; if (race !== 'caucasian') mc[race === 'asian' ? 'asiatico' : 'africano'] = .7; else mc.caucasico = .6;
+    const tam = [1, 1.1, 1.2][c.talla], mt = c.bestia > 0, P = forma(sx, mc, mt ? { espalda: .7, cuello: .7, ...c.f } : c.f, c.alto + (tam - 1) / .07), N = normales(P, IX, NV, VI);
     // articulaciones en reposo, medidas sobre el cuerpo ya formado
     const J = l => { const v = V(); for (const i of l) v.add(V(P[i * 3], P[i * 3 + 1], P[i * 3 + 2])); return v.divideScalar(l.length); }; this.R = {}; for (const k in D.bn) this.R[k] = { h: J(D.bn[k][0]), t: J(D.bn[k][1]) };
     const rp = c.traje > 4 ? RK[c.traje - 5] : null, tj = rp ? 4 : c.cuerpo && c.traje === 4 ? 2 : c.traje;
-    U.sL.value.set(...[[.965, .93, .35], [.27, .2, .3], [.27, .1, .0], [.965, .1, .0], [-1, -1, -1]][tj]); U.sC.value = c.corte; U.c1.value.copy(lin(c.c1)); U.c2.value.copy(lin(c.c2)); U.chY.value = this.R.chest.h.y + .02; U.nk.value.set(this.R.neck.h.y + .012, this.R.neck.h.z);
+    U.sL.value.set(...[[.965, .93, .35], [.27, .2, .3], [.27, .1, .0], [.965, .1, .0], [-1, -1, -1]][tj]); U.sC.value = c.corte; U.c1.value.copy(lin(c.c1)); U.c2.value.copy(lin(c.c2)); U.chY.value = this.R.chest.h.y + .02; U.mT.value = c.mpiel; for (const k of ['mA', 'mB', 'mE']) U[k].value.copy(lin(c[k])); U.nk.value.set(this.R.neck.h.y + .012, this.R.neck.h.z);
     const ba = c.cuerpo ? 0 : c.barba; U.pB.value.set([0, .5, 0, 0, 1.15][ba], [0, .5, 1.2, 1.1, 1.1][ba], [0, .5, 0, 1.15, 1.15][ba], c.pelo === 12 ? 0 : c.pelo === 9 ? .62 : .8); U.cP.value.copy(lin(c.cPelo)).multiplyScalar(.75);
     const ed = c.edad === 1 && !c.cuerpo && race !== 'asian' ? 'middleage' : c.edad ? 'old' : 'young', sk = tex(`skin_${ed}_${race}_${sx}`);
     const m = new THREE.MeshPhysicalMaterial({ map: sk, bumpMap: sk, bumpScale: .0016, color: new THREE.Color(r, gg, bb), roughness: .56, clearcoat: .12, clearcoatRoughness: .42, skinning: true });
     m.onBeforeCompile = s => { Object.assign(s.uniforms, U);
       s.vertexShader = 'attribute vec3 zona;attribute vec4 pel;uniform vec3 sL;uniform vec2 nk;uniform vec4 pB;varying vec3 vZ;varying vec4 vR,vP;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         vZ=zona*2.5-1.; vZ.z=(position.y-nk.x+(position.z-nk.y)*.4)/.1; vP=pel; vR=vec4(position,min(abs(position.z-(position.y>.95?-.012:-.02))-.022,1.)); transformed+=normal*.0045*step(vZ.x,sL.x)*step(vZ.y,sL.y)*step(vZ.z,sL.z); transformed+=normal*.0055*max(0.,max(max(pel.x*pB.x,pel.y*pB.y),pel.z*pB.z)-.55);`);
+      MITOS.piel(s, {}, 1);
       s.fragmentShader = CAB + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + SUIT)
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness,.62,vSuit);')
-        .replace('vec3 outgoingLight =', 'reflectedLight.indirectDiffuse*=mix(vec3(1.22,1.02,.97),vec3(1.),vSuit);\nvec3 outgoingLight ='); };
-    m.customProgramCacheKey = () => 'cuerpo3';
+        .replace('vec3 outgoingLight =', 'reflectedLight.indirectDiffuse*=mix(vec3(1.22,1.02,.97),vec3(1.),max(vSuit,step(.5,mT)));\nvec3 outgoingLight ='); };
+    m.customProgramCacheKey = () => 'cuerpo4';
     let ix = IX; if (rp) { const x = new Uint8Array(NV); for (const i of bin(D.ropa[rp].x, Uint16Array)) x[i] = 1; const a = []; for (let i = 0; i < IX.length; i += 3) if (!(x[VI[IX[i]]] && x[VI[IX[i + 1]]] && x[VI[IX[i + 2]]])) a.push(IX[i], IX[i + 1], IX[i + 2]); ix = new Uint16Array(a); }
+    if (mt) { const si = bin(D.si, Uint8Array), hb = BN.head, a = []; for (let i = 0; i < ix.length; i += 3) if (!(si[ix[i] * 4] === hb && si[ix[i + 1] * 4] === hb && si[ix[i + 2] * 4] === hb)) a.push(ix[i], ix[i + 1], ix[i + 2]); ix = new Uint16Array(a); }
     const bg = mk(pick3(P, VI), pick3(N, VI), me('uv', () => bin(D.uv, Uint16Array)), ix, me('si', () => bin(D.si, Uint8Array)), me('sw', () => bin(D.sw, Uint8Array)));
     bg.setAttribute('zona', new BA(me('z' + sx, () => bin(D.body[sx].z, Uint8Array)), 3, true)); bg.setAttribute('pel', new BA(me('pel', () => bin(D.pel, Uint8Array)), 4, true)); this.skin(bg, m);
     if (rp) { const w = D.ropa[rp], t = tex('ropa_' + rp); this.skin(ajuste(rp, w, P, 1), new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: .003, color: lin(c.c1), roughness: .72, side: THREE.DoubleSide, alphaTest: w.a ? .5 : 0, skinning: true })); }
     else if (tj >= 2) { cloth(this.cvC, c.tela, c.c3, c.c4); const t = new THREE.CanvasTexture(this.cvC); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; this.skin(bermuda(sx, P, N, this.R.thighL.h.y), new THREE.MeshStandardMaterial({ map: t, roughness: .7, side: THREE.DoubleSide, skinning: true })); }
     this.head = new THREE.Group(); this.head.matrixAutoUpdate = false; this.body.add(this.head);
+    if (mt) MITOS.crear(this.R, c, BN, U, (g, m) => this.skin(g, m), tam * (1 + .07 * c.alto), P); else {
     const add = (k, d, mt, sh) => { const o = new THREE.Mesh(ajuste(k, d, P), mt); o.frustumCulled = false; o.castShadow = !!sh; o.receiveShadow = true; this.head.add(o); return o; };
     add('ojos', D.ojos, new THREE.MeshPhysicalMaterial({ map: tex('eyes_' + EK[c.ojo]), roughness: .12, clearcoat: 1, clearcoatRoughness: .03, transparent: true }));
     const pf = (k, d, t, col) => add(k, d, new THREE.MeshStandardMaterial({ map: tex(t), color: col, roughness: .8, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: 2 }));
@@ -184,6 +162,7 @@ class Rider {
     let ala = 9; if (c.gorro) { const g = add('fed', D.fedora, new THREE.MeshStandardMaterial({ map: tex('ropa_fedora'), color: lin(c.c1), roughness: .8, side: 2 }), 1).geometry; g.computeBoundingBox(); ala = g.boundingBox.min.y + .035; }
     const hk = HK[c.pelo]; if (hk) { const col = lin(c.cPelo).multiplyScalar(1.35), ht = tex('hair_' + hk), o = add('h' + hk, D.hair[hk], new THREE.MeshStandardMaterial({ map: ht, bumpMap: ht, bumpScale: .0008, color: col, roughness: .62, alphaTest: .5, side: THREE.DoubleSide }), 1), o2 = new THREE.Mesh(o.geometry, o.material.clone()); Object.assign(o2.material, { alphaTest: .03, transparent: true, depthWrite: false }); o2.frustumCulled = false; o2.renderOrder = 2; this.head.add(o2);
       const hy = this.R.head.h.y; for (const mt of [o.material, o2.material]) { mt.customProgramCacheKey = () => 'pelo' + hy.toFixed(3) + ala.toFixed(3); mt.onBeforeCompile = s => { s.uniforms.tt = this.tt; s.vertexShader = 'uniform float tt;varying float vHy;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvHy=position.y;float q=smoothstep(' + (hy + .06).toFixed(3) + ',' + (hy - .16).toFixed(3) + ',position.y);transformed.xz+=q*vec2(sin(tt*7.+position.y*19.),cos(tt*6.+position.y*15.))*.014;'); s.fragmentShader = 'varying float vHy;\n' + s.fragmentShader.replace('#include <map_fragment>', 'if(vHy>' + ala.toFixed(3) + ')discard;\n#include <map_fragment>'); }; } }
+    }
     // tabla
     const B = this.S = SH[c.tabla]; art(this.cvB, c); const bt = new THREE.CanvasTexture(this.cvB); bt.encoding = THREE.sRGBEncoding; bt.anisotropy = aniso; const bm = new THREE.Mesh(boardGeo(B), new THREE.MeshPhysicalMaterial({ map: bt, roughness: .34, clearcoat: .9, clearcoatRoughness: .08 })); this.board.add(bm);
     const pm = new THREE.MeshStandardMaterial({ color: new THREE.Color(c.quilla).convertSRGBToLinear(), roughness: .85 }); if (c.tabla !== 2) this.board.add(new THREE.Mesh(padGeo(B), pm));
@@ -193,13 +172,45 @@ class Rider {
     const lm = new THREE.Mesh(this.lg, new THREE.MeshStandardMaterial({ color: new THREE.Color(c.t3).convertSRGBToLinear(), roughness: .4, side: 2 })); lm.frustumCulled = false; this.body.add(lm); this.lm = lm;
     this.board.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
     this.len = {}; for (const s of ['L', 'R']) { const R = this.R, d = (a, b) => R[a + s].h.distanceTo(R[b + s].h); this.len[s] = { t: d('thigh', 'shin'), s: d('shin', 'foot'), u: d('uarm', 'farm'), f: d('farm', 'hand') }; }
+    // marco de cada mano y ejes de flexión de cada dedo, medidos en reposo
+    this.H = {}; for (const s of ['L', 'R']) { const R = this.R, dr = n => R[n + s].t.clone().sub(R[n + s].h).normalize(), hd = dr('hand'), ra = R['d2a' + s].h.clone().sub(R['d5a' + s].h).normalize(), pn = V().crossVectors(hd, ra).normalize(); if (pn.dot(dr('d3c').sub(dr('d3a'))) < 0) pn.negate();
+      const o = this.H[s] = { hd, pn, ra, fa: R['hand' + s].h.clone().sub(R['farm' + s].h).normalize(), ej: [], g: [.2, .3, .4, .5, .1, .3], h: null, v: V(), fd: null, pw: null };
+      for (let i = 1; i < 6; i++) { const a = dr(`d${i}a`); o.ej.push(V().crossVectors(a, i > 1 ? pn : ra.clone().multiplyScalar(-.75).addScaledVector(pn, .45)).normalize()); } }
     this.mh = this.R.thighL.h.clone().add(this.R.thighR.h).multiplyScalar(.5);
+  }
+  /* Muñeca y dedos. Gesto: flexión de índice, medio, anular y meñique; pulgar; apertura */
+  mano(s2, o) {
+    const { e, sg, front, lead, X, Z, u, W, P, bt, tt, arr, st, tu, a, g, gz, s, T, k, set, fk, rot, bas } = o, H = this.H[s2], R = this.R, fw = V().subVectors(e.e, e.m).normalize(), dn = u.clone().negate();
+    const G = { flojo: [.12, .28, .42, .5, .1, .25], abierta: [-.12, -.06, 0, .06, -.25, 1], agarre: [1, 1.1, 1.15, 1.2, .7, 0], shaka: [1.35, 1.5, 1.45, -.12, -.55, .5], pared: [-.05, .02, .1, .16, -.1, .7], punta: [-.02, .22, .4, .5, .15, .2], puno: [1.45, 1.5, 1.5, 1.5, 1.05, 0], plana: [-.2, -.2, -.2, -.2, -.3, .8] };
+    // reposo: adelante apunta a la línea con la palma abajo; atrás cuelga suelta desde la muñeca
+    let gs = front ? 'punta' : 'flojo', fd = front ? fw.clone().addScaledVector(X, lead * .7).addScaledVector(u, .3) : fw.clone().addScaledVector(X, -lead * .25).addScaledVector(u, -.55), pw = dn.clone().addScaledVector(front ? Z : X, front ? -.2 : -lead * .3);
+    const mz = (w, f2, p2, g2) => { if (w < .02) return; fd = fd.normalize().lerp(f2.normalize(), w); pw = pw.normalize().lerp(p2.normalize(), w); if (w > .45) gs = g2; };
+    mz(P.ac * .8, X.clone().multiplyScalar(lead).addScaledVector(u, .1), dn.clone(), 'punta'); if (P.fr > .3 && !front) gs = 'abierta';
+    if (arr) mz(bt, fw.clone().addScaledVector(X, -lead * .5), W.clone().add(dn.clone().multiplyScalar(.6)), 'pared'); else mz(Math.max(bt, tt) * .8, fw.clone().addScaledVector(u, front ? -.1 : .45), dn.clone().addScaledVector(X, front ? 0 : lead * .5), 'abierta');
+    mz(a * .8, fw.clone().addScaledVector(u, .25), dn.clone(), 'abierta');
+    if (P.pa > .01 && !front) mz(P.pa, X.clone().multiplyScalar(-lead).addScaledVector(W, .5), W.clone().addScaledVector(dn, .5), 'pared');
+    mz(st, dn.clone().addScaledVector(X, lead * .15), X.clone().multiplyScalar(-sg).addScaledVector(Z, -.35), 'flojo');
+    mz(tu, front ? fw.clone().addScaledVector(X, lead * .6).addScaledVector(u, .2) : X.clone().multiplyScalar(-lead * .8).addScaledVector(u, .5).addScaledVector(W, .2), front ? dn.clone() : W.clone(), front ? 'abierta' : 'pared');
+    if (P.es > .01) mz(P.es, front ? u.clone().addScaledVector(X, lead * .25) : fw.clone(), front ? Z.clone().addScaledVector(X, lead * .5) : dn.clone(), front ? 'shaka' : 'flojo');
+    if (P.ce > .01) mz(P.ce, u.clone().addScaledVector(X, sg * .2), Z.clone(), front ? 'shaka' : 'puno');
+    if (g > .01) mz(g, V(0, -.75, -gz * .75), V(0, .5, -gz), 'agarre');
+    if (P.f > .01) mz(P.f, fw.clone(), dn.clone(), 'abierta');
+    if (P.hs > .01) mz(P.hs, X.clone().multiplyScalar(sg * .5).addScaledVector(Z, -.8), V(0, 1, 0), 'plana');
+    // suaviza orientación y dedos
+    const q = Math.min(1, k * 1.2); fd.normalize(); pw.normalize(); if (!H.fd) { H.fd = fd.clone(); H.pw = pw.clone(); } H.fd.lerp(fd, q).normalize(); H.pw.lerp(pw, q).normalize(); for (let i = 0; i < 6; i++) H.g[i] += (G[gs][i] - H.g[i]) * q;
+    // límite natural de la muñeca y torsión repartida en el antebrazo
+    const ro = rot['farm' + s2], an = H.fd.angleTo(fw), lm = P.hs > .3 ? 1.45 : .95, dir = an > lm ? fw.clone().applyAxisAngle(V().crossVectors(fw, H.fd).normalize(), lm) : H.fd.clone();
+    let hq = bas(dir, H.pw).multiply(bas(H.hd, H.pn).invert()); const tw = Q4().copy(ro).invert().multiply(hq), d = tw.x * H.fa.x + tw.y * H.fa.y + tw.z * H.fa.z; let t = 2 * Math.atan2(d, tw.w); if (t > Math.PI) t -= 2 * Math.PI; if (t < -Math.PI) t += 2 * Math.PI;
+    const tl = clp(t, -1.7, 1.7); if (tl !== t) hq = Q4().setFromAxisAngle(fw, tl - t).multiply(hq);
+    set('farm2' + s2, fk('farm' + s2, 'farm2' + s2), ro.clone().multiply(Q4().setFromAxisAngle(H.fa, tl * .55))); set('hand' + s2, e.e, hq); rot['farm' + s2] = ro.clone().multiply(Q4().setFromAxisAngle(H.fa, tl * .12));
+    for (let i = 1; i < 6; i++) { const v = i > 1 ? H.g[i - 2] + .05 * Math.sin(T * 2.1 + i * .9 + sg) : H.g[4], ab = i > 1 ? Q4().setFromAxisAngle(H.pn, (3.4 - i) * -.11 * H.g[5] * Math.sign(V().crossVectors(H.hd, H.ra).dot(H.pn)) * -1) : Q4(); let pa = 'hand' + s2, qa = hq.clone().multiply(ab), ac = 0;
+      'abc'.split('').forEach((c, j) => { ac += v * (i > 1 ? [.8, 1.12, .7] : [.45, .5, .7])[j]; const n = `d${i}${c}${s2}`; set(n, fk(pa, n), qa.clone().multiply(Q4().setFromAxisAngle(H.ej[i - 1], ac))); pa = n; }); }
   }
   /* Estado: c agache, l giro, air, g/gt agarre, tube, hand mano en pared, dx sentido de marcha (±1), ws lado de la ola, up vector vertical local */
   golpe(v) { this.p.cv += v; }
   pose(s, dt) {
     const P = this.p, k = 1 - Math.exp(-dt * (s.fast || 9)); this.t += dt; this.tt.value += dt; const T = this.t;
-    for (let i = 0, n = Math.max(1, Math.ceil(Math.min(dt, .12) / .015)), e = Math.min(dt, .12) / n; i < n; i++) { P.cv += ((s.c - P.c) * 130 - P.cv * 15) * e; P.c += P.cv * e; P.lv += ((s.l - P.l) * 95 - P.lv * 13) * e; P.l += P.lv * e; } P.c = clp(P.c, -.05, 1.08); P.hs += ((s.hs ? 1 : 0) - P.hs) * k * .8; P.ce += ((s.cel ? 1 : 0) - P.ce) * k; P.pa += ((s.pared ? 1 : 0) - P.pa) * k; P.a += ((s.air ? 1 : 0) - P.a) * k; P.g += ((s.g ? 1 : 0) - P.g) * Math.min(1, k * 1.3); P.tu += ((s.tube ? 1 : 0) - P.tu) * k; P.f += ((s.wipe ? 1 : 0) - P.f) * k; P.es += ((s.est ? 1 : 0) - P.es) * k; P.st += ((s.idle ? 1 : 0) - P.st) * k; P.tw += ((s.spin || 0) - P.tw) * k; P.nr += ((s.nar ? 1 : 0) - P.nr) * k * .35;
+    for (let i = 0, n = Math.max(1, Math.ceil(Math.min(dt, .12) / .015)), e = Math.min(dt, .12) / n; i < n; i++) { P.cv += ((s.c - P.c) * 130 - P.cv * 15) * e; P.c += P.cv * e; P.lv += ((s.l - P.l) * 95 - P.lv * 13) * e; P.l += P.lv * e; } P.c = clp(P.c, -.05, 1.08); P.hs += ((s.hs ? 1 : 0) - P.hs) * k * .8; P.ce += ((s.cel ? 1 : 0) - P.ce) * k; P.pa += ((s.pared ? 1 : 0) - P.pa) * k; P.ac += ((s.acel ? 1 : 0) - P.ac) * k * .7; P.fr += ((s.freno ? 1 : 0) - P.fr) * k * .8; P.a += ((s.air ? 1 : 0) - P.a) * k; P.g += ((s.g ? 1 : 0) - P.g) * Math.min(1, k * 1.3); P.tu += ((s.tube ? 1 : 0) - P.tu) * k; P.f += ((s.wipe ? 1 : 0) - P.f) * k; P.es += ((s.est ? 1 : 0) - P.es) * k; P.st += ((s.idle ? 1 : 0) - P.st) * k; P.tw += ((s.spin || 0) - P.tw) * k; P.nr += ((s.nar ? 1 : 0) - P.nr) * k * .35;
     const { c, l, a, g, tu, f, st } = P, dx = this.dx = (this.dx || 1) + (s.dx - (this.dx || 1)) * k, cz = this.cfg.postura ? -1 : 1, X = V(1, 0, 0), Z = V(0, 0, cz), Yv = V(0, 1, 0), tr = V(dx, 0, 0), B = this.S;
     const u = Yv.clone().addScaledVector(s.up || Yv, (1 - a) * .8).normalize(); if (u.y < .5) { u.y = .5; u.normalize(); }
     u.addScaledVector(V(0, 0, 1), l * .16 * (1 - a)).normalize();
@@ -207,9 +218,9 @@ class Rider {
     const dirv = y => Z.clone().multiplyScalar(Math.cos(y)).addScaledVector(X, Math.sin(y) * dx);
     const tors = (yaw, pit) => { const fw = dirv(yaw), up = u.clone().multiplyScalar(Math.cos(pit)).addScaledVector(fw, Math.sin(pit)).normalize(); return fr(fw, up); };
     const br = Math.sin(T * 1.7) * .012, tz = l * cz * .35;
-    const qp = tors(mix(.45, .2, g) + tz + P.tw * .2, mix(.18, .62, c) + tu * .1), qc = tors(mix(.85, .35, g) + tz * 1.8 + P.tw * .5, mix(.2, .95, c) + g * .2 - tu * .12 + br), qh = tors(mix(1.22, .8, g) + tz * 1.5 + P.tw * .95, mix(.02, .22, c) + g * .25);
+    const qp = tors(mix(.45, .2, g) + tz + P.tw * .2, mix(.18, .62, c) + tu * .1), qc = tors(mix(.85, .35, g) + tz * 1.8 + P.tw * .5, mix(.2, .95, c) + g * .42 - tu * .12 + br), qh = tors(mix(1.22, .8, g) + tz * 1.5 + P.tw * .95, mix(.02, .22, c) + g * .25);
     const R = this.R, pos = {}, rot = {}, set = (n, p, q) => { pos[n] = p; rot[n] = q; }, fk = (par, n) => pos[par].clone().add(R[n].h.clone().sub(R[par].h).applyQuaternion(rot[par]));
-    const legL = this.len.L.t + this.len.L.s, sole = R.footL.h.y, hgt = mix(legL * .93, legL * .46, c) + br * .3;
+    const legL = this.len.L.t + this.len.L.s, sole = R.footL.h.y, hgt = mix(legL * .93, legL * .46, c) + br * .3 - legL * .1 * g;
     const deck = s2 => deckY(B, s2, 0), nx = P.nr * ((1 - CEN) * B.L * .86 - .3), fs = [.335 + nx, -.4 + nx * 1.18], mid = u.clone().multiplyScalar(hgt + sole).add(V(-.03, deck(.43), 0)).addScaledVector(Z, -.24 * c - .02).addScaledVector(V(0, 0, 1), l * .12).addScaledVector(X, dx * (.03 - .05 * tu) + nx * 1.08);
     if (f > .01) mid.add(V(0, .12 * f, .1 * f));
     set('pelvis', mid.clone().sub(this.mh.clone().sub(R.pelvis.h).applyQuaternion(qp)), qp);
@@ -226,24 +237,28 @@ class Rider {
       const hp = pos.pelvis.clone().add(R['thigh' + s2].h.clone().sub(R.pelvis.h).applyQuaternion(qp)), pole = Z.clone().multiplyScalar(1).addScaledVector(X, front ? .55 * lead : .42 * lead).addScaledVector(Yv, .35); const q = ik(hp, an, n.t, n.s, pole);
       lim('thigh' + s2, hp, V().subVectors(q.m, hp), q.p, F0); lim('shin' + s2, q.m, V().subVectors(q.e, q.m), q.p, F0);
       set('foot' + s2, q.e, fr(toe, Yv)); if (!front) back = q.e;
-      // brazos
-      const cq = Q4().copy(qc), sh0 = fk('chest', 'clav' + s2), cu = Yv.clone().applyQuaternion(qc), sh = pos.chest.clone().add(R['uarm' + s2].h.clone().sub(R.chest.h).applyQuaternion(qc)), al = n.u + n.f;
-      const wob = Math.sin(T * 2.3 + sg) * .02 + Math.sin(T * 5.1 + sg * 2) * .012 * (1 - st);
-      let h = front ? sh.clone().addScaledVector(X, lead * al * .74).addScaledVector(Z, al * .3).addScaledVector(u, -al * (.22 - .1 * a) + wob) : sh.clone().addScaledVector(X, -lead * al * .55).addScaledVector(Z, al * .34).addScaledVector(u, al * (-.06 + .22 * a) - wob);
-      h.addScaledVector(V(0, 0, 1), l * (front ? .3 : .22)).addScaledVector(u, -Math.abs(l) * (front ? .16 : -.12)).addScaledVector(X, -lead * P.tw * (front ? .25 : -.2));
-      h.addScaledVector(u, clp(P.cv, -6, 6) * (front ? .035 : .045)).addScaledVector(X, -lead * clp(P.lv, -6, 6) * (front ? .02 : -.03));
+      // brazos: ri > 0 giro de fondo, ri < 0 giro arriba; una mano busca el agua y la otra abre
+      const cq = Q4().copy(qc), sh0 = fk('chest', 'clav' + s2), cu = Yv.clone().applyQuaternion(qc), sh = pos.chest.clone().add(R['uarm' + s2].h.clone().sub(R.chest.h).applyQuaternion(qc)), al = n.u + n.f, H = this.H[s2], ws = s.ws || 1, W = V(0, 0, ws);
+      const ri = clp(l * ws, -1, 1), bt = Math.max(0, ri), tt = Math.max(0, -ri), arr = (cz * ws > 0) !== front, mz = Math.sin(T * 1.5 + (front ? 0 : 1.9)), wob = mz * .022 + Math.sin(T * 3.7 + sg * 2) * .008 * (1 - st);
+      let h = front ? sh.clone().addScaledVector(X, lead * al * (.62 - .08 * c)).addScaledVector(Z, al * (.44 + .06 * mz)).addScaledVector(u, -al * (.36 - .16 * a - .1 * c) + wob) : sh.clone().addScaledVector(X, -lead * al * (.42 + .14 * c)).addScaledVector(Z, al * (.4 - .1 * c)).addScaledVector(u, al * (-.2 + .26 * c + .3 * a) - wob);
+      if (arr) h.addScaledVector(W, al * .42 * bt).addScaledVector(u, -al * .5 * bt); else h.addScaledVector(u, al * .34 * bt).addScaledVector(X, lead * al * .16 * bt).addScaledVector(W, -al * .12 * bt);
+      if (front) h.addScaledVector(W, -al * .5 * tt).addScaledVector(u, -al * .12 * tt).addScaledVector(X, -lead * al * .2 * tt); else h.addScaledVector(u, al * .58 * tt).addScaledVector(X, lead * al * .3 * tt).addScaledVector(W, -al * .22 * tt);
+      h.addScaledVector(X, -lead * P.tw * (front ? .3 : -.26)).addScaledVector(Z, P.tw * (front ? .2 : -.16)).addScaledVector(u, clp(P.cv, -6, 6) * (front ? .035 : .045));
+      if (P.ac > .01) h.addScaledVector(X, lead * al * (front ? .22 : .1) * P.ac).addScaledVector(u, al * (front ? .06 : .16) * Math.sin(T * 10 + (front ? 0 : 1)) * P.ac);
+      if (P.fr > .01) h.addScaledVector(u, al * (front ? .2 : -.16) * P.fr).addScaledVector(X, -lead * al * (front ? .06 : .16) * P.fr);
       if (P.pa > .01 && !front) h.lerp(V(-.25 * lead, .25, (s.ws || 1) * .75), P.pa);
       if (st > .01) h.lerp(sh.clone().addScaledVector(u, -al * .9).addScaledVector(X, sg * .2).addScaledVector(Z, .1), st);
-      if (tu > .01) h.lerp(front ? sh.clone().addScaledVector(X, lead * al * .8).addScaledVector(u, -al * .3).addScaledVector(Z, .1) : sh.clone().addScaledVector(V(0, 0, 1), s.ws * al * (.8 + .1 * (s.hand ? 1 : 0))).addScaledVector(X, -lead * al * .25).addScaledVector(u, -al * (s.hand ? .3 : .05)), tu);
-      if (P.es > .01) h.lerp(sh.clone().addScaledVector(u, al * (front ? .8 : .72)).addScaledVector(X, (front ? .3 : -.42) * lead * al).addScaledVector(Z, .08), P.es);
-      if (P.ce > .01) h.lerp(sh.clone().addScaledVector(u, al * (.86 + .08 * Math.sin(T * 14))).addScaledVector(X, sg * .3 * al), P.ce);
-      const gt = s.gt || 0, mine = gt === 4 ? true : gt === 5 ? false : gt === 1 || gt === 3 || gt === 7 ? front : !front; if (g > .01) { if (mine) { const gx = (gt === 4 ? (front ? .3 : -.34) : [.04, .52, -.62, -.1, 0, 0, .16, .72][gt]) * lead, gs = clp(CEN + gx / B.L, .05, .95), sd = gt === 3 || gt === 6 ? -cz : cz; h.lerp(V(gx, deck(gs) - .02, sd * (hw(B, gs) + .015)), g); } else h.lerp(sh.clone().addScaledVector(X, (front ? 1 : -1) * lead * al * (gt === 5 ? .97 : .5)).addScaledVector(u, al * (gt === 5 ? .12 : .72)).addScaledVector(Z, -al * .1), g); }
+      if (tu > .01) h.lerp(front ? sh.clone().addScaledVector(X, lead * al * .74).addScaledVector(u, -al * .34).addScaledVector(Z, al * .26) : sh.clone().addScaledVector(V(0, 0, 1), s.ws * al * (.8 + .1 * (s.hand ? 1 : 0))).addScaledVector(X, -lead * al * .25).addScaledVector(u, -al * (s.hand ? .3 : .05)), tu);
+      if (P.es > .01) h.lerp(front ? sh.clone().addScaledVector(u, al * (.62 + .03 * mz)).addScaledVector(X, .5 * lead * al).addScaledVector(Z, al * .22) : sh.clone().addScaledVector(u, -al * .62).addScaledVector(X, -.44 * lead * al).addScaledVector(Z, -al * .06), P.es);
+      if (P.ce > .01) h.lerp(sh.clone().addScaledVector(u, al * (front ? .84 + .08 * Math.sin(T * 9) : .5 + .16 * Math.sin(T * 9 + 1.4))).addScaledVector(X, sg * (front ? .22 : .5) * al).addScaledVector(Z, .1), P.ce);
+      // inercia: la mano llega un poco después que el cuerpo
+      { const re = V().subVectors(h, sh), dd = Math.min(dt, .12); if (!H.h || dt > .5) { H.h = re.clone(); H.v.set(0, 0, 0); } for (let i = 0, N = Math.max(1, Math.ceil(dd / .015)), e = dd / N; i < N; i++) { H.v.addScaledVector(V().subVectors(re, H.h), 125 * e).multiplyScalar(Math.exp(-14 * e)); H.h.addScaledVector(H.v, e); } h = sh.clone().add(H.h); }
+      const gt = s.gt || 0, mine = gt === 4 ? true : gt === 5 ? false : gt === 1 || gt === 3 || gt === 7 ? front : !front; if (g > .01) { if (mine) { const gx = (gt === 4 ? (front ? .3 : -.34) : [.04, .52, -.62, -.1, 0, 0, .16, .72][gt]) * lead, gs = clp(CEN + gx / B.L, .05, .95), sd = gt === 3 || gt === 6 ? -cz : cz; h.lerp(V(gx, deck(gs) - .02, sd * (hw(B, gs) + .015)), g); } else h.lerp(sh.clone().addScaledVector(X, (front ? 1 : -1) * lead * al * (gt === 5 ? .97 : .5)).addScaledVector(u, al * (gt === 5 ? .12 : .6)).addScaledVector(Z, -al * .16), g); }
       if (f > .02) h.lerp(sh.clone().add(V(sg * .3 + .2 * Math.sin(T * 11 + sg), .35 * Math.cos(T * 9 + sg * 3), .25 * Math.sin(T * 10))), f);
       if (P.hs > .01) h.lerp(V(pos.chest.x + (front ? .2 : -.2) * lead, pos.chest.y + al * .92, pos.chest.z * .35), P.hs);
       const ad = V().subVectors(h, sh).normalize(), rest = R['uarm' + s2].t.clone().sub(R['uarm' + s2].h).normalize().applyQuaternion(qc), sw = Q4().setFromUnitVectors(rest, ad); cq.premultiply(Q4().slerp(sw, .28)); set('clav' + s2, sh0, cq); const sj = fk('clav' + s2, 'uarm' + s2);
-      const ep = u.clone().multiplyScalar(-1).addScaledVector(dirv(.6), -.55).addScaledVector(X, sg * .25), e = ik(sj, h, n.u, n.f, ep); lim('uarm' + s2, sj, V().subVectors(e.m, sj), e.p, V(0, -.25, -1)); lim('farm' + s2, e.m, V().subVectors(e.e, e.m), e.p, V(0, -.25, -1));
-      set('hand' + s2, e.e, rot['farm' + s2]); const rf = rot['farm' + s2], hd = R['hand' + s2].t.clone().sub(R['hand' + s2].h).normalize(), ax = V().crossVectors(hd, V(0, -1, 0)).normalize(), cu1 = mix(.32, 1.05, mine ? g : 0) + .05 * Math.sin(T * 3 + sg), bend = v => rf.clone().multiply(Q4().setFromAxisAngle(ax, v));
-      set('fa' + s2, fk('hand' + s2, 'fa' + s2), bend(cu1)); set('fb' + s2, fk('fa' + s2, 'fb' + s2), bend(cu1 * 2)); set('th' + s2, fk('hand' + s2, 'th' + s2), bend(cu1 * .4));
+      const ep = u.clone().multiplyScalar(front ? -.75 : -.35).addScaledVector(dirv(.6), -.5).addScaledVector(X, sg * (front ? .3 : .85)), e = ik(sj, h, n.u, n.f, ep); lim('uarm' + s2, sj, V().subVectors(e.m, sj), e.p, V(0, -.25, -1)); lim('farm' + s2, e.m, V().subVectors(e.e, e.m), e.p, V(0, -.25, -1));
+      this.mano(s2, { e, sg, front, lead, X, Z, u, W, P, bt, tt, arr, st, tu, a, g: mine ? g : 0, gz: mine && (gt === 3 || gt === 6) ? -cz : cz, s, T, k, set, fk, rot, bas });
     }
     const m = this.m || (this.m = new THREE.Matrix4()), one = V(1, 1, 1); for (const n in pos) { const M = this.bones[BN[n]].matrixWorld; M.compose(pos[n], rot[n], one); M.multiply(m.makeTranslation(-R[n].h.x, -R[n].h.y, -R[n].h.z)); } this.sk.update(); this.head.matrix.copy(this.bones[BN.head].matrixWorld); this.head.matrixWorldNeedsUpdate = true;
     // parado de manos: el cuerpo se invierte sobre los brazos

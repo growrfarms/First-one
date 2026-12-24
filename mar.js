@@ -90,6 +90,9 @@ const seaMat = new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, e
     float lam=texture2D(ft,vec2(u.x*.21,u.y*.018)).b,lam2=texture2D(ft,vec2(u.x*.83+lam*.25,u.y*.045)).b,est=lam*.6+lam2*.4;
     vec3 T=vec3(1,0,0),B=normalize(cross(n,T)+1e-5);float fz=(.3+.42*vie)*mix(1.,.6,cara)/(1.+dist*.012);
     g.x+=(texture2D(ft,vec2(u.x*.83+lam*.25+.012,u.y*.045)).b-lam2)*(5.+5.*fino0)*mix(.1,1.,dentro)*cara*cer;
+    // interior del tubo: hilos finos que suben por la pared y pasan por el techo
+    vec2 h1=vec2(u.x*1.9+lam*.35,u.y*.075),h2=vec2(u.x*4.7+lam2*.5,u.y*.16);float f1=texture2D(ft,h1).b,f2=texture2D(ft,h2).b,hil2=f1*.5+f2*.28+lam2*.22,adn=dentro*cer;
+    g.x+=((texture2D(ft,h1+vec2(.014,0.)).b-f1)*4.6+(texture2D(ft,h2+vec2(.014,0.)).b-f2)*2.6)*adn;g.y+=((texture2D(ft,h1+vec2(0.,.014)).b-f1)*2.2)*adn;
     vec3 m=normalize(n-(T*g.x+B*g.y)*fz*1.15);float nv=clamp(dot(m,V),0.02,1.);
     float up=clamp(P.y/H,0.,1.2),sh=sha();
     // color del agua: dispersión y luz que atraviesa la cresta
@@ -98,12 +101,15 @@ const seaMat = new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, e
     float tras=pow(clamp(dot(-V,normalize(sun*vec3(1.,.5,1.)))*.5+.5,0.,1.),2.2);
     float ner=mix(.42,smoothstep(.3,.72,est),mix(.45,1.,dentro)*mix(.35,1.,cer));col+=glow*fino*(.14+.8*tras)*(.16+1.05*ner)*mix(1.,.5,dentro)*(.55+.45*sh);
     col+=mid*max(dot(m,sun),0.)*.2*sh;col*=mix(.72+.28*sh,1.,.2);
+    float hon=smoothstep(-3.,-22.-ft0,Q),del=smoothstep(4.6,9.2,v);
+    vec3 tin=mix(deep*.75+mid*.05,mix(deep,mid,.8),del*.9)*(1.-.45*hon)+glow*del*del*(.05+.62*pow(smoothstep(.3,.72,hil2),1.7))*(.3+.7*tras)*(1.-.7*hon);
+    tin*=.72+.5*smoothstep(.25,.75,hil2);col=mix(col,tin,dentro*.92);
     // aguas bajas junto a la orilla
     float ci=P.x/2400.*1024.-.0,c0=floor(ci),orz=mix(texture2D(cz,vec2((c0+.5)/1024.,.5)).r,texture2D(cz,vec2((c0+1.5)/1024.,.5)).r,ci-c0),ds=mix(999.,orz-P.z,fl*step(20.,P.z)),baj=smoothstep(95.,4.,ds);
     float fon=texture2D(ft,P.xz*.013).b;col=mix(col,mid*1.15+glow*.2,baj*.75);col*=1.-.45*baj*smoothstep(.5,.68,fon)*smoothstep(8.,30.,ds);
     // reflejo
-    vec3 r=reflect(-V,m);r.y=abs(r.y)+.035*fl;float ro=clamp(dist*.012,0.,3.);vec3 cie=textureCubeLodEXT(env,r,2.1+ro).rgb;cie=mix(cie,col*1.25+glow*.05,dentro*.82);
-    float fr=.02+.98*pow(1.-nv,5.);fr=min(fr,mix(.75,.5,cara));col=mix(col,cie,fr);
+    vec3 r=reflect(-V,m);r.y=abs(r.y)+.035*fl;float ro=clamp(dist*.012,0.,3.);vec3 cie=textureCubeLodEXT(env,r,2.1+ro).rgb;{float sal=smoothstep(.3,.96,r.x);vec3 boca=textureCubeLodEXT(env,normalize(vec3(1.,.1+.25*r.y,r.z*.7)),2.).rgb;cie=mix(cie,mix(col*.8+mid*.06,boca,sal),dentro);}
+    float fr=.02+.98*pow(1.-nv,5.);fr=min(fr,mix(.75,mix(.5,.8,dentro),cara));fr=mix(fr,max(fr,.05+.16*smoothstep(.55,.98,r.x)),dentro);col=mix(col,cie,fr);
     vec3 hv=normalize(V+sun);float nh=max(dot(m,hv),0.),rg=.0022+dist*.00016;float D=rg/(3.1416*pow(nh*nh*(rg-1.)+1.,2.));col+=sunC*min(D*.02,3.)*(1.-dentro)*sh*step(.0,dot(m,sun)+.3);
     // cobertura de espuma
     float f=.2+.1*up*cara+.1*vie;
@@ -128,6 +134,8 @@ const seaMat = new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, e
     vec3 amb=textureCubeLodEXT(env,normalize(fn+vec3(0.,.5,0.)),7.).rgb;float la=dot(amb,vec3(.3,.5,.2)),ls=dot(sunC,vec3(.3,.5,.2));amb=mix(amb,vec3(la)*vec3(.93,1.02,1.07),.55);vec3 sf=mix(sunC,vec3(ls),.62);
     vec3 fc=(amb*.62+la*.16)*(.7+.3*clamp(luz,0.,1.))+sf*.46*luz*luz*(.35+.65*sh)*mix(1.,.45,dentro);fc=mix(fc,fc*.6+mid*.55,.4*(1.-es));fc*=1.12+(.2*e3.a+.08*e3.g)*(1.-cur);
     col=mix(col,fc,clamp(es,0.,1.)*.97);
+    // vapor que escupe el fondo del tubo
+    col=mix(col,vec3(la)*.8+mid*.1,dentro*.6*smoothstep(-9.-ft0*.7,-20.-ft0,Q));
     // bruma hacia el horizonte
     vec3 hz=textureCubeLodEXT(env,normalize(vec3(-V.x,.012,-V.z)),2.5).rgb;col=mix(col,hz,1.-exp(-pow(dist*.0019,1.6)));
     gl_FragColor=vec4(max(col,0.),1.);${FIN}}` });

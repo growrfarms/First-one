@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rompiente</title>
-<meta name="claude:search" content="Rompiente es un juego de surf 3D arcade al estilo de los juegos de surf de PlayStation 2. La persona corre una ola que rompe, entra al tubo, hace aéreos con giros y agarres, y encadena combos en cuatro mangas contra reloj o surfea una ola libre a su medida. Trae personajes originales y permite personalizar rostro, cuerpo, ropa, peinado, tabla, ola, cámara y teclas. El menú parece un afiche surfero de los años 70, con franjas onduladas y burbujas. Se juega con teclado, mando o pantalla táctil.">
+<meta name="claude:search" content="Rompiente es un juego de surf 3D arcade al estilo de los juegos de surf de PlayStation 2. La persona corre una ola que rompe, entra al tubo, hace aéreos con giros y agarres, y encadena combos en cuatro mangas contra reloj o surfea una ola libre a su medida. Trae 26 monstruos basados en mitos, como Zeus, Poseidón, Tiki y Anubis, y permite personalizar cabeza, piel, cuerpo, ropa, tabla, ola, cámara y teclas. El menú parece un afiche surfero de los años 70, con franjas onduladas y burbujas. Se juega con teclado, mando o pantalla táctil.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&family=Shrikhand&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#fff4dc;--sea:#04333c;--plum:#451a2c;--pink:#d8436b;--hot:#ff7a4d;--mango:#ffb13b;--sun:#ffd978;--soft:#fff4dc24;--gr:Shrikhand,Gilroy,Outfit,system-ui,sans-serif}
@@ -87,8 +87,8 @@ dt{font-weight:700}dd{margin:0}
 #tal p{font-size:15px}
 #pad{position:fixed;inset:auto 0 0;display:none;justify-content:space-between;align-items:end;padding:14px;pointer-events:none}
 #pad div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#pad button{pointer-events:auto;width:76px;height:76px;border-radius:50%;background:#ffffff38;font-size:13px;touch-action:none;padding:0;text-shadow:0 1px 4px #022a33}
-#pad div+div button{height:62px}
+#pad button{pointer-events:auto;width:70px;height:70px;border-radius:50%;background:#ffffff38;font-size:13px;touch-action:none;padding:0;text-shadow:0 1px 4px #022a33}
+#pad div+div{grid-template-columns:repeat(3,1fr);gap:8px}#pad div+div button{width:62px;height:62px;font-size:12px}#pad button[data-k=cut],#pad button[data-k=gir],#pad button[data-k=act]{background:#ff7a4dc0;font-weight:700}#pad button[data-k=act]{grid-column:1/-1;width:100%!important;border-radius:31px;font-size:15px!important}
 #pad button.on{background:#ffffff80}
 #pad svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .touch #pad.play{display:flex}
@@ -110,8 +110,8 @@ dt{font-weight:700}dd{margin:0}
   <div id="combo"><b></b><span></span></div>
 </div>
 <div id="pad">
-  <div><button data-k="left" aria-label="Izquierda: subir"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button data-k="right" aria-label="Derecha: bajar"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
-  <div><button data-k="down">Frenar</button><button data-k="up">Acelerar</button><button data-k="flo">Flotar</button><button data-k="der">Derrape</button><button data-k="est">Estilo</button><button data-k="sp">Especial</button><button data-k="act">Salto y agarre</button></div>
+  <div><button data-k="up" aria-label="Adelante: más velocidad"><svg viewBox="0 0 24 24"><path d="m4 15 8-8 8 8"/></svg></button><button data-k="down" aria-label="Atrás: frenar"><svg viewBox="0 0 24 24"><path d="m4 9 8 8 8-8"/></svg></button><button data-k="left" aria-label="Izquierda: subir"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button data-k="right" aria-label="Derecha: bajar"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
+  <div><button data-k="flo">Flotar</button><button data-k="der">Derrape</button><button data-k="est">Estilo</button><button data-k="cut">Cutback</button><button data-k="gir">180<br>360</button><button data-k="sp">Especial</button><button data-k="act">Aire</button></div>
 </div>
 <div id="mini" hidden><button id="bp">Pausa</button><button id="bm">Sonido: sí</button></div>
 <section class="panel" id="menu">
@@ -124,9 +124,11 @@ dt{font-weight:700}dd{margin:0}
     <div id="como" hidden>
   <dl>
     <dt>← →</dt><dd>Subir y bajar la pared. En el aire, girar.</dd>
-    <dt>↑ ↓</dt><dd>Acelerar. Frenar para que el tubo te alcance. ↓ con ←: corte de regreso.</dd>
+    <dt>↑ ↓</dt><dd>Adelante, más velocidad. Atrás, pisar la cola y frenar para meterte al tubo.</dd>
+    <dt>Z</dt><dd>Cutback.</dd>
+    <dt>X</dt><dd>Giro: un toque 180, mantener 360. En el aire, cada toque suma 180.</dd>
     <dt>Carving</dt><dd>Mantén ← o → en media pared y suelta. Q con ↓: vuelta de 360. En olas de derecha, ← y → se invierten.</dd>
-    <dt>Espacio</dt><dd>Mantén para cargar el salto. En el aire, agarre: cambia con ↑, ↓, Q, F o T. Suelta antes de caer.</dd>
+    <dt>Espacio</dt><dd>Salto. En el aire, cada toque hace un truco distinto. Elige cuál con ↑, ↓, Q, F o T. Suelta antes de caer.</dd>
     <dt>Q, F, T</dt><dd>Flotar en la cresta, derrape al girar, estilo. En el aire, F gira la tabla.</dd>
     <dt>E</dt><dd>Trompo en la pared. En el aire, especial con la barra llena.</dd>
     <dt>C, P, M, R</dt><dd>Cámara, pausa, sonido, reiniciar. También funciona con mando.</dd>
@@ -146,6 +148,7 @@ dt{font-weight:700}dd{margin:0}
 </section>
 <script src="three.min.js"></script>
 <script src="gente.js"></script>
+<script src="mitos.js"></script>
 <script src="surfista.js"></script>
 <script src="mar.js"></script>
 <script src="costa.js"></script>
