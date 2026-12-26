@@ -35,7 +35,7 @@ vec3 relieve(vec3 N,vec3 pos,vec3 g,float fd){vec3 sx=dFdx(pos),sy=dFdy(pos),R1=
 `;
 const LUZ_FIS = THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', m => 'reflectedLight.directDiffuse += saturate((dot(geometryNormal,directLight.direction)+gWrap)/(1.+gWrap))*directLight.color*mix(1.,gAO,.45)*BRDF_Lambert(material.diffuseColor);');
 const OCL = `reflectedLight.indirectDiffuse*=gAO; reflectedLight.indirectSpecular*=gAO*gAO;
-{ float fz=pow(1.-saturate(dot(geometryNormal,geometryViewDir)),2.6); reflectedLight.indirectDiffuse+=gFelpa*fz*(diffuseColor.rgb*.75+.12)*(.35+.65*saturate(geometryNormal.y*.5+.5))*gAO; }`;
+{ float fz=pow(1.-saturate(dot(geometryNormal,geometryViewDir)),2.6); reflectedLight.indirectDiffuse+=gFelpa*fz*(diffuseColor.rgb*.8+.018)*(.35+.65*saturate(geometryNormal.y*.5+.5))*gAO; }`;
 const VERT_P = 'vP=position;vNr=normal;';
 
 /* Material con color, oclusión y tipo de tela por vértice. */
@@ -82,8 +82,8 @@ vec3 transformed=position+(normal*aS*(1.-.25*aS*uCae)+pe*aS*aS*.8)*vLa_;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDens,uSan; varying vec4 vC_; varying float vS,vLa_; float gFelpa=0.;' + GLSL_TELA).replace('#include <lights_physical_pars_fragment>', LUZ_FIS)
       .replace('#include <color_fragment>', `vec4 vC=clamp(vC_,0.,1.); float vLa=clamp(vLa_,0.,.5); vec3 nr=normalize(vNr),an=abs(nr); vec2 q=an.x>an.y&&an.x>an.z?vP.zy:an.y>an.z?vP.xz+3.7:vP.xy+7.1; float den=uDens*mix(1.5,1.,smoothstep(.02,.09,vLa)); q=q*den; q+=.35*sin(q.yx*.37); vec2 c0=floor(q); float r=hv(c0),al=1.;
 if(vS>.001){ if(vLa<.004)discard; vec2 jt=vec2(r,hv(c0+9.3))*.5+.25; float d=length(fract(q)-jt),h=.5+.5*hv(c0+4.1),ra=.62*pow(max(0.,1.-vS/h),.6); float w=max(fwidth(q.x)+fwidth(q.y),.02)*.5; al=smoothstep(ra+w*.5,ra-w*.5,d)*step(vS,h+.02); if(al<.12)discard; }
-float me=nv3(vP*9.); gAO=vC.a*mix(.42,1.05,smoothstep(0.,.75,vS+smoothstep(.05,.0,vLa)*.8)); diffuseColor.rgb*=vC.rgb*(.8+.3*r)*(.86+.26*me)*mix(.62,1.16,mix(1.,vS,smoothstep(.0,.05,vLa))); float sn=nv3(vP*6.)*.62+nv3(vP*17.)*.38; float gSan=smoothstep(1.02-uSan*.6,1.08-uSan*.6,sn); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.003,.005)*(.5+.7*vS),gSan*.9); diffuseColor.a=al; gFelpa=.75; gWrap=vec3(.42,.34,.28);`)
-      .replace('#include <aomap_fragment>', OCL);
+float me=nv3(vP*9.); gAO=vC.a*mix(.42,1.05,smoothstep(0.,.75,vS+smoothstep(.05,.0,vLa)*.8)); diffuseColor.rgb*=vC.rgb*(.8+.3*r)*(.86+.26*me)*mix(.62,1.16,mix(1.,vS,smoothstep(.0,.05,vLa))); float sn=nv3(vP*6.)*.62+nv3(vP*17.)*.38; float gSan=smoothstep(1.02-uSan*.6,1.08-uSan*.6,sn); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.003,.005)*(.5+.7*vS),gSan*.9); diffuseColor.a=al; gFelpa=.5; gWrap=vec3(.3,.26,.22);`)
+      .replace('#include <aomap_fragment>', OCL + 'reflectedLight.indirectSpecular*=.35; reflectedLight.directSpecular*=.35;');
   };
   m.customProgramCacheKey = () => 'pelo'; m.userData.pelo = u; return m;
 }

@@ -1,72 +1,75 @@
 # Mala Lana
 
-Juego original de tiros en tercera persona, en 3D y con humor negro y violencia de caricatura (relleno, hilo y tinta roja), para navegador. Abrir `index.html`; no requiere instalación ni compilación.
+Juego original de pelea cuerpo a cuerpo en tercera persona, en 3D, con humor negro y violencia explícita, para navegador. No hay armas de fuego. Abrir `index.html`; no requiere instalación ni compilación.
 
 ## Historia
-La Colonia Lana y la Colonia Polilla llevan 112 años en guerra por la Gran Frazada. La isla quedó en ruinas: cráteres, incendios, cruces y cabezas en picas.
+Dos colonias llevan 112 años en guerra por una frazada. La ciudad quedó en ruinas. El objetivo es matar a la Baronesa.
 
-## Partida
-1. Salto en paracaídas con el escuadrón.
-2. Captura de tres banderas: El Cruce, Muelle Rojo y Torre Carrete.
-3. Asalto al cuartel y combate contra la Baronesa Polilla. Una lámpara encendida la aturde.
+## Campaña
+1. **La Plaza**: cuatro oleadas.
+2. **El Matadero**: reventar tres nidos.
+3. **La Fundición**: matar a El Carnicero.
+4. **El Foso**: la Baronesa, en tres fases, y remate final.
 
-- Escudo y vida. La vida se recupera sola tras unos segundos sin recibir daño.
-- 13 cofres con armas, escudo y tela. Cuatro calidades: algodón, lino, seda e hilo de oro.
-- Tres ranuras de arma y muros de retazos que solo frenan los disparos enemigos.
-- Los enemigos se parten por los huesos del modelo: cabeza, alas, patas y torso. Los trozos y las manchas quedan en el suelo.
-- Descosedora: motosierra con Q. Junto a un enemigo malherido, Q lo remata y devuelve toda la vida.
-- Furia: se llena con cada baja. Con X, 9 segundos de carnicería: más daño, doble cadencia y sin gastar munición.
-- Polillas bomba que persiguen y explotan. Si se les dispara a tiempo, arrasan a las suyas.
-- Puntería asistida y tres dificultades. La inicial es Fácil.
+Hay emboscadas en el camino. Al cerrar una zona se elige una de tres mejoras y se guarda la partida. El modo **Supervivencia** lanza oleadas sin fin y guarda el récord. Tres dificultades; la inicial es Fácil.
 
-## Soldados
-| Soldado | Animal | Arma | Habilidad |
-|---|---|---|---|
-| Sargento Facundo | Llama | Fusil de alfileres | Globo de lana |
-| Cabo Brígida | Jabalí | Escopeta de botones | Embestida |
-| Soldado Renata | Rana | Bazuca de pompones | Salto bomba y doble salto |
-| Teniente Zarza | Zorra | Aguja de precisión con mira | Camuflaje y doble daño |
-| Capitán Armando | Armadillo | Lanzaovillos | Modo bola blindado |
+## Luchadores
+| Luchador | Animal | Vida | Arma | Habilidad |
+|---|---|---|---|---|
+| Sargento Facundo | Toro | 130 | Hacha | Cornada: embiste y atropella en línea recta |
+| Brígida Colmillo | Jabalí | 175 | Comba | Piel de hierro: 6 s casi sin daño y lo devuelve |
+| Zarza | Loba | 95 | Cuchillo | Acecho: 5 s invisible; por la espalda, daño cuádruple |
+| Renata Mandíbula | Cocodrila | 125 | Machete | Giro mortal: 3 s girando con cola y filo |
+| Abuelo Armando | Gorila | 150 | Manoplas | Puños de trueno: derriba a 7 m |
+| Cabo Risas | Hiena | 105 | Cadena | Carcajada: paraliza 4 s a 10 m |
+
+## Armas
+Manoplas con púas, cuchillo de trinchera, machete, espada, hacha de incendios, martillo, comba, bate con clavos, látigo, cadena con garfio y molotov. Cuatro calidades: oxidada, de guerra, de carnicero y maldita. Se recogen del suelo; caben tres.
 
 ## Controles
 | Tecla | Acción |
 |---|---|
-| W A S D | Moverse |
-| Ratón | Mirar y disparar; clic derecho, apuntar |
-| Espacio | Saltar; mantener en el aire, paracaídas |
-| 1 2 3 o rueda | Cambiar de arma |
-| C | Levantar un muro |
+| W A S D / ratón | Moverse / mirar |
+| Clic | Combo ligero |
+| Clic derecho | Golpe pesado |
+| C | Bloquear; justo a tiempo, parada |
+| Shift | Esquivar |
+| Q | Rematar al que tambalea |
+| G | Molotov |
 | F | Habilidad |
-| Q | Mantener: Descosedora. Junto a un enemigo malherido: rematar |
 | X | Carnicería, con la furia llena |
-| R / E | Recargar / hablar o cambiar arma del suelo |
-| P o Esc | Pausa, calidad, volumen y cambio de soldado |
+| E | Tomar arma |
+| 1 2 3 o rueda | Cambiar de arma |
+| Espacio | Saltar |
+| P o Esc | Pausa |
 
-Admite mando y pantalla táctil. La partida se guarda en el navegador.
+Admite mando y pantalla táctil.
 
 ## Archivos
 - `index.html`: pantallas y estilos.
-- `mundo.js`: isla, cielo, agua, pasto, pelaje por capas, utilería y partículas.
-- `telas.js`: materiales (tela, punto, fieltro, cuero, madera, piel, pelaje, ojos) y montaje de modelos con esqueleto.
-- `modelos.js`: modelos esculpidos, generado por `herramientas/hornea.py`. No se edita a mano.
-- `animales.js`: fichas, armas, enemigos y vecinos.
-- `soldados.js`: animación de los soldados (manos sobre el arma, pasos, orejas, cola y mirada).
+- `mundo.js`: ciudad, cielo, suelo, choques y partículas.
+- `telas.js`: materiales y montaje de modelos con esqueleto.
+- `texturas.js`, `modelos.js`: generados por `herramientas/`. No se editan a mano.
+- `actores.js`: fichas, armas, poses y animación.
+- `combate.js`: golpes, daño, enemigos, habilidades, remates, nidos y botín.
+- `brutal.js`: sangre, trozos, fuego y molotov.
 - `audio.js`: música y efectos sintetizados.
-- `brutal.js`: tinta, trozos, muertes, Descosedora, remates, furia, cámara lenta, fuego y ruinas.
-- `juego.js`: render, controles, física, misiones, jefa y cámara.
-- `guerra.js`: banderas, oleadas, escuadrón, botín, muros, radio y arranque.
-- `three.lib.js`: Three.js 0.180.0 con posproceso (licencia MIT), empaquetado con esbuild.
-- `herramientas/`: escultor en Python. Para rehacer los modelos (o solo algunos, por nombre):
+- `juego.js`: render, controles, misiones, mejoras, guardado y cámara.
+- `three.lib.js`: Three.js 0.180.0 con posproceso (licencia MIT).
+
+Rehacer modelos (todos, o solo algunos por nombre):
 
 ```bash
 pip install numpy scikit-image bpy
 ```
 
 ```bash
-python3 mala-lana/herramientas/hornea.py
+python3 mala-lana/herramientas/hornea.py todos
 ```
 
-## Rendimiento
-Arranca en calidad baja y sube a media si la GPU va sobrada. En partida se midieron 3 631 217 triángulos por cuadro en media, 3 003 383 en baja (1 996 914 en los cuadros sin sombra nueva) y 1 901 182 en modo básico. La fluidez en una tarjeta gráfica real no se ha medido.
+Fotografías de superficies y cielo: Poly Haven y ambientCG, dominio público (CC0). Modelos, animaciones, historia y música: propios.
 
-Si la escena sale negra o la GPU se reinicia, el juego pasa solo a modo básico (sin posproceso ni sombras). Si no puede arrancar, explica el motivo en pantalla. La pausa muestra la GPU detectada y los avisos.
+## Rendimiento
+Arranca en calidad baja y sube si la GPU va sobrada. La fluidez en una tarjeta gráfica real no se ha medido.
+
+Si la escena sale negra o la GPU se reinicia, el juego pasa solo a modo básico. Si no puede arrancar, explica el motivo en pantalla. La pausa muestra la GPU detectada y los avisos.
