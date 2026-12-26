@@ -98,7 +98,7 @@ const post = (() => {
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, .1, 3000);
 const C = () => new THREE.Color(), Y = v3(0, 1, 0);
 const U = { t: { value: 0 }, xc: { value: 0 }, H: { value: 4 }, vie: { value: .3 }, nub: { value: .5 }, sun: { value: v3(0, 1, 0) }, sunC: { value: C() }, top: { value: C() }, hor: { value: C() }, deep: { value: C() }, mid: { value: C() }, glow: { value: C() }, land: { value: C() }, px: { value: 1 } };
-U.cz = { value: null }; U.ft0 = { value: 0 }; const mar = crearMar(R, scene, U, { ctrl, evalP }), emit = mar.emit, NT = mar.NT, tp = mar.tp, ta = mar.ta, tu = mar.tu; const costa = crearCosta(scene, U); let trail = [], dist = 0;
+U.cz = { value: null }; U.ft0 = { value: 0 }; const mar = crearMar(R, scene, U, { ctrl, evalP }), NT = mar.NT, tp = mar.tp, ta = mar.ta, tu = mar.tu; const costa = crearCosta(scene, U); let trail = [], dist = 0, ems = [], evs = []; const emit = (...a) => { mar.emit(...a); if (mode === 'play') ems.push(a); }; const poder = crearPoderes(scene, U);
 function burst(n, p, sp, size = .5) { for (let i = 0; i < n * 2.4; i++) { const g = Math.random() < .62; emit(p.x + rnd(-.5, .5), p.y + rnd(0, .3), p.z + rnd(-.5, .5), S.sp * .6 + rnd(-sp, sp), rnd(.2, 1.25) * sp, rnd(-sp, sp), g ? rnd(.1, .26) : rnd(.4, 1.1) * size, rnd(.4, 1), 9, g ? .95 : .3); } }
 /* ---------- Luces y surfista ---------- */
 const hemi = new THREE.HemisphereLight(0xffffff, 0x3f8f98, .35), dl = new THREE.DirectionalLight(0xffffff, 1.6); scene.add(hemi, dl, dl.target);
@@ -112,6 +112,17 @@ function setPose(dt) {
   rider.pose({ dx: sw, ws: -sw, up, l: -S.turn * sw, air, g: gr || S.pop > .3 && S.st === 'face', gt: S.pop > .3 && !air ? 4 : S.gt, tube: S.tube, hand: I.act && !S.hs, wipe: S.st === 'wipe', est: S.est > 0 || air && S.aE > 0 && I.est && !I.act || S.fe > 0, nar: S.nar > 0, hs: S.hs > 0, cel: S.cel > 0 && Math.abs(I.x) < .2 && !S.tube, acel: S.ac * (S.tube ? 0 : 1), freno: S.fr, pared: S.ct > .08 && S.ct < .45 || S.td > 0 || S.cm > .12 || S.c3 > 0, spin: air ? clamp(S.rv * .16, -1, 1) : S.g3 ? 1 : clamp(S.sl || 0, -1, 1) * -.8, c: S.st === 'wipe' ? .3 : air ? (gr ? .95 : .58) : S.pop > .3 ? 1 : S.hs ? .1 : S.bol ? 1 : S.td || S.c3 || S.ct ? .82 : S.g3 ? .7 : S.cs && S.ca > .15 ? .72 : S.nar ? .2 : S.flo ? .6 : S.tube ? .82 : S.est ? .12 : clamp(.42 + S.charge * .5 + (I.up ? .16 * (1 + Math.sin(U.t.value * 5) * .5) : 0) + Math.abs(S.turn) * .3 + (S.t < .35 && S.cae ? .4 : 0) + Math.sin(T * 13) * .012 * Math.min(1, S.sp / 12), 0, 1), fast: 10 }, dt);
 }
 
+/* ---------- Poderes: se encienden al caer un especial y dan una ventaja durante 10 segundos ---------- */
+let furia = null; const PIP = ['luz', 'viento', 'agua', 'tierra', 'luz', 'tierra', 'agua', 'tierra', 'rayo', 'viento', 'sombra'], tipoP = () => PODERES.DE[rider.cfg.per] || PIP[rider.cfg.mpiel] || 'luz', con = t => furia && furia.t === t;
+function activa() { const t = tipoP(); furia = { t, q: PODERES.DURA }; poder.estalla(t, S, L.H); if (mode === 'play') { evs.push(t); vida.pod[t] = 1; say('Poder: ' + PODERES[t].n); sfx('poder'); sfx(t); } }
+const PTC = ['handL', 'handR', 'footL', 'footR', 'chest', 'head', 'pelvis'], NBO = GENTE.bones, puntosC = () => PTC.map(n => v3(0, 0, 0).add(rider.R[n].h).applyMatrix4(rider.bones[NBO.indexOf(n)].matrixWorld).applyQuaternion(man.quaternion).add(man.position));
+let dest = 0, exB = 1, trT = 6; // relámpago lejano: destello, exposición base y espera
+function efectos(dt) {
+  const t = cine.on ? cine.fu : furia ? furia.t : S.fl ? tipoP() : '', f = S.st === 'wipe' || !t ? 0 : S.fl && !furia ? 1 : .8; if (f && dt > .0005) poder.aura(t, f, puntosC(), S.sp, dt);
+  if (L.pal === 'Tormenta' && !ed && mode !== 'pause' && (trT -= dt) < 0) { trT = rnd(9, 20); const x = S.x + rnd(130, 380), z = -rnd(60, 340); for (let i = 0; i < 3; i++) poder.rayo(v3(x + rnd(-30, 30), 150, z), v3(x + rnd(-12, 12), 0, z), .3, .09); dest = calm ? 0 : .55; if (mode === 'play') sfx('trueno'); }
+  dest *= Math.exp(-dt * 5); R.toneMappingExposure = exB * (1 + dest); poder.paso(dt, cam, S);
+}
+
 /* ---------- Estado y física ---------- */
 const I = { x: 0, up: 0, down: 0, cut: 0, gir: 0, act: 0, sp: 0, flo: 0, der: 0, est: 0 };
 let J = { tipo: 'manga', t: HEAT }, L = LV[1], lvl = 1, mode = 'menu', S = {}, xc = 0, T = 0, tl = HEAT, score = 0, spec = 0, combo = [], comboT = 0, comboLost = 0, stats = {}, shake = 0, banked = 0;
@@ -121,19 +132,19 @@ function spawn() { S = { st: 'face', x: xc + 11, v: 5, th: 0, sp: L.c * 1.15, tu
 const pick = () => { const s = surf(S.x - xc, S.v); return { y: s.y, z: s.z }; };
 function start(i, m) { lvl = i; L = { ...LV[i] }; mode = m; xc = 0; T = 0; tl = J.t; score = 0; spec = 0; combo = []; comboT = 0; stats = flags(); banked = 0;
   if (i === 4) Object.assign(L, save.ola); const p = PAL[L.pal];
-  for (const k of ['top', 'hor', 'deep', 'mid', 'glow', 'land']) U[k].value.set(p[k]).convertSRGBToLinear(); U.sunC.value.set(p.sc[0]).convertSRGBToLinear().multiplyScalar(p.sc[1]); U.sun.value.set(...p.sun).normalize(); U.H.value = L.H; U.vie.value = L.vie; U.nub.value = p.nub; R.toneMappingExposure = p.ex;
+  for (const k of ['top', 'hor', 'deep', 'mid', 'glow', 'land']) U[k].value.set(p[k]).convertSRGBToLinear(); U.sunC.value.set(p.sc[0]).convertSRGBToLinear().multiplyScalar(p.sc[1]); U.sun.value.set(...p.sun).normalize(); U.H.value = L.H; U.vie.value = L.vie; U.nub.value = p.nub; exB = p.ex; dest = 0; furia = null; poder.limpiar(); rec.length = 0; mejor = null; ems = []; evs = [];
   dl.color.copy(U.sunC.value).multiplyScalar(1 / p.sc[1]).lerp(new THREE.Color(1, 1, 1), .35); dl.intensity = .5 + p.sc[1] * .55; if (palA !== L.pal) { mar.cielo(); palA = L.pal; }
   costa.armar(L, { Amanecer: .45, Atardecer: 1, Tormenta: .8 }[L.pal] || 0); costa.calidad(save.cal);
   R.domElement.style.transform = L.m === 1 && m !== 'taller' ? 'scaleX(-1)' : ''; // las derechas son la misma ola en espejo
   forma(J.k === 'tubo' ? Math.max(0, save.forma) : clamp((L.f || 0) + save.forma, -1, 1)); U.ft0.value = FT; const kf = L.H + '|' + FO; if (forA !== kf) { mar.malla(L); forA = kf; } mar.limpiar(); spawn(); basis.set(0, 0, 0, 1); camP.set(-1e4, 0, 0); }
 function trick(n, p) {
   const rep = combo.filter(c => c.n === n || n.startsWith('Tubo') && c.n.startsWith('Tubo')).length; p = Math.round(p / (1 + rep) / 10) * 10;
-  combo.push({ n, p }); comboT = 2.4; comboLost = 0; spec = Math.min(1, spec + p / 2600); if (mode === 'play') { sfx('trick'); suceso(n); }
+  combo.push({ n, p }); comboT = 2.4; comboLost = 0; spec = Math.min(1, spec + p / (con('luz') ? 1300 : 2600)); if (mode === 'play') { sfx('trick'); suceso(n); }
 }
 const comboSum = () => combo.reduce((a, c) => a + c.p, 0), comboMul = () => Math.min(5, 1 + (combo.length - 1) * .5);
-function bank() { if (!combo.length) return; const t = Math.round(comboSum() * comboMul()); score += t; stats.combo = Math.max(stats.combo, t); combo = []; if (mode === 'play') { say('+' + fmt(t)); sfx('bank'); if (t > 2500 && S.st === 'face') S.cel = 1.1; banco(t); } }
+function bank() { if (!combo.length) return; const t = Math.round(comboSum() * comboMul() * (con('fuego') ? 1.5 : 1)); if (mode === 'play') { vida.pts += t; if (t > (mejor ? mejor.t : 0)) mejor = { t, n: combo.map(c => c.n).slice(-4).join(' + '), F: rec.slice() }; } score += t; stats.combo = Math.max(stats.combo, t); combo = []; if (mode === 'play') { say('+' + fmt(t)); sfx('bank'); if (t > 2500) { sfx('publico'); if (S.st === 'face') S.cel = 1.1; } banco(t); } }
 function wipe(why) {
-  if (S.st === 'wipe') return; S.st = 'wipe'; S.t = 0; S.tube = 0; stats.wipes++; comboLost = combo.length ? 1.6 : 0; comboT = 0; spec *= .5; shake = calm ? 0 : 1;
+  if (S.st === 'wipe') return; if (con('sombra')) { furia = null; poder.estalla('sombra', S, L.H); if (mode === 'play') { evs.push('sombra'); say('La sombra te salvó'); sfx('sombra'); } spawn(); S.safe = 1.6; S.lx = undefined; return; } furia = null; S.st = 'wipe'; S.t = 0; S.tube = 0; stats.wipes++; comboLost = combo.length ? 1.6 : 0; comboT = 0; spec *= .5; shake = calm ? 0 : 1;
   burst(120, { x: S.x, y: S.y, z: S.z }, 5, .8); if (mode === 'play') { say(why); sfx('wipe'); }
 }
 const GN = ['Agarre al canto', 'Agarre de punta', 'Agarre de cola', 'Agarre de talón', 'Agarre doble', 'Sin manos', 'Agarre cruzado', 'Agarre estirado'];
@@ -158,7 +169,7 @@ function carva(dt, der, tube) {
 }
 function enlaza(o) { S.cN = T - S.cT < 2.6 && o !== S.cO ? S.cN + 1 : 1; S.cT = T; S.cO = o; if (S.cN >= 3) trick('Giros enlazados', 150 + Math.min(S.cN, 6) * 90); }
 function step(dt) {
-  T += dt; xc += (L.c + Math.sin(T * .37) * L.c * .07 + Math.sin(T * .9) * L.c * .04 + (S.tube ? clamp(S.tubeT - 4, 0, 4) * 1.2 : 0)) * dt; const q = S.x - xc; S.safe -= dt;
+  if (furia && (furia.q -= dt) <= 0) furia = null; T += dt; xc += (L.c + Math.sin(T * .37) * L.c * .07 + Math.sin(T * .9) * L.c * .04 + (S.tube ? clamp(S.tubeT - 4, 0, 4) * 1.2 : 0)) * dt; const q = S.x - xc; S.safe -= dt;
   const cE = I.cut && !S.cP, gE = I.gir && !S.gP; S.cP = I.cut; S.gP = I.gir; S.ac = lerp(S.ac || 0, S.st === 'face' && I.up ? 1 : 0, Math.min(1, dt * 7)); S.fr = lerp(S.fr || 0, S.st === 'face' && I.down ? 1 : 0, Math.min(1, dt * 9));
   if (S.st === 'face' && S.ct) { // corte de regreso: arco hacia la espuma y vuelta
     const a = S.ct; S.ct = Math.min(1, S.ct + dt / 1.3); const k = S.ct < .5; S.th = k ? lerp(S.c0, 2.35, ss(0, .5, S.ct)) : lerp(2.35, -.25, ss(.5, 1, S.ct)); S.turn = (k ? 1 : -1) * Math.min(1, Math.sin(Math.PI * (S.ct * 2 % 1)) * 1.5); S.x += (L.c * .98 + Math.cos(S.th) * 3.6) * dt; S.v = clamp(S.v + Math.sin(S.th) * 2 * dt, 3, 6.5); Object.assign(S, pick());
@@ -177,7 +188,7 @@ function step(dt) {
     if (I.est && !S.eP) { if (S.tap < .32 && !tube && !S.flo) { S.sw = S.sw ? 0 : 1; S.cg = 1; S.tap = 9; trick('Cambio de guardia', 150); } else S.tap = 0; } S.eP = I.est;
     const hs = I.est && I.act && !tube && !S.flo; if (hs) { S.hs += dt; S.charge = 0; } else { if (S.hs > .6) trick('Parado de manos', 420 + Math.min(S.hs, 3) * 380); S.hs = 0; }
     const cf = I.der && I.down && Math.abs(I.x) < .3 && !tube && !S.flo; if (cf) { S.cf += dt; S.sp -= 1.2 * dt; if (S.cf < 3) comboT = Math.max(comboT, 1); } else { if (S.cf > .5) trick('Cola firme', 120 + Math.min(S.cf, 3) * 160); S.cf = 0; }
-    if (S.aP && !I.act && S.charge > .25 && S.v < 6.3 && !tube && !S.flo && !S.hs && !S.tr) { S.st = 'air'; S.t = 0; S.vy = (5.4 + S.charge * 3.2) * TB.a; S.vx = Math.max(S.sp * Math.cos(S.th), L.c * .97); S.rot = S.rv = S.gT = S.fl = S.flip = S.bf = S.bt = S.aE = S.nar = S.bol = S.man = S.est = S.charge = S.hi = S.cut = S.top = S.cf = 0; S.bn = []; S.gs = {}; S.ol = 1; S.g3 = S.gk = S.aA = 0; S.gk = -1; S.gq = undefined; S.y0 = S.y; S.aP = 0; burst(35, S, 4); if (mode === 'play') sfx('air'); return; } S.aP = I.act;
+    if (S.aP && !I.act && S.charge > .25 && S.v < 6.3 && !tube && !S.flo && !S.hs && !S.tr) { S.st = 'air'; S.t = 0; S.vy = (5.4 + S.charge * 3.2) * TB.a * (con('viento') ? 1.15 : 1); S.vx = Math.max(S.sp * Math.cos(S.th), L.c * .97); S.rot = S.rv = S.gT = S.fl = S.flip = S.bf = S.bt = S.aE = S.nar = S.bol = S.man = S.est = S.charge = S.hi = S.cut = S.top = S.cf = 0; S.bn = []; S.gs = {}; S.ol = 1; S.g3 = S.gk = S.aA = 0; S.gk = -1; S.gq = undefined; S.y0 = S.y; S.aP = 0; burst(35, S, 4); if (mode === 'play') sfx('air'); return; } S.aP = I.act;
     const nar = I.est && I.up && !tube && !S.flo && Math.abs(I.x) < .3, bol = I.est && I.down && !S.flo && !hs;
     if (nar) S.nar += dt; else { if (S.nar > .6) trick('Paseo a la punta', (150 + Math.min(S.nar, 3) * 230) * (rider.cfg.tabla === 2 ? 2 : 1)); S.nar = 0; }
     if (bol) S.bol += dt; else { if (S.bol > .5) trick('Bola', 120 + Math.min(S.bol, 2.5) * 130); S.bol = 0; }
@@ -196,7 +207,7 @@ function step(dt) {
     S.th = clamp(S.th, -1.5, 2.6);
     if (I.flo && I.down && !tube && !S.flo && !S.hs && S.v > 3.3 && S.v < 6 && q > -1 && T - S.cG > 2) { S.c3 = .001; S.c0 = S.th; S.cs = 0; S.cG = T; if (mode === 'play') sfx('tube'); return; }
     carva(dt, der, tube);
-    const sl = Math.max(0, s.ty), eq = L.c * 1.2 * TB.v, k = 6.4 / (eq * eq);
+    const sl = Math.max(0, s.ty), eq = L.c * 1.2 * TB.v * (con('rayo') ? 1.15 : 1), k = 6.4 / (eq * eq);
     let ac = 7.6 * sl * (Math.cos(S.th) > -.2 ? 1 : .3) - 9.8 * s.ty * Math.sin(S.th) * (S.th > 0 ? .62 : 1) - k * S.sp * S.sp - Math.abs(S.turn) * .8;
     if (I.up) ac += 7.5; if (I.down && !cf) ac -= tube ? 7 : 13; if (q > 30) ac -= (q - 30) * .4;
     S.sp = clamp(S.sp + ac * dt, 4, L.c * 2);
@@ -212,7 +223,7 @@ function step(dt) {
       if (!S.tube) { S.tube = 1; S.tubeT = 0; if (mode === 'play') sfx('tube'); } S.tubeT += dt; stats.tube += dt; stats.tmax = Math.max(stats.tmax, S.tubeT); comboT = Math.max(comboT, 1.2);
       S.v = clamp(S.v, 3.3, 6.7); S.th += Math.sin(T * 3.1) * .35 * dt; if (S.v >= 6.7) S.th = Math.min(S.th, .1);
       if (q < -14 - FT && S.safe < 0) return wipe('Te alcanzó la espuma');
-    } else if (S.tube) { S.tube = 0; if (S.tubeT > .45) S.exT = 0; if (S.tubeT > .45) { trick('Tubo ' + S.tubeT.toFixed(1) + ' s', 250 + S.tubeT * 420); burst(40, S, 4); } }
+    } else if (S.tube) { S.tube = 0; if (S.tubeT > .45) S.exT = 0; if (S.tubeT > .45) { trick('Tubo ' + S.tubeT.toFixed(1) + ' s', (250 + S.tubeT * 420) * (con('agua') ? 2 : 1)); burst(40, S, 4); } }
     // maniobras de labio y corte de regreso
     if (S.v > 6 && S.th > .5) { if (!S.hi) S.hiM = 0; S.hi = 1; S.topT = 0; S.hiM = Math.max(S.hiM, S.th); } S.topT += dt;
     if (S.hi && S.th < -.12 && !tube) { S.hi = 0; if (S.topT < .9) { { const ca = I.der, ve = S.hiM > 1.02; trick(ca ? 'Cola al aire' : I.est ? 'Golpe tendido' : ve ? 'Golpe vertical' : 'Golpe al labio', (ca ? 420 : I.est ? 380 : ve ? 240 : 160) + S.sp * 14); } enlaza(-1); burst(60, S, 6, .55); shake = calm ? 0 : .25; } }
@@ -221,7 +232,7 @@ function step(dt) {
     // despegue
     if (S.v > 7 && !tube && !S.flo) {
       vs = S.sp * Math.sin(S.th);
-      if (vs > 4.2) { S.st = 'air'; S.t = 0; S.vy = Math.min(12.5, 1.6 + (vs * .74 + S.charge * 2.8) * TB.a); S.vx = Math.max(S.sp * Math.cos(S.th), L.c * .97); S.rot = 0; S.rv = 0; S.gT = 0; S.gs = {}; S.fl = 0; S.flip = 0; S.bf = S.bt = S.aE = S.nar = S.bol = S.man = S.tr = S.est = S.hs = S.cf = S.ol = S.cg = 0; S.bn = []; S.tub = S.exT < 2.2; S.y0 = S.y; S.g3 = S.aA = 0; S.gk = -1; S.gq = undefined; S.top = 0; S.charge = 0; S.hi = 0; S.cut = 0; burst(50, S, 5); if (mode === 'play') sfx('air'); }
+      if (vs > 4.2) { S.st = 'air'; S.t = 0; S.vy = Math.min(12.5, 1.6 + (vs * .74 + S.charge * 2.8) * TB.a) * (con('viento') ? 1.15 : 1); S.vx = Math.max(S.sp * Math.cos(S.th), L.c * .97); S.rot = 0; S.rv = 0; S.gT = 0; S.gs = {}; S.fl = 0; S.flip = 0; S.bf = S.bt = S.aE = S.nar = S.bol = S.man = S.tr = S.est = S.hs = S.cf = S.ol = S.cg = 0; S.bn = []; S.tub = S.exT < 2.2; S.y0 = S.y; S.g3 = S.aA = 0; S.gk = -1; S.gq = undefined; S.top = 0; S.charge = 0; S.hi = 0; S.cut = 0; burst(50, S, 5); if (mode === 'play') sfx('air'); }
       else { S.v = 7; S.th -= dt * 6; }
     }
     if (S.st === 'face') Object.assign(S, pick());
@@ -260,10 +271,10 @@ function land(q) {
   if (q < -2.5) return wipe('Caíste detrás del labio');
   if (S.fl && S.flip < .9) return wipe('Mortal incompleto');
   if (S.bf && S.bt < .85) return wipe('La tabla no terminó de girar');
-  if (err > 62 * TB.e * [.75, 1, 1.4][save.asis]) return wipe('Tabla cruzada');
-  if (late && err > 30) return wipe('Soltaste tarde');
+  if (err > 62 * TB.e * (con('tierra') ? 1.7 : 1) * [.75, 1, 1.4][save.asis]) return wipe('Tabla cruzada');
+  if (late && err > 30 && !con('tierra')) return wipe('Soltaste tarde');
   const deg = Math.abs(n) * 180, clean = err < 32 * TB.e && !late; stats.air = Math.max(stats.air, S.top); stats.spin = Math.max(stats.spin, deg);
-  if (S.fl) trick(EN[S.fl], EP[S.fl]); if (S.bn.length) { trick(BF[S.bn[0]], BP[S.bn[0]]); if (S.bf) trick('Tabla doble', 1100); } if (S.bf) trick(BF[S.bf], BP[S.bf]); if (S.aE > .3) trick('Pose en el aire', 140 + S.aE * 380);
+  if (S.fl) { trick(EN[S.fl], EP[S.fl]); activa(); } if (S.bn.length) { trick(BF[S.bn[0]], BP[S.bn[0]]); if (S.bf) trick('Tabla doble', 1100); } if (S.bf) trick(BF[S.bf], BP[S.bf]); if (S.aE > .3) trick('Pose en el aire', 140 + S.aE * 380);
   for (const g in S.gs) if (S.gs[g] > .15) trick(GN[g], 150 + S.gs[g] * 420);
   if (deg) trick('Giro ' + deg, [0, 220, 560, 1000, 1700, 2600, 3600][Math.min(6, Math.abs(n))]); else if (!S.gT && !S.fl && !S.bf) trick(S.ol ? 'Salto en la pared' : 'Aéreo', 90 + S.top * 40);
   if (Object.values(S.gs || {}).filter(x => x > .15).length > 1) trick('Cambio de agarre', 520);
@@ -309,7 +320,7 @@ function draw(dt) {
   if (S.st === 'wipe') { const w = S.t; man.quaternion.multiply(qb.setFromEuler(new THREE.Euler(w * 5, w * 3, w * 6))); rider.board.position.set(-w * 1.5, w * 2.6 - w * w * 2, w * 1.9); rider.board.rotation.set(w * 4, w * 5, w * 3); if (w > .95) man.visible = false; }
   man.position.set(S.x, S.y, S.z).addScaledVector(n, S.st === 'face' ? .045 : 0); setPose(dt);
   // estela
-  dist += S.sp * dt; if (S.st === 'face') { trail.unshift({ x: S.x - Math.cos(S.th) * .7, v: S.v, w: .17 + Math.abs(S.turn) * .34 + Math.abs(S.sl) * .5, d: dist }); } else trail.unshift({ x: S.x, v: S.v, w: 0, d: dist });
+  if (cine.on && !cine.av && trail.length > 1) trail.shift(); dist += S.sp * dt; if (S.st === 'face') { trail.unshift({ x: S.x - Math.cos(S.th) * .7, v: S.v, w: .17 + Math.abs(S.turn) * .34 + Math.abs(S.sl) * .5, d: dist }); } else trail.unshift({ x: S.x, v: S.v, w: 0, d: dist });
   if (trail.length > NT) trail.length = NT;
   for (let i = 0; i < NT; i++) {
     const p = trail[Math.min(i, trail.length - 1)]; if (i < trail.length) { p.v = Math.min(9.4, p.v + dt * .55); p.w += p.w ? dt * .45 : 0; }
@@ -333,10 +344,43 @@ function draw(dt) {
   shake = Math.max(0, shake - dt * 2); if (shake) cam.position.add(v3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(shake * .14));
   cam.fov = lerp(por > 1 ? 70 : 56, 80, tc) + clamp((S.sp - L.c) * 1.2, 0, 13) * (1 - tc); cam.updateProjectionMatrix(); cam.lookAt(camL);
   { const pp = cm === 3 && mode === 'play' && S.st !== 'wipe'; rider.head.visible = !pp; if (pp) { const hp = v3(0, .1, 0).add(rider.R.head.h).applyMatrix4(rider.bones[5].matrixWorld).applyQuaternion(man.quaternion).add(man.position); cam.position.copy(hp).add(v3(.12, .12, .05)); cam.fov = 84; cam.updateProjectionMatrix(); cam.lookAt(hp.x + 6, hp.y - .5 + S.th * 1.6, hp.z + .5 - S.turn * .8); } }
+  if (cine.on) cineCam(dt); efectos(dt);
   mar.sky.position.copy(cam.position); costa.mover(cam.position.x);
   dl.position.copy(U.sun.value).multiplyScalar(30).add(man.position); dl.position.z += 26; dl.target.position.copy(man.position);
   mar.sombra(dl); post(scene, cam);
 }
+
+/* ---------- Repetición: guarda los últimos 11 segundos y los reproduce con cámaras de cine ---------- */
+const rec = []; let mejor = null, recT = 0;
+function graba(dt) { rec.push({ dt, S: { ...S }, I: { ...I }, xc, T, em: ems, ev: evs, fu: furia ? furia.t : S.fl ? tipoP() : '' }); ems = []; evs = []; recT = 0; for (let i = rec.length - 1; i >= 0; i--) if ((recT += rec[i].dt) > 11) { rec.splice(0, i); break; } }
+const cine = { on: 0, fu: '', av: 1, t: 0, dur: 0, pau: 0, vel: .5, cam: 0, a: .7, h: .16, d: 7.5, k: -1, corte: 1 }, CC = ['Automática', 'Dron', 'A ras de agua', 'Detrás', 'Libre'], CV = [.25, .5, 1], LS = ['x', 'y', 'z', 'th', 'rot', 'turn', 'v', 'sp', 'flip', 'bt', 't', 'ct', 'c3', 'g3', 'hs', 'sl', 'tr', 'cg', 'ac', 'fr'];
+function abreCine(F, tit) {
+  if (!F || F.length < 20) return; cine.g = { S, xc, T, I: { ...I }, mode, trail, dist, furia, bv: boya.g.visible }; boya.g.visible = false; cine.F = F; cine.dur = F.reduce((a, f) => a + f.dt, 0) - F[F.length - 1].dt; Object.assign(cine, { on: 1, t: 0, pau: 0, vel: .5, cam: 0, i: 0, acu: 0 }); mode = 'cine'; furia = null; rebobina();
+  $('over').hidden = $('hud').hidden = true; $('cine').hidden = false; $('ctit').textContent = tit; pinta(); $('cp').focus({ preventScroll: true });
+}
+function rebobina() { mar.limpiar(); poder.limpiar(); trail = []; camP.x = -1e4; cine.i = 0; cine.acu = 0; cine.corte = 1; S = { ...cine.F[0].S, lx: undefined }; xc = cine.F[0].xc; man.visible = true; }
+function cierraCine() { const g = cine.g; cine.on = 0; $('cine').hidden = true; $('foto').hidden = true; mar.limpiar(); poder.limpiar(); S = g.S; xc = g.xc; T = g.T; mode = g.mode; trail = g.trail; dist = g.dist; furia = g.furia; Object.assign(I, g.I); boya.g.visible = g.bv; camP.x = -1e4; S.lx = undefined; man.visible = S.st !== 'wipe' || S.t < .95; $('over').hidden = $('hud').hidden = false; $('b1').focus(); }
+function pasoCine(dt) {
+  const F = cine.F, d = cine.pau ? 0 : dt * cine.vel; cine.t += d; if (cine.t >= cine.dur) { cine.t = 0; rebobina(); }
+  const i0 = cine.i; while (cine.i < F.length - 2 && cine.acu + F[cine.i].dt <= cine.t) { cine.acu += F[cine.i].dt; cine.i++; const f = F[cine.i]; for (const e of f.em) mar.emit(...e); for (const e of f.ev) poder.estalla(e, f.S, L.H); if (f.S.cae && !F[cine.i - 1].S.cae) rider.golpe(5); }
+  cine.av = cine.i !== i0; const a = F[cine.i], b = F[cine.i + 1], u = clamp((cine.t - cine.acu) / a.dt, 0, 1), lx = S.lx; S = { ...a.S, lx }; if (a.S.st === b.S.st) for (const k of LS) { const q = b.S[k] - a.S[k]; if (Math.abs(q) < (k === 'x' ? 3 : k === 't' ? .2 : .8)) S[k] = a.S[k] + q * u; } xc = lerp(a.xc, b.xc, u); T = a.T; cine.fu = a.fu; Object.assign(I, a.I); man.visible = S.st !== 'wipe' || S.t < .95; rider.body.visible = true;
+  draw(cine.pau ? .0001 : Math.max(d, .0001)); if (!cine.arr) $('cr').value = cine.t / cine.dur * 1000;
+}
+function salta(k) { const f = clamp(k, 0, .999) * cine.dur; rebobina(); cine.t = f; while (cine.i < cine.F.length - 2 && cine.acu + cine.F[cine.i].dt <= f) { cine.acu += cine.F[cine.i].dt; cine.i++; const g = cine.F[cine.i]; if (f - cine.acu < .5) for (const e of g.em) mar.emit(...e); } S = { ...cine.F[cine.i].S, lx: undefined }; }
+const cP = v3(0, 0, 0), cL = v3(0, 0, 0);
+function cineCam(dt) {
+  const h = L.H, por = innerWidth < innerHeight ? 1.5 : 1, P = man.position, tramo = Math.floor(cine.t / 3.4) % 2, k = cine.cam ? cine.cam : S.tube && S.tubeT > .2 ? 5 : S.st === 'air' ? 2 : tramo ? 1 : 3, W = v3(0, 0, 0), t = cine.t;
+  if (k === 1) W.set(P.x + 6.4 - t * .25, P.y * .5 + h * .55 + 1.6, Math.max(P.z, 0) + 6.6 * por); else if (k === 2) W.set(P.x + 4.4, 1.15 + h * .06, Math.max(P.z, 0) + 3.4 * por + h * .4); else if (k === 3) W.set(P.x - 4.6 * por, P.y * .8 + 1.5, Math.max(P.z, 0) + h * .42 + 2 * por);
+  else if (k === 5) W.set(P.x + 5.4, h * .34, h * .66); else { const d = cine.d * por; W.set(P.x + Math.sin(cine.a) * Math.cos(cine.h) * d, P.y + .5 + Math.sin(cine.h) * d, P.z + Math.cos(cine.a) * Math.cos(cine.h) * d); }
+  if (k !== 5) { const q = W.x - xc; W.z = Math.max(W.z, lerp(h * .5, h * 2.05 + 1.4, ss(5, -1, q))); } W.y = Math.max(W.y, .7);
+  const M2 = v3(P.x + (k === 3 ? .8 : 0), P.y + (S.st === 'wipe' ? -.1 : k === 4 || k === 5 ? .4 : .25), P.z), dx = cine.px === undefined ? 0 : clamp(P.x - cine.px, -1, 60); if (cine.corte || k !== cine.k) { cP.copy(W); cL.copy(M2); cine.corte = 0; } else { cP.x += dx; cL.x += dx; const e = 1 - Math.exp(-Math.max(dt / (cine.pau ? .01 : cine.vel), .001) * 5); cP.lerp(W, cine.cam === 4 ? 1 : e); cL.lerp(M2, 1 - (1 - e) ** 2); } cine.px = P.x; cine.k = k;
+  cam.position.copy(cP); cam.fov = k === 5 ? 58 : 40; cam.updateProjectionMatrix(); cam.lookAt(cL); rider.head.visible = true;
+}
+function pinta() { $('cp').textContent = cine.pau ? 'Seguir' : 'Pausa'; $('cc').textContent = 'Cámara: ' + CC[cine.cam]; $('cv').textContent = 'Velocidad: ' + { .25: '1/4', .5: '1/2', 1: 'normal' }[cine.vel]; }
+function foto() { draw(.0001); const a = R.domElement, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = a.width; c.height = a.height; if (L.m === 1) { g.translate(c.width, 0); g.scale(-1, 1); } g.drawImage(a, 0, 0); const u = c.toDataURL('image/jpeg', .94); $('fi').src = u; $('fd').href = u; $('foto').hidden = false; cine.pau = 1; pinta(); vida.fot++; store(); trofeos(); $('fx').focus(); }
+$('cp').onclick = () => { cine.pau = !cine.pau; pinta(); }; $('cc').onclick = () => { cine.cam = (cine.cam + 1) % 5; pinta(); }; $('cv').onclick = () => { cine.vel = CV[(CV.indexOf(cine.vel) + 1) % 3]; pinta(); }; $('cf').onclick = foto; $('cx').onclick = cierraCine; $('fx').onclick = () => { $('foto').hidden = true; $('cf').focus(); };
+$('cr').addEventListener('input', e => { cine.arr = 1; salta(e.target.value / 1000); }); $('cr').addEventListener('change', () => cine.arr = 0); $('b4').onclick = () => mode === 'pause' ? abreCine(rec.slice(), 'Repetición') : mejor && abreCine(mejor.F, 'Tu mejor momento: ' + fmt(mejor.t));
+{ let px = null, py = 0; const c = $('c'); c.addEventListener('pointerdown', e => { if (cine.on) { px = e.clientX; py = e.clientY; c.setPointerCapture(e.pointerId); } }); c.addEventListener('pointermove', e => { if (!cine.on || px === null) return; if (cine.cam !== 4) { cine.cam = 4; pinta(); } cine.a = clamp(cine.a - (e.clientX - px) * .007 * (L.m === 1 ? -1 : 1), -1.5, 1.5); cine.h = clamp(cine.h + (e.clientY - py) * .005, -.05, 1.2); px = e.clientX; py = e.clientY; }); addEventListener('pointerup', () => px = null); c.addEventListener('wheel', e => { if (cine.on) { cine.cam = 4; pinta(); cine.d = clamp(cine.d * (1 + e.deltaY * .001), 3, 16); } }, { passive: true }); }
 
 /* ---------- Taller: vista del surfista ---------- */
 const est = new THREE.Scene(), giro = { a: .5, h: .12, d: 5.2, v: 0 }; let ed = 0;
@@ -368,18 +412,15 @@ function hiss(t, d, g, f, type = 'bandpass') { const s = AC.createBufferSource()
 const vibra = (d, f) => { if (save.vib) try { const p = [...navigator.getGamepads()].find(Boolean), v = p && p.vibrationActuator; if (v) v.playEffect('dual-rumble', { duration: d, strongMagnitude: f, weakMagnitude: f * .6 }); else if (document.body.classList.contains('touch') && navigator.vibrate) navigator.vibrate(d * f); } catch (e) {} };
 function sfx(k) { if (k === 'land') vibra(140, .6); if (k === 'wipe') vibra(420, 1); if (!AC) return; const t = AC.currentTime;
   if (k === 'trick') { tone(660, t, .12, .08); tone(990, t + .06, .16, .07); } if (k === 'bank') [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * .06, .25, .08));
-  if (k === 'wipe') { hiss(t, 1.4, .7, 500, 'lowpass'); tone(170, t, .5, .2, 'sine', 45); } if (k === 'land') hiss(t, .5, .45, 1100); if (k === 'air') hiss(t, .6, .25, 2400); if (k === 'tube') tone(220, t, .7, .08, 'sine', 640); }
-const BASS = [40, 40, 43, 45, 40, 40, 47, 45], RIFF = [64, 0, 67, 64, 71, 0, 69, 67, 64, 0, 62, 64, 67, 69, 67, 0, 64, 0, 67, 71, 74, 0, 71, 69, 67, 69, 67, 64, 62, 0, 64, 0], mf = m => 440 * 2 ** ((m - 69) / 12);
-function music() {
-  if (!AC || AC.state !== 'running') return; if (nextN < AC.currentTime - .3) nextN = AC.currentTime; out0 = busM;
-  while (nextN < AC.currentTime + .15) {
-    const t = nextN, i = beat % 32, st = 60 / 158 / 2; if (i % 4 === 0) tone(130, t, .13, .3, 'sine', 42); if (i % 8 === 4 || i % 8 === 7) hiss(t, .12, .16, 1900); hiss(t, .035, .05, 8000, 'highpass');
-    tone(mf(BASS[Math.floor(beat / 8) % 8] + (i % 4 === 2 ? 12 : 0)), t, .16, .13, 'triangle');
-    const n = RIFF[i]; if (n && Math.floor(beat / 64) % 3 !== 2) { tone(mf(n), t, .3, .035, 'sawtooth'); tone(mf(n) * 1.004, t + .02, .3, .025, 'square'); tone(mf(n), t + st * 1.5, .22, .012, 'sawtooth'); }
-    beat++; nextN += st;
-  }
-  out0 = busF;
-}
+  if (k === 'wipe') { hiss(t, 1.4, .7, 500, 'lowpass'); tone(170, t, .5, .2, 'sine', 45); } if (k === 'land') hiss(t, .5, .45, 1100); if (k === 'air') hiss(t, .6, .25, 2400); if (k === 'tube') tone(220, t, .7, .08, 'sine', 640);
+  if (k === 'poder') { tone(110, t, .9, .22, 'sine', 440); tone(220, t + .1, .8, .06, 'sawtooth', 880); hiss(t, .9, .25, 3000); }
+  if (k === 'rayo') { hiss(t, .25, .7, 5200); hiss(t + .08, 1.6, .5, 160, 'lowpass'); } if (k === 'trueno') { const q = t + rnd(.5, 1.4); hiss(q, 3, .75, 130, 'lowpass'); hiss(q + .35, 2.6, .5, 90, 'lowpass'); }
+  if (k === 'fuego') { hiss(t, 1.2, .5, 700); hiss(t + .15, 1.3, .3, 1400); } if (k === 'agua') for (let i = 0; i < 7; i++) tone(rnd(300, 900), t + i * .07, .16, .05, 'sine', rnd(900, 1600)); if (k === 'tierra') { tone(70, t, 1.1, .5, 'sine', 32); hiss(t, .8, .5, 220, 'lowpass'); }
+  if (k === 'viento') { hiss(t, 1.4, .4, 900); hiss(t + .3, 1.2, .35, 1800); } if (k === 'luz') [523, 784, 1047, 1568].forEach((f, i) => tone(f, t + i * .05, 1.2, .05, 'sine')); if (k === 'sombra') { tone(330, t, 1.2, .12, 'sine', 60); tone(311, t, 1.2, .1, 'sine', 56); }
+  if (k === 'publico') for (let i = 0; i < 9; i++) { hiss(t + i * .05, 1.5, .05, rnd(700, 1900)); tone(rnd(260, 520), t + rnd(0, .3), rnd(.5, 1.1), .012, 'sawtooth', rnd(420, 800)); } if (k === 'gaviota') { const n = 2 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) tone(rnd(1500, 1700), t + i * .26, .2, .018, 'sawtooth', 980); } if (k === 'trofeo') [659, 784, 988, 1319].forEach((f, i) => tone(f, t + i * .09, .5, .09)); }
+let MU = null; const music = () => { if (!AC || AC.state !== 'running' || !save.mus) return; if (!MU) MU = MUSICA.crear(AC, busM); MU.elige(L.pal, save.tema); MU.hasta(AC.currentTime + .2); };
+// dentro del tubo los efectos suenan con eco y el mar se apaga
+let ecG = null; const eco = () => { if (!AC || !busF) return; if (!ecG) { const d = AC.createDelay(.5), g = AC.createGain(), k = AC.createBiquadFilter(); ecG = AC.createGain(); ecG.gain.value = 0; d.delayTime.value = .085; g.gain.value = .55; k.type = 'lowpass'; k.frequency.value = 1500; busF.connect(ecG); ecG.connect(d); d.connect(k); k.connect(g); g.connect(d); k.connect(master); } ecG.gain.setTargetAtTime(S.tube && mode === 'play' ? .7 : 0, AC.currentTime, .12); if (mode === 'play' && L.pal !== 'Tormenta' && Math.random() < .0016) sfx('gaviota'); };
 
 /* ---------- Pantallas ---------- */
 const fmt = n => Math.round(n).toLocaleString('es-PE'); let msgT = 0;
@@ -389,7 +430,7 @@ const cb = $('combo').children;
 function hud(dt) {
   msgT -= dt; if (msgT < 0) $('msg').style.opacity = 0;
   put($('score'), fmt(score)); put($('goal'), J.tipo !== 'manga' ? rotulo() : score >= L.goal ? 'Meta cumplida' : 'Meta: ' + fmt(L.goal)); const s = Math.max(0, Math.ceil(tl)); put($('time'), !J.t ? '' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')); $('time').className = J.t && s <= 10 ? 'low' : '';
-  put($('spd'), Math.round(S.sp * 3.6) + ' km/h'); $('meter').firstElementChild.style.width = spec * 100 + '%'; $('meter').className = spec >= 1 ? 'full' : ''; put($('mlab'), spec >= 1 ? 'Especial listo: ' + tecla('sp') + ' en el aire' : 'Especial');
+  put($('spd'), Math.round(S.sp * 3.6) + ' km/h'); $('meter').firstElementChild.style.width = (furia ? furia.q / PODERES.DURA : spec) * 100 + '%'; $('meter').className = furia ? 'fu' : spec >= 1 ? 'full' : ''; if (furia) $('meter').style.setProperty('--fu', `linear-gradient(90deg,${PODERES[furia.t].b},${PODERES[furia.t].a})`); put($('mlab'), furia ? PODERES[furia.t].n + ': ' + PODERES[furia.t].d : spec >= 1 ? 'Especial listo: ' + tecla('sp') + ' en el aire' : 'Especial');
   if ($('lat').innerHTML !== latH) $('lat').innerHTML = latH;
   const lost = comboLost > 0; $('combo').className = lost ? 'lost' : '';
   let a = '', b = '';
@@ -410,7 +451,7 @@ function hud(dt) {
 function menu() {
   salirEd(); J = { tipo: 'manga', t: HEAT }; if (alt) { alt = 0; rider.set(save.r); TB = Surfista.TABLA[rider.cfg.tabla]; } $('modos').hidden = true; boya.g.visible = false; start(Math.min(save.un - 1, 3), 'menu'); $('menu').hidden = false; $('over').hidden = $('hud').hidden = $('mini').hidden = true; $('mini').hidden = true; $('pad').className = '';
   const u = Math.min(save.un - 1, 3), bur = ([c, s, m, a], y) => `<svg viewBox="0 0 80 80" aria-hidden="true"><rect width="80" height="80" fill="${c}"/><circle cx="50" cy="${y}" r="15" fill="${s}"/><path fill="${m}" d="M0 46C16 26 34 34 44 48S66 60 80 48V80H0Z"/><path fill="${a}" d="M0 60C18 46 32 56 46 64S68 70 80 62V80H0Z"/></svg>`, CB = [['#ffc79a', '#fff4dc', '#2a9d96', '#0f6a70'], ['#7fd0ea', '#ffe08a', '#18a7a5', '#0b6f86'], ['#e8557a', '#ffd978', '#7a3b78', '#45265c'], ['#8fa3a6', '#dfe6e2', '#3f706e', '#23484c'], ['#ffb13b', '#fff4dc', '#ff7a4d', '#d8436b']];
-  $('ya').innerHTML = `A surfear<small>${LV[u].n}, ${LV[u].H} m</small>`; $('como').hidden = true; $('go6').setAttribute('aria-expanded', 'false');
+  $('go7').className = save.esc || save.best[0] ? '' : 'nu'; $('ya').innerHTML = `A surfear<small>${LV[u].n}, ${LV[u].H} m</small>`; $('como').hidden = true; $('go6').setAttribute('aria-expanded', 'false');
   $('lv').innerHTML = LV.slice(0, 4).map((l, i) => `<button data-i="${i}" class="${i === u ? 'next' : ''}" ${i >= save.un ? 'disabled' : ''}>${bur(CB[i], [36, 20, 38, 22][i])}${l.n}<small>${i >= save.un ? 'Cerrada' : save.best[i] ? 'Récord ' + fmt(save.best[i]) : 'Meta ' + fmt(l.goal)}</small></button>`).join('') + `<button data-i="libre">${bur(CB[4], 26)}Ola libre<small>A tu medida</small></button>`;
 }
 function play(i, o = { tipo: i === 4 ? 'libre' : 'manga', t: i === 4 ? 0 : HEAT }) { J = o; Object.assign(J, { nb: 0, notas: [], hechos: new Set(), ok: null, nt: 0 }); prepara(); salirEd(); $('modos').hidden = true; audio(); start(i, 'play'); boya.on = 0; boya.w = 2; latH = lateral(); for (const k in I) I[k] = 0; $('menu').hidden = $('over').hidden = true; $('hud').hidden = $('mini').hidden = false; $('pad').className = 'play'; document.activeElement && document.activeElement.blur(); say(J.titulo || LV[i].n); }
@@ -418,12 +459,12 @@ function over(p) {
   $('over').hidden = false; $('mini').hidden = true; $('pad').className = '';
   if (p) { mode = 'pause'; $('ot').textContent = 'Pausa'; acc2 = () => play(lvl, J); $('res').textContent = LV[lvl].n + ': ' + fmt(score) + ' puntos'; $('b1').textContent = 'Seguir'; $('b2').textContent = 'Reiniciar'; }
   else {
-    bank(); mode = 'end'; if (J.tipo === 'libre') return menu(); if (J.tipo !== 'manga') return fin(); acc2 = () => play(lvl); const ok = score >= L.goal, rec = score > save.best[lvl]; if (rec) save.best[lvl] = score; if (ok) save.un = Math.max(save.un, Math.min(4, lvl + 2)); store();
+    bank(); mode = 'end'; vida.man++; vida.per[rider.cfg.per] = 1; if (J.tipo === 'playa') vida.ola[L.n] = 1; vida.lim += stats.wipes ? 0 : 1; setTimeout(trofeos, 0); if (J.tipo === 'libre') return menu(); $('b4').hidden = !mejor || mejor.F.length < 60; $('b4').textContent = 'Tu mejor momento'; if (J.tipo !== 'manga') return fin(); acc2 = () => play(lvl); const ok = score >= L.goal, rec = score > save.best[lvl]; if (rec) save.best[lvl] = score; if (ok) save.un = Math.max(save.un, Math.min(4, lvl + 2)); store();
     $('ot').textContent = ok ? (lvl === 3 ? 'Campeonato completo' : 'Meta cumplida') : 'Faltaron ' + fmt(L.goal - score) + ' puntos';
     $('res').innerHTML = [`<b style="font-size:34px">${fmt(score)} puntos${rec ? ', récord' : ''}</b>`, `Mejor combo: ${fmt(stats.combo)}`, `Tiempo en tubo: ${stats.tube.toFixed(1)} s`, `Aéreo más alto: ${stats.air.toFixed(1)} m`, `Mayor giro: ${stats.spin}°`, `Caídas: ${stats.wipes}`].map(x => `<span>${x}</span>`).join('');
     const nx = ok && lvl < 3; acc1 = () => play(nx ? lvl + 1 : lvl); $('b1').textContent = nx ? 'Siguiente: ' + LV[lvl + 1].n : 'Repetir'; $('b2').textContent = 'Repetir'; $('b2').hidden = !nx;
   }
-  if (p) $('b2').hidden = J.tipo === 'camp' || J.tipo === 'duelo'; $('b1').focus();
+  $('b4').hidden = p ? rec.length < 60 : !mejor || mejor.F.length < 60; $('b4').textContent = p ? 'Repetición' : 'Tu mejor momento'; if (p) $('b2').hidden = J.tipo === 'camp' || J.tipo === 'duelo'; $('b1').focus();
 }
 const resume = () => { mode = 'play'; $('over').hidden = true; $('mini').hidden = false; $('pad').className = 'play'; $('b1').blur(); audio(); };
 $('lv').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) b.dataset.i === 'libre' ? taller('ola') : play(+b.dataset.i); });
@@ -431,6 +472,23 @@ $('ya').onclick = () => play(Math.min(save.un - 1, 3));
 $('b1').onclick = () => mode === 'pause' ? resume() : acc1();
 $('b2').onclick = () => acc2(); $('b3').onclick = menu; $('bp').onclick = () => mode === 'play' && over(true);
 const setMute = () => { mute = !mute; if (AC) master.gain.value = mute ? 0 : .8; $('bm').textContent = 'Sonido: ' + (mute ? 'no' : 'sí'); }; $('bm').onclick = e => { setMute(); e.currentTarget.blur(); };
+
+/* ---------- Trofeos ---------- */
+const vida = save.vida = Object.assign({ pts: 0, man: 0, lim: 0, tub: 0, fot: 0, tr: {}, per: {}, ola: {}, pod: {} }, save.vida); save.tro = save.tro || {}; const nk = o => Object.keys(o).length;
+const TROF = [['Primera espuma', 'Termina una manga', () => vida.man >= 1], ['Graduado', 'Termina la escuela', () => save.esc], ['Bajo techo', 'Tubo de 2 s', () => stats.tmax >= 2], ['Casa de agua', 'Tubo de 5 s', () => stats.tmax >= 5], ['Inquilino', 'Suma 60 s dentro del tubo', () => vida.tub >= 60],
+  ['Despegue', 'Aéreo de 3 m', () => stats.air >= 3], ['Sin gravedad', 'Aéreo de 6 m', () => stats.air >= 6], ['Trompo humano', 'Giro de 540°', () => stats.spin >= 540], ['Novecientos', 'Giro de 900°', () => stats.spin >= 900], ['Cadena', 'Combo de 5,000', () => stats.combo >= 5000], ['Cadena de oro', 'Combo de 15,000', () => stats.combo >= 15000],
+  ['Seis cifras', '100,000 puntos en una manga', () => score >= 100000], ['Millonario', 'Suma 1,000,000 de puntos', () => vida.pts >= 1e6], ['Intacto', 'Termina una manga sin caídas', () => vida.lim >= 1], ['Repertorio', 'Haz 20 trucos distintos', () => nk(vida.tr) >= 20], ['Enciclopedia', 'Haz 45 trucos distintos', () => nk(vida.tr) >= 45],
+  ['Chispa divina', 'Enciende un poder', () => nk(vida.pod) >= 1], ['Siete elementos', 'Enciende los 7 poderes', () => nk(vida.pod) >= 7], ['Panteón', 'Termina una manga con 10 criaturas', () => nk(vida.per) >= 10], ['Orgullo costero', 'Surfea 5 olas de Perú', () => OLAS.filter(o => o.m !== 'mundo' && vida.ola[o.n]).length >= 5], ['Pasaporte', 'Surfea 15 olas del mapa', () => nk(vida.ola) >= 15],
+  ['Campeón', 'Gana un circuito', () => save.tit.some(Boolean)], ['Gira completa', 'Cumple 24 objetivos de la gira', () => save.gira.flat().filter(Boolean).length >= 24], ['Fotógrafo', 'Toma una foto en la repetición', () => vida.fot >= 1]];
+const cola = []; let coT = 0;
+function trofeos() { let y = 0; for (const [n, d, f] of TROF) if (!save.tro[n] && f()) { save.tro[n] = 1; cola.push([n, d]); y = 1; } if (y) store(); if (!coT && cola.length) muestraT(); }
+function muestraT() { const c = cola.shift(); if (!c) { coT = 0; $('tro').className = ''; return; } $('tro').innerHTML = `<b>${c[0]}</b><small>${c[1]}</small>`; $('tro').className = 'on'; sfx('trofeo'); coT = setTimeout(muestraT, 2800); }
+
+/* ---------- Escuela: una clase paso a paso ---------- */
+const CLASE = [['Acelera', 'Mantén {up} hasta pasar 50 km/h', () => S.sp * 3.6 > 50], ['Frena', 'Mantén {down} hasta bajar de 25 km/h. Así dejas que te alcance el tubo', () => S.st === 'face' && S.sp * 3.6 < 25], ['Golpe al labio', 'Baja con {right}. Sube con {left} hasta la cresta y baja otra vez', /^(Golpe|Cola al)/], ['Carving', 'En media pared, mantén {left} o {right} y suelta', /^Carving/], ['Cutback', 'Pulsa {cut}', /^Corte de regreso/], ['Giro en la pared', 'Toca {gir}. Si lo mantienes, giras 360', /en la pared$/],
+  ['Aéreo', 'Mantén {act} para agacharte y suelta para saltar', () => stats.air > 0], ['Giro en el aire', 'Salta y toca {gir} arriba', /^Giro \d+$/], ['Agarre', 'Salta por el labio con velocidad, mantén {act} arriba y suelta antes de caer', /^(Agarre|Sin manos)/], ['Tubo', 'Frena con {down} hasta que la ola te cubra. Sal con {up}', /^Tubo/], ['Especial', 'La barra está llena. Salta alto y pulsa {sp}. Al caer se enciende tu poder', () => !!furia]];
+const teclas = t => t.replace(/\{(\w+)\}/g, (_, x) => tecla(x)), escuela = () => play(0, { tipo: 'esc', t: 0, paso: 0, titulo: 'Escuela' });
+function clase(n) { const c = CLASE[J.paso]; if (!c || J.sal) return; if (n ? c[2] instanceof RegExp && c[2].test(n) : typeof c[2] === 'function' && c[2]()) { J.paso++; stats.air = 0; furia = J.paso < CLASE.length ? null : furia; latH = lateral(); sfx('bank'); if (J.paso === CLASE.length) { save.esc = 1; store(); J.sal = 3; } else say('Bien. ' + CLASE[J.paso][0]); } }
 
 /* ---------- Modos ---------- */
 let acc1 = () => {}, acc2 = () => {}, latH = '', alt = 0, tabM = 'camp'; const { CIRC, PTS, ZONAS, RETOS } = MODOS; for (const z of ZONAS) LV.push({ ...z, goal: 0 });
@@ -449,24 +507,26 @@ function prepara() { // cada modo arma aquí su estado inicial
   if (J.k === 'truco') J.pide = azar(TODOS); J.usaB = J.k === 'boyas' || J.tipo === 'gira' && L && ZONAS[J.z].o.some(o => o[0] === 'boyas');
 }
 const tablaC = () => { const e = J.t - tl; return [{ yo: 1, n: mejor2(J.notas) }, ...J.riv.map(r => ({ i: r.i, n: mejor2(r.a.filter(x => x.t <= e).map(x => x.n)) }))].sort((a, b) => b.n - a.n); };
-function rotulo() { switch (J.tipo) { case 'camp': return 'Tus dos mejores: ' + f1(mejor2(J.notas)); case 'gira': return ZONAS[J.z].n; case 'duelo': return 'Jugador ' + (J.turno % 2 + 1) + ', ronda ' + ((J.turno >> 1) + 1); case 'playa': return L.n + ', récord ' + fmt(save.pla[L.n] || 0); case 'libre': return 'Ola libre, ' + String(L.H) + ' m'; case 'pra': return 'Práctica: barra siempre llena';
+function rotulo() { switch (J.tipo) { case 'camp': return 'Tus dos mejores: ' + f1(mejor2(J.notas)); case 'gira': return ZONAS[J.z].n; case 'duelo': return 'Jugador ' + (J.turno % 2 + 1) + ', ronda ' + ((J.turno >> 1) + 1); case 'playa': return L.n + ', récord ' + fmt(save.pla[L.n] || 0); case 'libre': return 'Ola libre, ' + String(L.H) + ' m'; case 'esc': return 'Escuela: ' + Math.min(J.paso + 1, CLASE.length) + ' de ' + CLASE.length; case 'pra': return 'Práctica: barra siempre llena';
   case 'reto': return J.k === 'tubo' ? 'Mejor tubo: ' + f1(stats.tmax) + ' s' : J.k === 'vuelo' ? 'Mejor aéreo: ' + f1(stats.air) + ' m' : J.k === 'boyas' ? 'Boyas: ' + J.nb : J.k === 'vidas' ? 'Vidas: ' + Math.max(0, 3 - stats.wipes) : 'Trucos: ' + J.nt; } return ''; }
 function lateral() {
+  if (J.tipo === 'esc') { const c = CLASE[J.paso]; return c ? `<div class="si" style="font-size:22px;font-weight:900">${c[0]}</div><div style="font-size:16px">${teclas(c[1])}</div>` : '<div class="si" style="font-size:22px;font-weight:900">Clase terminada</div>'; }
   if (J.tipo === 'gira') return ZONAS[J.z].o.map(([k, n], i) => { const y = J.ok && J.ok[i] || (save.gira[J.z] || [])[i]; return `<div class="${y ? 'si' : ''}">${y ? '✓ ' : ''}${OBJ[k](n)}${k === 'boyas' && !y ? ` (${J.nb})` : ''}</div>`; }).join('');
   if (J.tipo === 'camp') return tablaC().slice(0, 5).map((r, i) => `<div class="${r.yo ? 'si' : ''}">${i + 1}. ${r.yo ? 'Tú' : nom(r.i)} ${f1(r.n)}</div>`).join('') + (tablaC().findIndex(r => r.yo) > 4 ? `<div class="si">${tablaC().findIndex(r => r.yo) + 1}. Tú ${f1(mejor2(J.notas))}</div>` : '');
   if (J.k === 'truco') return `<div class="si" style="font-size:22px;font-weight:900">${J.pide}</div><div>${COMO(J.pide)}</div>`; if (J.tipo === 'duelo') return J.pts.map((p, i) => `<div>Jugador ${i + 1}: ${fmt(p)}</div>`).join(''); return '';
 }
-function suceso(n) { const b = TODOS.concat('Firma', 'Del tubo al aire', 'Doble mortal').filter(t => n.startsWith(t)).sort((a, c) => c.length - a.length)[0] || n; J.hechos.add(b); if (J.k === 'truco' && b === J.pide) { J.nt++; tl = Math.min(40, tl + Math.max(6, 13 - J.nt * .5)); say('¡Bien! ' + J.nt); sfx('bank'); let x; do x = azar(TODOS); while (x === J.pide); J.pide = x; } }
+function suceso(n) { const b = TODOS.concat('Firma', 'Del tubo al aire', 'Doble mortal').filter(t => n.startsWith(t)).sort((a, c) => c.length - a.length)[0] || n; J.hechos.add(b); vida.tr[b] = 1; if (n.startsWith('Tubo ')) vida.tub += S.tubeT; if (J.tipo === 'esc') clase(n); if (J.k === 'truco' && b === J.pide) { J.nt++; tl = Math.min(40, tl + Math.max(6, 13 - J.nt * .5)); say('¡Bien! ' + J.nt); sfx('bank'); let x; do x = azar(TODOS); while (x === J.pide); J.pide = x; } }
 function banco(t) { if (J.tipo !== 'camp') return; const n = 10 * (1 - Math.exp(-t / CIRC[save.camp.c].k)); J.notas.push(n); say('Nota ' + f1(n)); }
 let latT = 0;
 function reglas(dt) {
-  if (J.tipo === 'pra') spec = 1; if (J.k === 'vidas') { L.c = Math.min(17, L.c + dt * .035); if (stats.wipes >= 3 && S.st !== 'wipe') return over(false); }
+  if (J.tipo === 'pra') spec = 1; if (J.tipo === 'esc') { if (J.paso === CLASE.length - 1 && !furia && !S.fl && S.st === 'face') spec = 1; clase(); if (J.sal && (J.sal -= dt) <= 0) return over(false); } if (J.k === 'vidas') { L.c = Math.min(17, L.c + dt * .035); if (stats.wipes >= 3 && S.st !== 'wipe') return over(false); }
   if (J.usaB) { const b = boya; if (!b.on) { b.g.visible = false; if ((b.w -= dt) < 0) { b.on = 1; b.x = S.x + 42; b.v = rnd(3.6, 6.6); } } else { const e = surf(clamp(b.x - xc, -2, 70), b.v), px = b.x, py = e.y + .35 * e.ty + .25, pz = e.z + .3; b.g.position.set(px, py, pz); b.g.rotation.set(Math.sin(T * 2.2) * .18, T, Math.cos(T * 1.8) * .18); b.g.visible = true; if (Math.abs(px - S.x) < 1.5 && Math.hypot(py - S.y, pz - S.z) < 2.2) { b.on = 0; b.w = .8; J.nb++; burst(30, S, 4); if (J.k !== 'truco') say('Boya ' + J.nb); sfx('bank'); } else if (px < S.x - 5) { b.on = 0; b.w = .8; } } } else boya.g.visible = false;
   if (J.tipo === 'gira') { J.ok = J.ok || []; ZONAS[J.z].o.forEach(([k, n], i) => { if (!J.ok[i] && !(save.gira[J.z] || [])[i] && LOGRO[k](n)) { J.ok[i] = 1; const a = save.gira[J.z] = save.gira[J.z] || []; a[i] = 1; store(); say('✓ ' + OBJ[k](n)); sfx('bank'); } }); }
-  if ((latT -= dt) < 0) { latT = .3; latH = lateral(); }
+  if ((latT -= dt) < 0) { latT = .3; latH = lateral(); trofeos(); }
 }
 function fin() {
   const R0 = (t, l, a, b) => { $('ot').textContent = t; $('res').innerHTML = l.map(x => `<span>${x}</span>`).join(''); $('b1').textContent = a[0]; acc1 = a[1]; $('b2').hidden = !b; if (b) { $('b2').textContent = b[0]; acc2 = b[1]; } $('b1').focus(); }, big = x => `<b style="font-size:34px">${x}</b>`, otra = () => play(lvl, J); boya.g.visible = false;
+  if (J.tipo === 'esc') return R0('Clase terminada', [big('11 de 11'), 'Ya sabes todo lo básico. Los demás trucos están en Cómo se juega.'], ['Primera manga', () => play(0)], ['Práctica', () => play(1, { tipo: 'pra', t: 0, titulo: 'Práctica' })]);
   if (J.tipo === 'gira') { const a = save.gira[J.z] = save.gira[J.z] || []; ZONAS[J.z].o.forEach(([k, n], i) => { if (k === 'caidas' && stats.wipes <= n && score >= ZONAS[J.z].o[0][1] / 2) a[i] = 1; }); store(); const c = a.filter(Boolean).length, sig = J.z < 7 && abre(J.z + 1); return R0(c === 6 ? 'Zona completa' : c + ' de 6 objetivos', [big(fmt(score) + ' puntos'), ...ZONAS[J.z].o.map(([k, n], i) => (a[i] ? '✓ ' : '○ ') + OBJ[k](n)), sig || J.z === 7 ? '' : 'Cumple 3 para abrir la zona siguiente'], sig ? ['Siguiente: ' + ZONAS[J.z + 1].n, () => gira(J.z + 1)] : ['Repetir', otra], sig ? ['Repetir', otra] : ['Zonas', () => modos('gira')]); }
   if (J.tipo === 'playa') { const b = save.pla[L.n] || 0; if (score > b) { save.pla[L.n] = score; store(); } return R0(L.n, [big(fmt(score) + ' puntos' + (score > b ? ', récord' : '')), `Mejor combo: ${fmt(stats.combo)}`, `Tiempo en tubo: ${stats.tube.toFixed(1)} s`, `Aéreo más alto: ${stats.air.toFixed(1)} m`, `Caídas: ${stats.wipes}`], ['Repetir', otra], ['Elegir otra ola', () => modos('mapa')]); }
   if (J.tipo === 'reto') { const v = { tubo: stats.tmax, vuelo: stats.air, boyas: J.nb, vidas: score, truco: J.nt }[J.k], r = RETOS.find(x => x.k === J.k), b = save.rec[J.k] || 0, tx = x => (r.u === ' s' || r.u === ' m' ? f1(x) : fmt(x)) + r.u; if (v > b) { save.rec[J.k] = v; store(); } return R0(r.n, [big(tx(v) + (v > b ? ', récord' : '')), 'Récord: ' + tx(Math.max(v, b)), `Puntos: ${fmt(score)}`], ['Repetir', otra], ['Retos', () => modos('retos')]); }
@@ -488,11 +548,12 @@ function mapaO() {
 }
 let mz = 'peru';
 function modos(t = tabM) {
-  tabM = t; menu(); $('menu').hidden = true; $('modos').hidden = false; const T = { camp: 'Campeonato', gira: 'Gira arcade', retos: 'Retos', duelo: 'Duelo' }, c = save.camp; let h = '';
+  tabM = t; menu(); $('menu').hidden = true; $('modos').hidden = false; const T = { camp: 'Campeonato', gira: 'Gira arcade', retos: 'Retos', duelo: 'Duelo', trof: 'Trofeos' }, c = save.camp; let h = '';
   if (t === 'mapa') h = mapaO();
   if (t === 'camp') { h = '<p>Cuatro fechas contra siete rivales. Los jueces puntúan cada combo de 0 a 10 y suman tus dos mejores notas.</p>'; if (c) h += `<h3>${CIRC[c.c].n}: fecha ${c.e + 1} de 4</h3><ol>` + general().map(r => `<li class="${r.yo ? 'si' : ''}">${r.yo ? 'Tú' : nom(r.i)}: ${r.p}</li>`).join('') + '</ol><div class="row"><button class="go" data-m="fecha">Competir</button><button data-m="deja">Abandonar circuito</button></div>'; else h += '<div class="el">' + CIRC.map((x, i) => `<button data-m="camp" data-i="${i}" ${i && !save.tit[i - 1] ? 'disabled' : ''}>${x.n}<small>${i && !save.tit[i - 1] ? 'Gana el circuito anterior' : x.d + (save.tit[i] ? '. Títulos: ' + save.tit[i] : '')}</small></button>`).join('') + '</div>'; }
   if (t === 'gira') h = '<p>Ocho zonas de dos minutos con seis objetivos cada una. Cumple tres para abrir la siguiente.</p><div class="el">' + ZONAS.map((z, i) => `<button data-m="gira" data-i="${i}" ${abre(i) ? '' : 'disabled'}>${z.n}<small>${abre(i) ? z.d + ', ' + f1(z.H) + ' m. ' + (save.gira[i] || []).filter(Boolean).length + ' de 6' : 'Cerrada'}</small></button>`).join('') + '</div>';
-  if (t === 'retos') h = '<div class="el">' + RETOS.map((r, i) => `<button data-m="reto" data-i="${i}">${r.n}<small>${r.d}${save.rec[r.k] ? '. Récord: ' + (r.u === ' s' || r.u === ' m' ? f1(save.rec[r.k]) : fmt(save.rec[r.k])) + r.u : ''}</small></button>`).join('') + '<button data-m="pra">Práctica<small>Sin límite y con la barra siempre llena</small></button></div>';
+  if (t === 'retos') h = '<div class="el">' + RETOS.map((r, i) => `<button data-m="reto" data-i="${i}">${r.n}<small>${r.d}${save.rec[r.k] ? '. Récord: ' + (r.u === ' s' || r.u === ' m' ? f1(save.rec[r.k]) : fmt(save.rec[r.k])) + r.u : ''}</small></button>`).join('') + '<button data-m="esc">Escuela<small>Aprende lo básico en 11 pasos</small></button><button data-m="pra">Práctica<small>Sin límite y con la barra siempre llena</small></button></div>';
+  if (t === 'trof') h = `<p>${nk(save.tro)} de ${TROF.length}. Puntos acumulados: ${fmt(vida.pts)}. Trucos distintos: ${nk(vida.tr)}.</p><div class="tf">` + TROF.map(([n, d]) => `<div class="${save.tro[n] ? 'si' : ''}">${save.tro[n] ? '✓ ' : ''}${n}<small>${d}</small></div>`).join('') + '</div>';
   if (t === 'duelo') h = `<p>Dos jugadores, tres turnos de 45 segundos cada uno en el mismo equipo. Gana quien sume más puntos.</p>${sw('Jugador 1', rider.cfg.per >= 0 ? nom(rider.cfg.per) : 'Tu surfista', 'p1')}${sw('Jugador 2', nom(save.p2), 'p2')}<div class="row"><button class="go" data-m="duelo">Empezar</button></div>`;
   $('mt').textContent = t === 'mapa' ? 'Mapa de olas' : 'Modos'; $('mtabs').hidden = t === 'mapa'; $('mtabs').innerHTML = Object.keys(T).map(k => `<button data-mt="${k}" aria-pressed="${k === t}">${T[k]}</button>`).join(''); $('mops').innerHTML = h;
 }
@@ -500,22 +561,22 @@ const elige = i => { save.oi = i; mz = OLAS[i].m; store(); const y = $('modos').
 $('modos').addEventListener('click', e => { const sg = e.target.closest('svg [data-o]'); if (sg) return elige(+sg.dataset.o);  const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, i = +d.i, N = EL.length; if (d.mt) return modos(d.mt); if (d.x) return menu(); if (d.z) { mz = d.z; if (OLAS[save.oi].m !== mz) save.oi = OLAS.findIndex(o => o.m === mz); return modos('mapa'); } if (d.o) return elige(+d.o); if (d.l) { save.lado[OLAS[save.oi].n] = +d.l; store(); return modos('mapa'); } if (d.m === 'playa') return playa(save.oi);
   if (d.p1) { const per = (Math.max(0, rider.cfg.per) + +d.p1 + N) % N; rider.set({ ...Surfista.DEF, ...EL[per][2], per }); viste({}); return modos(); } if (d.p2) { save.p2 = (save.p2 + +d.p2 + N) % N; store(); return modos(); }
   if (d.m === 'camp') { nuevoC(i); fecha(); } if (d.m === 'fecha') fecha(); if (d.m === 'deja') { save.camp = null; store(); modos(); } if (d.m === 'gira') gira(i); if (d.m === 'duelo') duelo(0, [0, 0]);
-  if (d.m === 'reto') { const r = RETOS[i]; play(r.l, { tipo: 'reto', k: r.k, t: r.t, titulo: r.n }); } if (d.m === 'pra') play(1, { tipo: 'pra', t: 0, titulo: 'Práctica' }); });
-$('go5').onclick = () => modos(tabM === 'mapa' ? 'camp' : tabM); $('go9').onclick = () => { mz = OLAS[save.oi] ? OLAS[save.oi].m : 'peru'; modos('mapa'); }; $('go6').onclick = () => { const c = $('como'); c.hidden = !c.hidden; $('go6').setAttribute('aria-expanded', String(!c.hidden)); if (!c.hidden) c.scrollIntoView({ block: 'nearest' }); };
+  if (d.m === 'reto') { const r = RETOS[i]; play(r.l, { tipo: 'reto', k: r.k, t: r.t, titulo: r.n }); } if (d.m === 'esc') escuela(); if (d.m === 'pra') play(1, { tipo: 'pra', t: 0, titulo: 'Práctica' }); });
+$('go7').onclick = escuela; $('go5').onclick = () => modos(tabM === 'mapa' ? 'camp' : tabM); $('go9').onclick = () => { mz = OLAS[save.oi] ? OLAS[save.oi].m : 'peru'; modos('mapa'); }; $('go6').onclick = () => { const c = $('como'); c.hidden = !c.hidden; $('go6').setAttribute('aria-expanded', String(!c.hidden)); if (!c.hidden) c.scrollIntoView({ block: 'nearest' }); };
 
 /* ---------- Controles ---------- */
 let KM = {}; const K = {}, TK = {}; const mapa = () => { KM = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' }; for (const k in save.keys) KM[save.keys[k]] = k; }; mapa();
 const TN = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: 'Espacio', ShiftLeft: 'Shift', ShiftRight: 'Shift der.', ControlLeft: 'Ctrl', Enter: 'Intro', Tab: 'Tab' }, tecla = k => { const c = save.keys[k]; return TN[c] || c.replace(/^(Key|Digit)/, ''); };
 const CN = ['Cámara cercana', 'Cámara lejana', 'Cámara lateral', 'Cámara en primera persona'], camb = () => { save.cam = (save.cam + 1) % 4; store(); say(CN[save.cam]); };
 let cap = null;
-addEventListener('keydown', e => { if (cap) { e.preventDefault(); if (e.code !== 'Escape' && !['KeyP', 'KeyM', 'KeyR'].includes(e.code)) { for (const k in save.keys) if (save.keys[k] === e.code) save.keys[k] = save.keys[cap]; save.keys[cap] = e.code; mapa(); store(); } cap = null; taller(); return; }
+addEventListener('keydown', e => { if (cine.on) { if (!$('foto').hidden) { if (e.code === 'Escape') $('fx').click(); return; } const q = { Escape: 'cx', KeyC: 'cc', KeyV: 'cv', KeyG: 'cf' }[e.code]; if (q) $(q).click(); else if (e.code === 'Space' && e.target.tagName !== 'BUTTON') $('cp').click(); else if (/^Arrow(Left|Right)$/.test(e.code) && e.target.id !== 'cr') salta((cine.t + (e.code === 'ArrowLeft' ? -.6 : .6)) / cine.dur); else return; if (e.target.tagName !== 'BUTTON') e.preventDefault(); return; } if (cap) { e.preventDefault(); if (e.code !== 'Escape' && !['KeyP', 'KeyM', 'KeyR'].includes(e.code)) { for (const k in save.keys) if (save.keys[k] === e.code) save.keys[k] = save.keys[cap]; save.keys[cap] = e.code; mapa(); store(); } cap = null; taller(); return; }
   const k = KM[e.code]; if (mode === 'play') { if (k) { if (k === 'cam' && !e.repeat) camb(); K[k] = 1; e.preventDefault(); } if (e.code === 'KeyR' && !e.ctrlKey && !e.metaKey && J.tipo !== 'camp' && J.tipo !== 'duelo') play(lvl, J); } if (e.repeat) return; if (e.code === 'KeyM') setMute(); if (e.code === 'Escape' && (ed || !$('modos').hidden)) return menu(); if (e.code === 'KeyP' || e.code === 'Escape') mode === 'play' ? over(true) : mode === 'pause' && resume(); });
 addEventListener('keyup', e => { const k = KM[e.code]; if (k) K[k] = 0; });
 const drop = () => { for (const o of [K, TK]) for (const k in o) o[k] = 0; }; addEventListener('blur', drop);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { drop(); if (mode === 'play') over(true); if (AC) AC.suspend(); } else if (AC) AC.resume(); });
 if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
 document.querySelectorAll('#pad button').forEach(b => { const s = on => e => { e.preventDefault(); TK[b.dataset.k] = on; b.classList.toggle('on', !!on); }; b.addEventListener('pointerdown', e => { s(1)(e); try { b.setPointerCapture(e.pointerId); } catch (x) {} }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, s(0)); });
-addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('contextmenu', e => e.target.id !== 'fi' && e.preventDefault());
 let padP = 0, padC = 0;
 function input() {
   const g = k => K[k] || TK[k] ? 1 : 0; let x = g('left') - g('right'), up = g('up'), dn = g('down'), act = g('act'), cut = g('cut'), gir = g('gir'), sp = g('sp'), flo = g('flo'), der = g('der'), est = g('est');
@@ -547,12 +608,12 @@ function taller(t = ed) {
   if (t === 'tabla') { const T = Surfista.TABLA[c.tabla], b = (n, v, m) => `<div class="bar"><span>${n}</span><i><u style="width:${Math.round(clamp((v - .6) / (m - .6), .05, 1) * 100)}%"></u></i></div>`; h += `<p>${BD[c.tabla]}</p>` + b('Velocidad', T.v * .9, 1) + b('Giro', T.g, 1.1) + b('Salto', T.a, 1.1) + b('Estabilidad', T.e, 1.4); }
   if (t === 'surfista' || t === 'tabla' || t === 'mito') h += '<div class="row"><button data-x="azar">Al azar</button><button data-x="base">Restablecer</button></div>';
   if (t === 'mito') h += '<p>Con cabeza y piel humanas vuelven peinado, barba, sombrero y ojos en Surfista.</p>';
-  if (t === 'elenco') h = `<p>${EL.length} monstruos de la mitología. Cada uno trae su tabla y se puede cambiar en las otras pestañas.</p><div class="el">` + EL.map((e, i) => `<button data-e="${i}" aria-pressed="${c.per === i}">${e[0]}<small>${e[1]}</small></button>`).join('') + '</div>';
+  if (t === 'elenco') h = `<p>${EL.length} monstruos de la mitología. Cada uno trae su tabla y un poder que se enciende 10 s al caer un especial. Todo se cambia en las otras pestañas.</p><p>` + Object.values(PODERES).filter(x => x.n).map(x => `<b>${x.n}</b>: ${x.d.toLowerCase()}`).join('. ') + '.</p><div class="el">' + EL.map((e, i) => `<button data-e="${i}" aria-pressed="${c.per === i}">${e[0]}<small>${e[1]}. ${PODERES[PODERES.DE[i]].n}</small></button>`).join('') + '</div>';
   if (t === 'rostro') h = rg('Estatura', 'c:alto', -1, 1, .05, c.alto, pc(c.alto)) + Object.keys(CA).map(k => rg(CA[k], 'c:' + k, D.f[k][0] ? -1 : 0, 1, .05, c.f[k] || 0, pc(c.f[k] || 0))).join('') + '<div class="row"><button data-x="azar">Al azar</button><button data-x="base">Restablecer</button></div>';
   if (t === 'trucos') h = Object.keys(TRU).map(k => `<h3>${k}</h3><dl>` + TRU[k].map(([a, b]) => `<dt>${a}</dt><dd>${b.replace(/\{(\w+)\}/g, (_, x) => tecla(x))}</dd>`).join('') + '</dl>').join('');
   $('th').textContent = { ajustes: 'Ajustes', ola: 'Ola libre', trucos: 'Trucos', elenco: 'Personajes' }[t] || 'Tu estilo';
   if (t === 'ola') h = fola() + rg('Tamaño', 'H', 2, 9, .2, o.H, o.H.toFixed(1) + ' m') + rg('Velocidad', 'c', 8, 16, .2, o.c, Math.round(o.c * 3.6) + ' km/h') + rg('Viento', 'vie', 0, 1, .05, o.vie, Math.round(o.vie * 100) + ' %') + sw('Hora y clima', o.pal, 'p') + sw('Rompe hacia', o.m ? 'la derecha' : 'la izquierda', 'ld') + '<p>Sin límite de tiempo ni meta.</p><div class="row"><button class="go" data-x="libre">Surfear esta ola</button></div>';
-  if (t === 'ajustes') h = fola() + sw('Cámara', CN[save.cam].replace('Cámara ', ''), 'k') + sw('Calidad', ['Rápida', 'Alta', 'Máxima', '4K'][save.cal], 'q') + `<p>Resolución actual: ${R.domElement.width} × ${R.domElement.height}</p>` + rg('Música', 'mus', 0, 1, .05, save.mus, Math.round(save.mus * 100) + ' %') + rg('Efectos', 'fx', 0, 1, .05, save.fx, Math.round(save.fx * 100) + ' %') + rg('Sensibilidad de giro', 'sen', .6, 1.4, .05, save.sen, Math.round(save.sen * 100) + ' %') + sw('Ayuda al caer', ['Experto', 'Normal', 'Fácil'][save.asis], 'as') + sw('Izquierda y derecha', save.inv ? 'Invertidas' : 'Normales', 'in') + sw('Vibración', save.vib ? 'Sí' : 'No', 'vb') + '<h3>Teclas</h3><div class="row"><button data-pk="0">Flechas</button><button data-pk="1">WASD + JKL</button></div>' + Object.keys(AN).map(k => `<div class="op"><span>${AN[k]}</span><button class="key" data-key="${k}">${cap === k ? 'Pulsa una tecla' : tecla(k)}</button></div>`).join('') + '<div class="row"><button data-x="teclas">Teclas originales</button></div>';
+  if (t === 'ajustes') h = fola() + sw('Cámara', CN[save.cam].replace('Cámara ', ''), 'k') + sw('Calidad', ['Rápida', 'Alta', 'Máxima', '4K'][save.cal], 'q') + `<p>Resolución actual: ${R.domElement.width} × ${R.domElement.height}</p>` + rg('Música', 'mus', 0, 1, .05, save.mus, Math.round(save.mus * 100) + ' %') + sw('Tema', save.tema ? MUSICA.TEMAS[save.tema - 1] : 'Según la hora', 'tm') + rg('Efectos', 'fx', 0, 1, .05, save.fx, Math.round(save.fx * 100) + ' %') + rg('Sensibilidad de giro', 'sen', .6, 1.4, .05, save.sen, Math.round(save.sen * 100) + ' %') + sw('Ayuda al caer', ['Experto', 'Normal', 'Fácil'][save.asis], 'as') + sw('Izquierda y derecha', save.inv ? 'Invertidas' : 'Normales', 'in') + sw('Vibración', save.vib ? 'Sí' : 'No', 'vb') + '<h3>Teclas</h3><div class="row"><button data-pk="0">Flechas</button><button data-pk="1">WASD + JKL</button></div>' + Object.keys(AN).map(k => `<div class="op"><span>${AN[k]}</span><button class="key" data-key="${k}">${cap === k ? 'Pulsa una tecla' : tecla(k)}</button></div>`).join('') + '<div class="row"><button data-x="teclas">Teclas originales</button></div>';
   $('ops').innerHTML = h; if (key && key !== '{}') { const f = [...$('tal').querySelectorAll('button,input')].find(e => JSON.stringify(e.dataset) === key); f && f.focus(); }
 }
 function salirEd() { if (!ed) return; ed = 0; cap = null; $('tal').hidden = true; scene.add(man); rider.body.visible = true; camP.x = -1e4; }
@@ -563,6 +624,7 @@ $('tal').addEventListener('click', e => {
   if (d.p) { const P = Object.keys(PAL); save.ola.pal = P[n(P.indexOf(save.ola.pal), d.p, 4)]; store(); start(4, 'taller'); return taller(); }
   if (d.ld) { save.ola.m = save.ola.m ? 0 : 1; store(); return taller(); }
   if (d.k) { save.cam = n(save.cam, d.k, 4); store(); return taller(); } if (d.q) { save.cal = n(save.cal, d.q, 4); dpr = dprM(); size(); store(); return taller(); }
+  if (d.tm) { save.tema = n(save.tema || 0, d.tm, MUSICA.TEMAS.length + 1); store(); audio(); return taller(); }
   if (d.as) { save.asis = n(save.asis, d.as, 3); store(); return taller(); } if (d.in) { save.inv = save.inv ? 0 : 1; store(); return taller(); } if (d.vb) { save.vib = save.vib ? 0 : 1; store(); return taller(); }
   if (d.pk) { save.keys = d.pk === '1' ? { left: 'KeyA', right: 'KeyD', up: 'KeyW', down: 'KeyS', cut: 'KeyJ', gir: 'KeyK', act: 'Space', sp: 'KeyO', flo: 'KeyL', der: 'KeyU', est: 'KeyI', cam: 'KeyC' } : { ...KD }; mapa(); store(); return taller(); }
   if (d.key) { cap = d.key; return taller(); }
@@ -586,9 +648,9 @@ let last = 0, slow = 0;
 function frame(now) {
   requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; if (G.stop) return; const dt = clamp(raw, .001, .04);
   slow = lerp(slow, raw > .5 ? .016 : raw, .03); if (slow > .03 && dpr > .7 && save.cal < 2) { dpr = Math.max(.7, dpr * .8); slow = .016; size(); if (dpr <= .7) costa.calidad(0); }
-  if (mode === 'pause') input(); tick(dt); draw(mode === 'pause' ? .0001 : dt); if (mode === 'play') { hud(dt); music(); }
+  if (mode === 'pause') input(); if (mode === 'cine') return pasoCine(dt); tick(dt); if (mode === 'play') graba(dt); draw(mode === 'pause' ? .0001 : dt); if (mode === 'play') hud(dt); if (mode === 'play' || mode === 'end') music(); eco();
   if (AC) { seaF.frequency.value = S.tube ? 420 : 700 + S.sp * 45; seaG.gain.value = mode === 'pause' ? .03 : S.tube ? .3 : .1 + S.sp * .004; }
 }
-const G = window.rompiente = { costa, modos, gira, duelo, fecha, nuevoC, over, save, boya, TODOS, get J() { return J; }, set tl(v) { tl = v; }, set score(v) { score = v; }, stats: () => stats, TRU, GN, EN, BF, set spec(v) { spec = v; }, get LV() { return LV; }, auto: false, stop: false, tick, draw, hud, play, over, taller, viste, rider, cam, I, retrato(v, f) { cam.fov = 22; cam.updateProjectionMatrix(); cam.position.copy(v).addScaledVector(f, 1.05); cam.lookAt(v); post(est, cam); }, set s(o) { Object.assign(S, o); }, get s() { return { ...S, q: S.x - xc, score, tl, mode, stats, spec, combo }; } };
+const G = window.rompiente = { poder, activa, cine, abreCine, pasoCine, cierraCine, graba, foto, escuela, trofeos, TROF, CLASE, rec, vida, efectos, get mejor() { return mejor; }, get furia() { return furia; }, get trail() { return trail; }, costa, modos, gira, duelo, fecha, nuevoC, over, save, boya, TODOS, get J() { return J; }, set tl(v) { tl = v; }, set score(v) { score = v; }, stats: () => stats, TRU, GN, EN, BF, set spec(v) { spec = v; }, get LV() { return LV; }, auto: false, stop: false, tick, draw, hud, play, over, taller, viste, rider, cam, I, retrato(v, f) { cam.fov = 22; cam.updateProjectionMatrix(); cam.position.copy(v).addScaledVector(f, 1.05); cam.lookAt(v); post(est, cam); }, set s(o) { Object.assign(S, o); }, get s() { return { ...S, q: S.x - xc, score, tl, mode, stats, spec, combo }; } };
 luces.push(dl, est.children[1]); size(); menu(); requestAnimationFrame(frame);
 }

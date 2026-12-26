@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rompiente</title>
-<meta name="claude:search" content="Rompiente es un juego de surf 3D arcade al estilo de los juegos de surf de PlayStation 2. La persona corre una ola que rompe, entra al tubo, hace aéreos con giros y agarres, y encadena combos en cuatro mangas contra reloj o surfea una ola libre a su medida. Trae 26 monstruos basados en mitos, como Zeus, Poseidón, Tiki y Anubis, y permite personalizar cabeza, piel, cuerpo, ropa, tabla, ola, cámara y teclas. El menú parece un afiche surfero de los años 70, con franjas onduladas y burbujas. Se juega con teclado, mando o pantalla táctil.">
+<meta name="claude:search" content="Rompiente es un juego de surf 3D arcade al estilo de los juegos de surf de PlayStation 2. La persona corre una ola que rompe, entra al tubo, hace aéreos con giros y agarres, y encadena combos en cuatro mangas contra reloj o surfea una ola libre a su medida. Trae 28 monstruos basados en mitos, como Zeus, Poseidón, Tiki y Anubis, y permite personalizar cabeza, piel, cuerpo, ropa, tabla, ola, cámara y teclas. El menú parece un afiche surfero de los años 70, con franjas onduladas y burbujas. Se juega con teclado, mando o pantalla táctil.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&family=Shrikhand&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#fff4dc;--sea:#04333c;--plum:#451a2c;--pink:#d8436b;--hot:#ff7a4d;--mango:#ffb13b;--sun:#ffd978;--soft:#fff4dc24;--gr:Shrikhand,Gilroy,Outfit,system-ui,sans-serif}
@@ -91,6 +91,11 @@ dt{font-weight:700}dd{margin:0}
 #pad div+div{grid-template-columns:repeat(3,1fr);gap:8px}#pad div+div button{width:62px;height:62px;font-size:12px}#pad button[data-k=cut],#pad button[data-k=gir],#pad button[data-k=act]{background:#ff7a4dc0;font-weight:700}#pad button[data-k=act]{grid-column:1/-1;width:100%!important;border-radius:31px;font-size:15px!important}
 #pad button.on{background:#ffffff80}
 #pad svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#meter.fu i{background:var(--fu)}#links .nu{background:var(--mango);color:var(--plum)}
+#tro{position:fixed;left:50%;top:18px;transform:translate(-50%,-140px);padding:12px 30px 14px;border-radius:34px 40px 30px 38px;background:var(--mango);color:var(--plum);text-align:center;transition:transform .45s cubic-bezier(.3,1.5,.5,1);pointer-events:none;z-index:9}#tro.on{transform:translate(-50%,0)}#tro b{display:block;font:400 26px/1.1 var(--gr)}#tro small{font-size:14px}
+.tf{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 22px;margin-top:14px}.tf div{opacity:.72}.tf .si{opacity:1}.tf small{display:block;font-weight:500;font-size:13px;color:var(--ink)}
+#cine{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(760px,calc(100vw - 24px));padding:6px 22px 10px;border-radius:30px 38px 28px 34px;background:#451a2cc8}#cine b{font:400 22px/1.2 var(--gr);color:var(--sun)}#cine input{flex:1 1 220px;height:32px;accent-color:var(--hot)}#cine>div{align-items:center}#cine div,#foto div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#cine button,#foto button{padding:6px 14px;background:var(--soft);font-size:15px}
+#foto{position:fixed;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;padding:18px;background:#2b0f1bf2;z-index:8}#foto img{max-width:100%;max-height:calc(100vh - 170px);border-radius:22px;-webkit-user-select:auto;user-select:auto}#foto p{margin:0;font-size:14px;text-align:center}#foto a{display:inline-flex;align-items:center;min-height:44px;padding:8px 22px;border-radius:99px;background:var(--mango);color:var(--plum);font-weight:700;text-decoration:none}
 .touch #pad.play{display:flex}
 .touch #mini{bottom:auto;top:92px}
 .touch #combo{bottom:310px}.touch #lat{font-size:12px}
@@ -120,7 +125,7 @@ dt{font-weight:700}dd{margin:0}
   <div id="abajo">
     <button id="ya"></button>
     <div id="lv"></div>
-    <div id="links"><button id="go9">Mapa de olas</button><button id="go5">Modos</button><button id="go0">Personajes</button><button id="go1">Tu estilo</button><button id="go3">Ajustes</button><button id="go6" aria-expanded="false" aria-controls="como">Cómo se juega</button></div>
+    <div id="links"><button id="go9">Mapa de olas</button><button id="go7">Escuela</button><button id="go5">Modos</button><button id="go0">Personajes</button><button id="go1">Tu estilo</button><button id="go3">Ajustes</button><button id="go6" aria-expanded="false" aria-controls="como">Cómo se juega</button></div>
     <div id="como" hidden>
   <dl>
     <dt>← →</dt><dd>Subir y bajar la pared. En el aire, girar.</dd>
@@ -143,13 +148,18 @@ dt{font-weight:700}dd{margin:0}
   <div><h2 id="mt">Modos</h2><div id="mtabs"></div><div id="mops"></div></div>
   <div class="row"><button data-x="volver">Menú</button></div>
 </section>
+<div id="tro" role="status"></div>
+<div id="cine" hidden><div><b id="ctit"></b><input id="cr" type="range" min="0" max="1000" value="0" aria-label="Posición en la repetición"></div><div><button id="cp">Pausa</button><button id="cc"></button><button id="cv"></button><button id="cf">Foto</button><button id="cx">Cerrar</button></div></div>
+<div id="foto" hidden><img id="fi" alt="Foto de la repetición"><p>Si el botón no la guarda, mantén pulsada la imagen o usa clic derecho.</p><div><a id="fd" download="rompiente.jpg">Guardar foto</a><button id="fx">Volver</button></div></div>
 <section class="panel" id="over" hidden>
-  <div><h2 id="ot"></h2><div id="res"></div><div class="row"><button class="go" id="b1"></button><button id="b2"></button><button id="b3">Menú</button></div></div>
+  <div><h2 id="ot"></h2><div id="res"></div><div class="row"><button class="go" id="b1"></button><button id="b2"></button><button id="b4" hidden></button><button id="b3">Menú</button></div></div>
 </section>
 <script src="three.min.js"></script>
 <script src="gente.js"></script>
 <script src="mitos.js"></script>
 <script src="surfista.js"></script>
+<script src="poderes.js"></script>
+<script src="musica.js"></script>
 <script src="mar.js"></script>
 <script src="costa.js"></script>
 <script src="olas.js"></script>

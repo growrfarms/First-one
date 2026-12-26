@@ -18,6 +18,16 @@ function forma(sx, m, f, alto) {
   for (const n in m) suma(P, dlt(sx + n, D.m[sx][n]), m[n] * k); for (const n in f) if (D.f[n] && f[n]) suma(P, dlt(n + (f[n] < 0 ? 0 : 1), D.f[n][f[n] < 0 ? 0 : 1]), Math.abs(f[n]) * k);
   const e = 1 + .07 * alto; let y0 = 9; for (let i = 0; i < NB; i++) y0 = Math.min(y0, P[i * 3 + 1]); for (let i = 0; i < NV; i++) { P[i * 3] *= e; P[i * 3 + 1] = (P[i * 3 + 1] - y0) * e; P[i * 3 + 2] *= e; } return P;
 }
+/* Volumen de gigante: aleja la piel del eje de cada hueso, con barriga muscular al centro; manos y pies crecen desde su articulación */
+let wB = null; const MOLE = { uarm: .55, farm: .5, farm2: .3, thigh: .2, shin: .28, clav: .4, chest: .2, sp2: .12 };
+function mole(P, m) {
+  if (!wB) { wB = new Int32Array(NB).fill(-1); for (let i = NV - 1; i >= 0; i--) wB[VI[i]] = i; } const si = bin(D.si, Uint8Array), sw = bin(D.sw, Uint8Array), J = l => { let x = 0, y = 0, z = 0; for (const i of l) { x += P[i * 3]; y += P[i * 3 + 1]; z += P[i * 3 + 2]; } return [x / l.length, y / l.length, z / l.length]; };
+  const B = D.bones.map(n => { const h = J(D.bn[n][0]), t = J(D.bn[n][1]), b = n.replace(/[LR]$/, ''), g = /^(hand|d\d[abc])/.test(b) ? 1 : b === 'foot' ? 2 : 0; return { h: g === 1 ? J(D.bn['hand' + n.slice(-1)][0]) : h, t, k: MOLE[b] || 0, g, d: [t[0] - h[0], t[1] - h[1], t[2] - h[2]] }; });
+  for (let i = 0; i < NB; i++) { const v = wB[i]; if (v < 0) continue; let x = 0, y = 0, z = 0; const p = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]];
+    for (let j = 0; j < 4; j++) { const w = sw[v * 4 + j] / 255; if (!w) continue; const b = B[si[v * 4 + j]], r = [p[0] - b.h[0], p[1] - b.h[1], p[2] - b.h[2]]; if (b.g) { const k = w * m * (b.g === 1 ? .3 : .16); x += r[0] * k; y += (b.g === 2 ? 0 : r[1]) * k; z += r[2] * k; continue; } if (!b.k) continue;
+      const l2 = b.d[0] ** 2 + b.d[1] ** 2 + b.d[2] ** 2, t = Math.min(1, Math.max(0, (r[0] * b.d[0] + r[1] * b.d[1] + r[2] * b.d[2]) / l2)), k = w * m * b.k * (.35 + .65 * Math.sin(Math.PI * t)); x += (r[0] - b.d[0] * t) * k; y += (r[1] - b.d[1] * t) * k; z += (r[2] - b.d[2] * t) * k; }
+    P[i * 3] += x; P[i * 3 + 1] += y; P[i * 3 + 2] += z; }
+}
 function normales(P, ix, n, mp) { const N = new Float32Array(n * 3); for (let t = 0; t < ix.length; t += 3) { let a = ix[t], b = ix[t + 1], c = ix[t + 2]; if (mp) { a = mp[a]; b = mp[b]; c = mp[c]; } a *= 3; b *= 3; c *= 3; const x1 = P[b] - P[a], y1 = P[b + 1] - P[a + 1], z1 = P[b + 2] - P[a + 2], x2 = P[c] - P[a], y2 = P[c + 1] - P[a + 1], z2 = P[c + 2] - P[a + 2], x = y1 * z2 - z1 * y2, y = z1 * x2 - x1 * z2, z = x1 * y2 - y1 * x2; for (const v of [a, b, c]) { N[v] += x; N[v + 1] += y; N[v + 2] += z; } }
   for (let i = 0; i < n * 3; i += 3) { const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; } return N; }
 const pick3 = (A, v) => { const o = new Float32Array(v.length * 3); for (let i = 0; i < v.length; i++) { const a = v[i] * 3; o[i * 3] = A[a]; o[i * 3 + 1] = A[a + 1]; o[i * 3 + 2] = A[a + 2]; } return o; };
@@ -132,7 +142,7 @@ class Rider {
     for (const G of [this.body, this.board]) while (G.children.length) { const o = G.children[0]; G.remove(o); o.geometry && o.geometry.dispose(); }
     const lin = x => new THREE.Color(x).convertSRGBToLinear(), [race, r, gg, bb] = c.piel === 3 && c.edad ? ['caucasian', .62, .48, .39] : PIEL[c.piel], U = this.U;
     const mc = { viejo: [0, .4, .8][c.edad] }; if (c.fisico) mc[['', 'musculo', 'flaco', 'gordo'][c.fisico]] = [0, .9, .8, .55][c.fisico] * (c.bestia && c.fisico !== 2 ? c.masa || 1 : 1); if (c.bestia && c.talla) mc.gordo = (mc.gordo || 0) + [0, .12, .28][c.talla]; if (race !== 'caucasian') mc[race === 'asian' ? 'asiatico' : 'africano'] = .7; else mc.caucasico = .6;
-    const tam = [1, 1.1, 1.2][c.talla], mt = c.bestia > 0, P = forma(sx, mc, mt ? { espalda: .7, cuello: .7, ...c.f } : c.f, c.alto + (tam - 1) / .07), N = normales(P, IX, NV, VI);
+    const tam = [1, 1.1, 1.2][c.talla], mt = c.bestia > 0, P = forma(sx, mc, mt ? { espalda: .7, cuello: .7, ...c.f } : c.f, c.alto + (tam - 1) / .07); if (c.mole) mole(P, c.mole); const N = normales(P, IX, NV, VI);
     // articulaciones en reposo, medidas sobre el cuerpo ya formado
     const J = l => { const v = V(); for (const i of l) v.add(V(P[i * 3], P[i * 3 + 1], P[i * 3 + 2])); return v.divideScalar(l.length); }; this.R = {}; for (const k in D.bn) this.R[k] = { h: J(D.bn[k][0]), t: J(D.bn[k][1]) };
     const rp = c.traje > 4 ? RK[c.traje - 5] : null, tj = rp ? 4 : c.cuerpo && c.traje === 4 ? 2 : c.traje;
