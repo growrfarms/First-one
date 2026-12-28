@@ -106,5 +106,5 @@ function armar(L, noche) {
 }
 function calidad(q) { q0 = q; for (const m of inst) m.count = m.fijo ? m.tot : Math.ceil(m.tot * [.35, .7, 1, 1][q]); }
 function mover(x, ver) { const i = Math.floor((x - 600) / P); tr[0].position.x = i * P; tr[1].position.x = (i + 1) * P; const t = U.t.value; if (avm) { aves.forEach((b, j) => { const a = b.a + t * b.v, cx = Math.floor(x / 420 + b.c - 1) * 420 + 170 + b.c * 31, cz = 48 + b.c % 3 * 22; avm.setMatrixAt(j, MM(cx + Math.cos(a) * b.r, b.h + Math.sin(a * 2 + j) * 2, cz + Math.sin(a) * b.r * .7, 1, 1, 1, -a, 0, .35)); }); avm.instanceMatrix.needsUpdate = true; } }
-return { armar, mover, calidad, tr };
+return { armar, mover, calidad, tr, kit: { une, caja, cil, bulto, MM, col }, ver(b) { for (const g of tr) g.visible = b; if (avm) avm.visible = b; } };
 }
