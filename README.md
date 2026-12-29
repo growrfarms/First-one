@@ -1,4 +1,4 @@
-# Rompiente
+# Lorenzo and the Boys
 
 Juego de surf y snowboard 3D para navegador. En el menú se elige Olas o Nieve. Abrir `index.html`; no requiere instalación ni compilación.
 
