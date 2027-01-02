@@ -28,7 +28,7 @@ Juego 3D de surf, snowboard y downhill en longboard para navegador. En el menú 
 ## Modos de olas
 Mangas, campeonato (3 circuitos de 4 fechas contra 7 rivales, con jueces), gira arcade (8 zonas con 6 objetivos), 5 retos, escuela de 11 pasos, práctica y duelo por turnos.
 
-Las 46 olas son distintas entre sí. Lado, fondo y paisaje siguen fichas públicas de surf; el trazado de la costa es una interpretación.
+Las 46 olas son distintas entre sí. Lado, fondo y paisaje siguen fichas públicas de surf; el trazado de la costa es una interpretación. Tono del agua medido en satélite en cada zona: [Sentinel-2 cloudless 2020](https://s2maps.eu) by EOX IT Services GmbH (datos Copernicus Sentinel modificados, CC BY-NC-SA 4.0) y Esri World Imagery para Cacimba do Padre.
 
 Repetición de los últimos 11 segundos en Pausa y del mejor momento al terminar: cinco cámaras, tres velocidades y fotos. 52 trofeos: 24 de olas, 16 de nieve y 12 de asfalto.
 
