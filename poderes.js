@@ -10,7 +10,7 @@ const PODERES = {
   luz: { n: 'Sol', d: 'La barra se llena el doble de rápido', a: '#fff6c0', b: '#ffa81c' },
   sombra: { n: 'Sombra', d: 'Perdona una caída', a: '#d8b0ff', b: '#5a1cd0' },
   // qué poder tiene cada criatura, en el orden de ELENCO
-  DE: ['rayo', 'agua', 'tierra', 'agua', 'viento', 'agua', 'agua', 'sombra', 'viento', 'tierra', 'luz', 'rayo', 'viento', 'sombra', 'sombra', 'tierra', 'tierra', 'luz', 'tierra', 'sombra', 'fuego', 'luz', 'fuego', 'agua', 'agua', 'agua', 'tierra', 'luz'],
+  DE: ['rayo', 'agua', 'tierra', 'agua', 'viento', 'agua', 'agua', 'sombra', 'viento', 'tierra', 'luz', 'rayo', 'viento', 'sombra', 'sombra', 'tierra', 'tierra', 'luz', 'tierra', 'sombra', 'fuego', 'luz', 'fuego', 'agua', 'agua', 'agua', 'tierra', 'luz', 'agua', 'viento', 'tierra', 'viento', 'rayo', 'luz', 'agua', 'agua', 'luz', 'rayo', 'fuego', 'viento'],
   DURA: 10
 };
 function crearPoderes(scene, U) {

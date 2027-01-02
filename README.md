@@ -16,6 +16,7 @@ Juego 3D de surf, snowboard y downhill en longboard para navegador. En el menú 
 - `costa.js`: costa 3D de cada lugar: terreno, vegetación, pueblo, faro, muelle, islotes, botes y aves.
 - `modos.js`: datos de circuitos, zonas y retos.
 - `mitos.js`: criaturas. Cabezas esculpidas con campos de distancia, 10 pieles generadas por código, piezas (cuernos, tentáculos, coronas, armas), elenco y firmas.
+- `humanos.js`: los 12 personajes humanos, inventados.
 - `poderes.js`: siete poderes elementales: partículas, rayos y onda de choque.
 - `musica.js`: ocho temas originales, dos para la nieve y uno para el asfalto, generados por código, con guitarra de cuerda pulsada.
 - `surfista.js`: cuerpo con esqueleto, ropa, peinados, tablas y poses.
@@ -34,7 +35,11 @@ Descenso, parque, medio tubo, salto gigante, slalom y avalancha en cada montaña
 ## Modos de asfalto
 Carrera (6 corredores), Eliminación (cada 14 segundos cae el último), Contrarreloj (contra tu fantasma) y Kilómetro lanzado (velocidad en el radar), en cada ruta, con medallas y récords. Tres niveles de rivales. Copa: tres copas de cuatro carreras. Escuela de 6 pasos.
 
+Rebufo: cada corredor deja una estela de viento visible de 24 m. Quien va dentro, jugador o rival, corre más; el impulso dura unos instantes al abrirse para pasar.
+
 ## Personajes
+40 personajes: 12 humanos y 28 monstruos. Humanos (`humanos.js`, personas inventadas): Mateo, Camila, Kaleo, Bruno, Aiko, Thabo, Ingrid, Salvador, Zuri, Declan, Renata y Kenji. Llevan chaqueta y guantes en la nieve, y casco, guantes y polera en el asfalto.
+
 28 monstruos, definidos en `ELENCO` (`mitos.js`): Zeus, Poseidón, Tiki, Kanaloa, Maui, Tritón, Neptuno, Anubis, Quetzalcóatl, Wiracocha, Inti, Thor, Sun Wukong, Hades, Medusa, Minotauro, Cíclope, Ra, Sobek, Fenrir, Surtr, Naylamp, Ai Apaec, Yacumama, Mama Cocha, Kraken, Hulk y Maestro Roshi. Los 26 mitológicos son diseño propio. Hulk y Maestro Roshi son versiones monstruo de personajes con dueño: solo para uso privado; quitarlos de `ELENCO`, `FIRMA` y `PODERES.DE` antes de publicar.
 
 Cada uno tiene un poder que se enciende 10 segundos al caer un especial: Rayo, Fuego, Marea, Coloso, Viento, Sol o Sombra.
@@ -46,7 +51,7 @@ Criatura: 17 cabezas, 10 pieles, 3 colores, 3 tamaños y 6 armas, combinables. C
 Rápida, Alta, Máxima y 4K (3840 × 2160 en pantalla 16:9). Desde Alta: escena HDR, suavizado de bordes 4x y resplandor.
 
 ## Controles
-Palanca analógica en pantalla, en mando y en teclado (las teclas entran de forma gradual), y cuatro botones. Ningún truco pide más de dos botones.
+Palanca analógica en pantalla (base fija), en mando y en teclado (las teclas entran de forma gradual), y cuatro botones. Ningún truco pide más de dos botones.
 
 | Control | Olas | Nieve | Asfalto | Teclado | Mando |
 |---|---|---|---|---|---|
@@ -56,7 +61,7 @@ Palanca analógica en pantalla, en mando y en teclado (las teclas entran de form
 | Botón 1 | Aire (cargar y soltar) | Ollie (cargar y soltar) | Impulso; en marcha, turbo | Espacio | A |
 | Botón 2 | Cutback | Slash | Derrape | Z | X |
 | Botón 3 | 180/360 | 180/360 | Frenada cruzada | X | B |
-| Botón 4 | Estilo | Estilo | Agacharse | C | Y |
+| Botón 4 | Estilo | Estilo | No se usa | C | Y |
 | Cámara, pausa, sonido, reiniciar | | | | V, P, M, R | Select, Start |
 
 En el aire cada botón tiene nueve trucos: uno por dirección de la palanca y uno sin ella. Dos botones a la vez dan otros seis y, con la barra llena, seis especiales. Los rótulos de los botones cambian según el momento. Lista completa en Tu estilo > Trucos.

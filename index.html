@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lorenzo and the Boys</title>
-<meta name="claude:search" content="Lorenzo and the Boys es un juego de surf, snowboard y downhill en longboard 3D arcade al estilo de los juegos de surf de PlayStation 2. La persona corre una ola que rompe, entra al tubo y hace aéreos, o baja una montaña nevada con saltos, barandas y medio tubo, o corre carreras de downhill en tabla larga con derrapes, turbo y cinco rivales. Se maneja con una palanca analógica y cuatro botones, y ningún truco pide más de dos. Trae 28 monstruos basados en mitos, como Zeus, Poseidón, Tiki y Anubis, y permite personalizar cabeza, piel, cuerpo, ropa, tabla, ola, cámara y teclas. El menú parece un afiche surfero de los años 70, con franjas onduladas y burbujas. Se juega con teclado, mando o pantalla táctil con palanca virtual.">
+<meta name="claude:search" content="Lorenzo and the Boys es un juego de surf, snowboard y downhill en longboard 3D arcade al estilo de los juegos de surf de PlayStation 2. La persona corre una ola que rompe, entra al tubo y hace aéreos, o baja una montaña nevada con saltos, barandas y medio tubo, o corre carreras de downhill en tabla larga con derrapes, turbo y cinco rivales. Se maneja con una palanca analógica y cuatro botones, y ningún truco pide más de dos. Trae 12 personajes humanos inventados y 28 monstruos basados en mitos, como Zeus, Poseidón, Tiki y Anubis, y permite personalizar cabeza, piel, cuerpo, ropa, tabla, ola, cámara y teclas. El menú parece un afiche surfero de los años 70, con franjas onduladas y burbujas. Se juega con teclado, mando o pantalla táctil con palanca virtual.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&family=Shrikhand&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#fff4dc;--sea:#04333c;--plum:#451a2c;--pink:#d8436b;--hot:#ff7a4d;--mango:#ffb13b;--sun:#ffd978;--soft:#fff4dc24;--gr:Shrikhand,Gilroy,Outfit,system-ui,sans-serif}
@@ -97,6 +97,7 @@ dt{font-weight:700}dd{margin:0}
 #rom button b{display:block;font-weight:700}#rom button b.l{font-size:.82em}#rom button small{display:block;font-size:.76em;font-weight:500;opacity:.86;margin-top:1px}
 #rom button.on{transform:translateY(calc(4px*var(--k))) scale(.96);filter:brightness(1.25);opacity:1}
 #rom [data-k=act]{left:50%;top:calc(50% + 56px*var(--k));--b:#f0643a;--s:#a83a1c}#rom [data-k=est]{left:50%;top:calc(50% - 56px*var(--k));--b:#ffb13b;--s:#c27a10;color:#451a2c;text-shadow:none}#rom [data-k=cut]{left:calc(50% - 56px*var(--k));top:50%;--b:#1a9a98;--s:#0c5c62}#rom [data-k=gir]{left:calc(50% + 56px*var(--k));top:50%;--b:#d8436b;--s:#8a2142}
+#rom.tres [data-k=est]{display:none}
 #rom>i{position:absolute;left:50%;top:50%;width:calc(16px*var(--k));height:calc(16px*var(--k));margin:calc(-8px*var(--k));border-radius:50%;background:#fff4dcaa;box-shadow:0 0 0 calc(3px*var(--k)) #451a2c66}
 .zur #zp{left:auto;right:0}.zur #pal{left:calc(100% - 104px*var(--k))}.zur #rom{right:auto;left:calc(14px*var(--k))}.zur #combo{bottom:9%}
 #meter.fu i{background:var(--fu)}#links .nu{background:var(--mango);color:var(--plum)}
@@ -169,6 +170,7 @@ dt{font-weight:700}dd{margin:0}
 <script src="three.min.js"></script>
 <script src="gente.js"></script>
 <script src="mitos.js"></script>
+<script src="humanos.js"></script>
 <script src="surfista.js"></script>
 <script src="poderes.js"></script>
 <script src="musica.js"></script>
