@@ -28,6 +28,7 @@ function texEspuma() {
     d[i] = 255 * clamp(e1 * e1 * .75 + e2 * e2 * .45 * (.4 + n1) + (n4 - .5) * .12, 0, 1); d[i + 1] = 255 * clamp(1 - c[0] * 1.15, 0, 1); d[i + 2] = 255 * clamp((cl - .5) * 1.9 + .5, 0, 1); d[i + 3] = 255 * (n3 * .4 + n4 * .35 + n5 * .25);
   } return dt(d, N);
 }
+U.car = { value: new THREE.Vector4(.35, .36, 0, 0) }; U.mr = { value: new THREE.Vector4(.3, .08, 0, 0) }; U.cor = { value: new THREE.Vector2() };
 U.wt = { value: texOndas() }; U.ft = { value: texEspuma() };
 const blanco = dt(new Uint8Array([255, 255, 255, 255]), 1); U.shm = { value: blanco }; U.shM = { value: new THREE.Matrix4() };
 
@@ -75,12 +76,14 @@ const skyMat = new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, dep
 const sky = new THREE.Mesh(new THREE.SphereGeometry(2400, 32, 20), skyMat); sky.renderOrder = -2; sky.frustumCulled = false; scene.add(sky);
 
 /* ---------- Agua ---------- */
-const COMUN = 'uniform float t,H,xc,vie,ft0,fk;uniform sampler2D wt,ft;uniform samplerCube env;uniform vec3 sun,sunC,deep,mid,glow,hor;uniform sampler2D cz;';
+const COMUN = 'uniform float t,H,xc,vie,ft0,fk;uniform sampler2D wt,ft;uniform samplerCube env;uniform vec3 sun,sunC,deep,mid,glow,hor;uniform sampler2D cz;uniform vec4 car,mr;uniform vec2 cor;';
 const seaMat = new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, extensions: { derivatives: true },
   vertexShader: `attribute vec2 a;attribute vec3 pB,nB;varying vec3 P,N;varying vec2 A;varying float Q,W;${COMUN}
-  void main(){vec4 w=modelMatrix*vec4(position.x,mix(position.yz,pB.xy,fk),1.);Q=position.x;A=vec2(a.x,mix(a.y,pB.z,fk));float v=a.x;vec3 n=normalize(mix(normal,nB,fk));vec2 u=vec2(w.x,A.y-t*6.);
+  void main(){vec4 w=modelMatrix*vec4(position.x,mix(position.yz,pB.xy,fk),1.);Q=position.x;A=vec2(a.x,mix(a.y,pB.z,fk));float v=a.x;vec3 n=normalize(mix(normal,nB,fk));if(cor.y<-.5)n.x=-n.x;vec2 u=vec2(w.x,A.y-t*6.);
     float far=smoothstep(1.,.75,v)+smoothstep(15.25,15.6,v);vec2 g=vec2(0.);float y=0.;
     for(int i=0;i<4;i++){float f=float(i),k=.11+f*.085;vec2 d=vec2(sin(f*2.1+.4),cos(f*2.1+.4));float ph=dot(d,w.xz)*k+t*sqrt(9.8*k)+f*3.;float am=(.3-f*.055)*(.6+.7*vie);y+=am*sin(ph);g+=d*k*am*cos(ph);}
+    // líneas de mar de fondo que llegan detrás de la ola
+    float ld=smoothstep(15.05,15.35,v)*smoothstep(1400.,500.,abs(w.z)),lf=(w.z+w.x*mr.z)*mr.y-t*.9+.5*sin(w.x*.006),ls=.5+.5*sin(lf);y*=mix(.55,1.5,car.x);w.y+=ld*mr.x*ls*ls*ls;g.y+=ld*mr.x*mr.y*3.*ls*ls*.5*cos(lf);
     w.y+=y*far;n=normalize(n-vec3(g.x,0.,g.y)*far);
     float ww=max(smoothstep(1.2,2.2,v)*(1.-smoothstep(12.8,14.6,v))*smoothstep(-14.-ft0,-22.-ft0,Q),smoothstep(1.3,1.9,v)*(1.-smoothstep(2.9,3.4,v))*smoothstep(-2.,-7.,Q)*.55);
     float lp=smoothstep(8.2,9.8,v)*(1.-smoothstep(11.2,13.,v))*smoothstep(7.,-2.,Q);
@@ -92,6 +95,7 @@ const seaMat = new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, e
   #include <packing>
   float sha(){vec4 s=shM*vec4(P,1.);s.xyz/=s.w;if(s.x<.01||s.x>.99||s.y<.01||s.y>.99||s.z>1.)return 1.;float r=0.;for(int i=0;i<9;i++){vec2 o=vec2(mod(float(i),3.)-1.,floor(float(i)/3.)-1.)*.0016;r+=step(s.z-.0012,unpackRGBAToDepth(texture2D(shm,s.xy+o)));}return r/9.;}
   void main(){
+    if((P.x-cor.x)*cor.y<0.)discard;
     float v=A.x;vec3 toC=cameraPosition-P;float dist=length(toC);vec3 V=toC/dist,n=normalize(N);bool bk=dot(n,V)<0.;if(bk)n=-n;
     vec2 u=vec2(P.x,A.y-t*6.);float fl=smoothstep(1.2,.9,v)+smoothstep(15.,15.4,v),cara=smoothstep(2.6,4.,v)*(1.-smoothstep(12.,14.,v));if(fl>.5)u=P.xz+vec2(0.,-t*1.2);
     vec2 g=(texture2D(wt,u*vec2(.041,.029)).xy-.5)*.75+(texture2D(wt,mat2(.8,.6,-.6,.8)*u*vec2(.13,.1)+t*.012).xy-.5)*.8;
@@ -100,7 +104,7 @@ const seaMat = new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, e
     float fino0=smoothstep(5.,8.,v)*(1.-smoothstep(11.8,13.4,v))*smoothstep(12.,-2.,Q);
     // estrías verticales del agua estirada
     float lam=texture2D(ft,vec2(u.x*.21,u.y*.018)).b,lam2=texture2D(ft,vec2(u.x*.83+lam*.25,u.y*.045)).b,est=lam*.6+lam2*.4;
-    vec3 T=vec3(1,0,0),B=normalize(cross(n,T)+1e-5);float fz=(.3+.42*vie)*mix(1.,.6,cara)/(1.+dist*.012);
+    vec3 T=vec3(1,0,0),B=normalize(cross(n,T)+1e-5);float fz=(.3+.42*vie)*mix(.42,1.+.9*cer,car.x)*mix(1.,.6,cara)/(1.+dist*.012);
     g.x+=(texture2D(ft,vec2(u.x*.83+lam*.25+.012,u.y*.045)).b-lam2)*(5.+5.*fino0)*mix(.1,1.,dentro)*cara*cer;
     // interior del tubo: hilos finos que suben por la pared y pasan por el techo
     vec2 h1=vec2(u.x*1.9+lam*.35,u.y*.075),h2=vec2(u.x*4.7+lam2*.5,u.y*.16);float f1=texture2D(ft,h1).b,f2=texture2D(ft,h2).b,hil2=f1*.5+f2*.28+lam2*.22,adn=dentro*cer;
@@ -119,12 +123,15 @@ const seaMat = new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, e
     // aguas bajas junto a la orilla
     float ci=P.x/2400.*1024.-.0,c0=floor(ci),orz=mix(texture2D(cz,vec2((c0+.5)/1024.,.5)).r,texture2D(cz,vec2((c0+1.5)/1024.,.5)).r,ci-c0),ds=mix(999.,orz-P.z,fl*step(20.,P.z)),baj=smoothstep(95.,4.,ds);
     float fon=texture2D(ft,P.xz*.013).b;col=mix(col,mid*1.15+glow*.2,baj*.75);col*=1.-.45*baj*smoothstep(.5,.68,fon)*smoothstep(8.,30.,ds);
+    // fondo de piedra y algas que se ven desde arriba
+    float pla=smoothstep(3.4,1.,v)*smoothstep(-8.,2.,Q)*step(-20.,P.z)*smoothstep(160.,50.,P.z);if(car.z>.01){float pi=texture2D(ft,P.xz*.021).b*.6+texture2D(ft,P.xz*.067+.3).b*.4,ro=smoothstep(.44,.6,pi);col=mix(col,mix(mid*1.1+glow*.28,deep*.38,ro),car.z*pla*.8);}
+    if(car.w>.01){float ag=texture2D(ft,vec2(P.x*.011,P.z*.034)).b,a2=texture2D(ft,vec2(P.x*.09,P.z*.22)).r;col=mix(col,vec3(.05,.034,.008)*(.5+a2),car.w*smoothstep(.56,.7,ag+.12*a2)*max(pla,fl*smoothstep(260.,120.,abs(P.z)))*.85);}
     // reflejo
     vec3 r=reflect(-V,m);r.y=abs(r.y)+.035*fl;float ro=clamp(dist*.012,0.,3.);vec3 cie=textureCubeLodEXT(env,r,2.1+ro).rgb;float bajo=smoothstep(1.,-6.,Q)*smoothstep(1.,2.5,v)*(1.-smoothstep(9.8,10.6,v)),cerca=smoothstep(18.,3.,dist)*bajo;{float sal=smoothstep(.3,.96,r.x);vec3 boca=textureCubeLodEXT(env,normalize(vec3(1.,.1+.25*r.y,r.z*.7)),2.).rgb*mix(vec3(1.),glow/max(glow.r,max(glow.g,glow.b)),.55);cie=mix(cie,mix(col*.8+mid*.22+glow*.05,boca,sal),bajo);}
     float fr=.02+.98*pow(1.-nv,5.);fr=min(fr,mix(.75,mix(.5,.8,dentro),cara));fr=mix(fr,max(fr,.05+.16*smoothstep(.55,.98,r.x)),dentro);fr*=1.-.35*cerca;col=mix(col,cie,fr);
     vec3 hv=normalize(V+sun);float nh=max(dot(m,hv),0.),rg=.0022+dist*.00016;float D=rg/(3.1416*pow(nh*nh*(rg-1.)+1.,2.));col+=sunC*min(D*.02,3.)*(1.-dentro)*sh*step(.0,dot(m,sun)+.3);
     // cobertura de espuma
-    float f=.2+.1*up*cara+.1*vie;
+    float f=mix(.03,.5,car.y)+.1*up*cara+.1*vie;if(mr.w>.01){float bd=mix(9.6,4.2,clamp((9.-Q)/15.,0.,1.)*mr.w)+(texture2D(ft,vec2(u.x*.16,t*.11)).b-.5)*2.6;f=max(f,smoothstep(bd-.5,bd+.9,v)*(1.-smoothstep(11.,13.,v))*smoothstep(11.,5.,Q)*(.6+.3*mr.w));}
     f=max(f,smoothstep(8.6,10.1,v)*(1.-smoothstep(10.9,12.8,v))*smoothstep(7.,-2.,Q)*mix(.74,.9,dentro));
     f=max(f,smoothstep(1.2,2.1,v)*(1.-smoothstep(2.9,3.7,v))*smoothstep(-1.5,-8.,Q)*.93);
     f=max(f,W);f=max(f,smoothstep(9.4,10.2,v)*(1.-smoothstep(10.2,12.,v))*smoothstep(1.,-6.,Q)*(.56+.45*lam2));
@@ -154,9 +161,9 @@ const seaMat = new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, e
 let sea = null;
 /* Una sola malla con las dos formas de la ola (fa y fb): el sombreador pasa de una a otra con fk */
 function malla(L, fa, fb) {
-  if (sea) { scene.remove(sea); sea.geometry.dispose(); }
+  if (sea) { scene.remove(sea); scene.remove(par); sea.geometry.dispose(); }
   const qs = [-1500, -800, -400, -200]; for (let q = -112; q < -44; q += 1.6) qs.push(q); for (let q = -44; q < 24; q += .34) qs.push(q); for (let q = 24; q < 60; q += 1) qs.push(q); for (let q = 60; q < 160; q += 4) qs.push(q); qs.push(200, 300, 500, 900, 1500);
-  const vs = []; for (let i = 0; i <= 26; i++) vs.push(1 - Math.pow(1 - i / 26, 1.6)); for (let v = 1.1; v < 14.95; v += .1) vs.push(v); for (let i = 0; i <= 26; i++) vs.push(15 + .999 * Math.pow(i / 26, 1.6));
+  const vs = []; for (let i = 0; i <= 26; i++) vs.push(1 - Math.pow(1 - i / 26, 1.6)); for (let v = 1.1; v < 14.95; v += .1) vs.push(v); for (let i = 0; i <= 64; i++) vs.push(15 + .999 * Math.pow(i / 64, 1.3));
   const m = vs.length, ix = []; let j4 = vs.findIndex(v => v >= 4); for (let i = 1; i < qs.length; i++) for (let j = 1; j < m; j++) { const a = i * m + j; ix.push(a, a - 1, a - m, a - 1, a - m - 1, a - m); }
   const cara = f => { const pos = [], arc = []; for (const q of qs) { const c = ctrl(q, f), row = []; let s = 0, pr = null; for (let j = 0; j < m; j++) { const p = evalP(c, Math.min(15.999, vs[j]), L.H); if (pr) s += Math.hypot(p.z - pr.z, p.y - pr.y); pr = p; row.push(s); pos.push(q, p.y, j === 0 ? 900 : j === m - 1 ? -1400 : p.z); } for (const x of row) arc.push(x - row[j4]); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); return { g, pos, arc }; };
@@ -164,7 +171,11 @@ function malla(L, fa, fb) {
   for (let i = 0; i < n; i++) { at[i * 2] = Math.min(15.999, vs[i % m]); at[i * 2 + 1] = A.arc[i]; pB[i * 3] = B.pos[i * 3 + 1]; pB[i * 3 + 1] = B.pos[i * 3 + 2]; pB[i * 3 + 2] = B.arc[i]; }
   g.setAttribute('a', new THREE.BufferAttribute(at, 2)); g.setAttribute('pB', new THREE.BufferAttribute(pB, 3)); g.setAttribute('nB', B.g.attributes.normal);
   sea = new THREE.Mesh(g, seaMat); sea.frustumCulled = false; sea.visible = wake ? wake.visible : true; scene.add(sea);
+  if (!parM) { parM = seaMat.clone(); parM.uniforms = { ...U, cor: corB }; } par = new THREE.Mesh(g, parM); par.scale.x = -1; par.frustumCulled = false; par.visible = false; scene.add(par);
 }
+/* Pico: la misma ola rompe también hacia el otro lado; las dos mitades nacen juntas en x0 y se separan */
+let par = null, parM = null; const corB = { value: new THREE.Vector2() };
+function pico(xc, hay) { const on = hay && xc < 170 && sea.visible; par.visible = on; U.cor.value.set(-13, on ? 1 : 0); corB.value.set(-13, -1); par.position.x = -26 - xc; }
 let wake = null;
 
 /* ---------- Partículas ---------- */
@@ -185,7 +196,7 @@ wake = new THREE.Mesh(tg, new THREE.ShaderMaterial({ uniforms: U, transparent: t
   vertexShader: 'attribute float o;varying float k;varying vec2 w;void main(){k=o;w=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: `varying float k;varying vec2 w;uniform sampler2D ft;uniform samplerCube env;uniform vec3 sunC,hor;void main(){float e=abs(w.x);vec4 a=texture2D(ft,vec2(w.y*.16,w.x*.16)),b=texture2D(ft,vec2(w.y*.6,w.x*.33+.3));float f=smoothstep(1.02-k,1.42-k,a.r*.55+b.b*.4+b.a*.35-smoothstep(.35,1.,e)*.7+.12*smoothstep(.2,.7,e))*smoothstep(0.,.12,k);if(f<.01)discard;vec3 am=textureCubeLodEXT(env,vec3(0.,1.,.2),7.).rgb;gl_FragColor=vec4(mix(am*.72+sunC*.25,vec3(dot(am*.72+sunC*.25,vec3(.3,.5,.2))),.5)*(.8+.3*b.a),f*.92);${FIN}}` }));
 wake.frustumCulled = false; wake.renderOrder = 1; scene.add(wake);
-return { cielo, malla, ver(b) { wake.visible = b; if (sea) sea.visible = b; U.pn.value = b ? 0 : 1; }, emit, parts, NT, tp, ta, tu, get sea() { return sea; }, sky, skyMat, envTex: () => pmo && pmo.texture,
+return { cielo, malla, pico, ver(b) { wake.visible = b; if (sea) sea.visible = b; U.pn.value = b ? 0 : 1; }, emit, parts, NT, tp, ta, tu, get sea() { return sea; }, sky, skyMat, envTex: () => pmo && pmo.texture,
   estela() { tg.attributes.position.needsUpdate = tg.attributes.o.needsUpdate = tg.attributes.uv.needsUpdate = true; },
   limpiar() { for (const d of pd) d.l = 0; }, sombra(l) { if (l.shadow.map) { U.shm.value = l.shadow.map.texture; U.shM.value = l.shadow.matrix; } } };
 }

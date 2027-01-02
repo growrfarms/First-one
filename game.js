@@ -24,6 +24,7 @@ const HEAT = 90, EL = Surfista.ELENCO;
 const KD = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown', cut: 'KeyZ', gir: 'KeyX', act: 'Space', est: 'KeyC', cam: 'KeyV' };
 let save = { un: 1, best: [0, 0, 0, 0], r: {}, ola: { H: 4.6, c: 11, vie: .3, pal: 'Día', m: 0 }, keys: { ...KD }, mus: .7, fx: .9, cam: 0, cal: 1, forma: 0, lado: {}, pla: {}, oi: 6, sen: 1, asis: 1, inv: 0, vib: 1, camp: null, tit: [0, 0, 0], gira: [], rec: {}, p2: 3, viva: 1, lenta: 1, pal: 0, pt: 1, zur: 0, zm: .12, res: 1.4, dep: 0, dv: {}, nv: { mt: 0, r: {}, li: 1 } };
 try { const s = JSON.parse(localStorage.getItem('rompiente') || 'null'); if (s && Array.isArray(s.best)) save = Object.assign(save, s, { keys: Object.assign({ ...KD }, s.keys), ola: Object.assign(save.ola, s.ola), nv: Object.assign(save.nv, s.nv) }); } catch (e) {}
+if (save.v12 !== 1) { save.v12 = 1; save.lado = {}; for (const k in save.dv) delete save.dv[k].d; } // los lados guardados antes de verificarlos se borran
 if (save.kv !== 8) { save.kv = 8; save.keys = { ...KD }; }
 if (!PAL[save.ola.pal]) save.ola.pal = 'Día';
 const store = () => { try { localStorage.setItem('rompiente', JSON.stringify(save)); } catch (e) {} };
@@ -39,26 +40,28 @@ const ARC = [0,0,0,0,0,0,0,.1,.35,.7,1,.8,.35,.05,0,0,0];
    versión abierta (FA) y otra más tubo (FB). FK: mezcla; FV: forma del momento; FT: metros que se corre la espuma */
 let FA = 0, FB = 0, FK = 0, FV = 0, FT = 0;
 const corre = f => f > 0 ? 14 * f : 8 * f, mezcla = k => { FK = k; FV = lerp(FA, FB, k); FT = lerp(corre(FA), corre(FB), k); U.fk.value = k; U.ft0.value = FT; };
-const forma = (f, viva) => { const a = viva ? .38 : 0; FA = clamp(f - a, -1, 1); FB = clamp(f + a, -1, 1); mezcla(FB > FA ? .5 : 0); };
-const vive = () => { if (FA !== FB) mezcla(ss(-.45, .45, -Math.sin(T * .331 + .35 * Math.sin(T * .13)))); };
+const forma = (f, viva) => { const a = viva ? CR.ri[1] : 0; FA = clamp(f - a, -1, 1); FB = clamp(f + a, -1, 1); mezcla(FB > FA ? .5 : 0); };
+const vive = () => { if (FA !== FB) mezcla(ss(-.45, .45, -Math.sin(T * CR.ri[0] + .35 * Math.sin(T * .13)))); };
 /* Forma fina de cada rompiente (ver playas.js): pared, labio, ojo del tubo, hombro, escalón y hoyo */
 const SH0 = [0, 0, 0, 1, 0, 0]; let SH = SH0;
+/* Carácter de la ola: pk pico (cuánto baja el hombro), s2 segunda sección que se levanta adelante, cu curva de la cresta hacia la orilla, es alto de la espuma, ch rizo del viento, re espuma vieja, ar fondo visible, al algas, li líneas de fondo [alto, separación en m, sesgo], de derrame, ri ritmo [velocidad, amplitud], pi pico a dos lados, ro rocío de la cresta */
+const CR0 = { pk: 0, s2: 0, cu: 0, es: 1, ch: .35, re: .36, ar: 0, al: 0, li: [.3, 80, 0], de: 0, ri: [.331, .38], pi: 0, ro: 0 }; let CR = CR0;
 const KPA = [0, 0, .12, .3, .5, .6, .55, .35, .1, 0, 0, 0, 0, 0, 0, 0, 0], KLA = [0, 0, 0, 0, 0, 0, 0, .02, .07, .16, .32, .3, .1, 0, 0, 0, 0], KOJ = [0, 0, 0, -.02, -.1, -.2, -.22, -.12, 0, .04, .06, .05, 0, 0, 0, 0, 0], KHO = [0, 0, .035, .1, .07, .02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 function ctrl(q, f = FV) {
   const [pa, la, oj, ho, es, hy] = SH;
   const go = Math.max(0, -f) * .88, tu = Math.max(0, f), FT = corre(f);
   const a = lerp(ss(3, 30 * ho, q), 1, go), t = ss(3.5, -5, q) * (1 - go), d = ss(-16 - FT, -25 - FT, q);
-  const h = (1 - .5 * ss(22 * ho, 70 * ho, q)) * (1 - ss(70 * ho, 150 * ho, q)), kq = (1 - ss(18 * ho, 60 * ho, q)) * (1 - d) * (1 - ss(-45, -110, q)), b = Math.sin(Math.PI * t), o = [];
+  const h = (1 - .5 * ss(22 * ho, 70 * ho, q)) * (1 - ss(70 * ho, 150 * ho, q)) * (CR.pk && q > 4 ? 1 - CR.pk * (1 - Math.exp(-Math.pow((q - 4) / 19, 2))) : 1) + (CR.s2 && q > 20 ? CR.s2 * Math.exp(-Math.pow((q - 78) / 24, 2)) : 0), kq = (1 - ss(18 * ho, 60 * ho, q)) * (1 - d) * (1 - ss(-45, -110, q)), b = Math.sin(Math.PI * t), o = [], bz = CR.cu ? CR.cu * Math.pow(Math.min(Math.abs(q), 160), 2) / (q > 0 ? 480 : 2600) / L.H : 0;
   for (let i = 0; i < 17; i++) {
     let z, y;
     if (q > 3.5) { z = lerp(PB[i][0], PA[i][0], a); y = lerp(PB[i][1], PA[i][1], a); }
     else {
       z = lerp(PB[i][0], PC[i][0], t) + b * .3 * ARC[i]; y = lerp(PB[i][1], PC[i][1], t) + b * .3 * ARC[i];
       if (tu) { const k = tu * t; z += k * [0, 0, 0, 0, -.12, -.3, -.34, -.2, .1, .3, .42, .42, .2, 0, 0, 0, 0][i]; y += k * [0, 0, 0, 0, 0, 0, 0, .05, .09, .09, 0, .1, .07, .02, 0, 0, 0][i]; }
-      z = lerp(z, PA[i][0], go); y = lerp(y, PA[i][1], go); z = lerp(z, PD[i][0], d); y = lerp(y, PD[i][1], d);
+      z = lerp(z, PA[i][0], go); y = lerp(y, PA[i][1], go); z = lerp(z, PD[i][0], d); y = lerp(y, PD[i][1] * CR.es, d);
     }
     if (kq > 0 && i > 1 && i < 13) { z *= 1 - pa * KPA[i] * .8 * kq; z += kq * t * (la * KLA[i] + oj * KOJ[i]); y -= kq * hy * KHO[i]; if (es) { z += kq * es * [0, 0, 0, .1, .2, .05, -.02, 0][i] || 0; y += kq * es * [0, 0, 0, .03, .07, -.05, -.02, 0][i] || 0; } }
-    o.push([z, y * h]);
+    o.push([i && i < 16 ? z + bz : z, y * h]);
   }
   return o;
 }
@@ -159,10 +162,10 @@ const dios = l => { const e = l.ag && save.dv[l.n]; if (e) { const { d, ...q } =
 /* Paleta de una rompiente: la del cielo, con su luz y su agua */
 const palDe = l => l.ag ? { ...PAL[l.pal], ...l.lz, deep: l.ag[0], mid: l.ag[1], glow: l.ag[2], land: (l.cos && l.cos.hier) || PAL[l.pal].land } : PAL[l.pal];
 function start(i, m) { lvl = i; L = { ...LV[i] }; mode = m; xc = 0; cuenta0();
-  if (i === 4) Object.assign(L, save.ola); dios(L); SH = L.s || SH0; luzDe(palDe(L), L.ag ? L.n + L.pal + L.ag : L.pal, 0); U.H.value = L.H; U.vie.value = L.vie;
+  if (i === 4) Object.assign(L, save.ola); dios(L); SH = L.s || SH0; CR = L.cr ? { ...CR0, ...L.cr } : CR0; U.car.value.set(CR.ch, CR.re, CR.ar, CR.al); U.mr.value.set(CR.li[0], 6.283 / CR.li[1], CR.li[2], CR.de); luzDe(palDe(L), L.ag ? L.n + L.pal + L.ag : L.pal, 0); U.H.value = L.H; U.vie.value = L.vie;
   costa.armar(L, { Amanecer: .45, Atardecer: 1, Tormenta: .8 }[L.pal] || 0); costa.calidad(save.cal);
   R.domElement.style.transform = L.m === 1 && m !== 'taller' ? 'scaleX(-1)' : ''; // las derechas son la misma ola en espejo
-  forma(J.k === 'tubo' ? 0 : L.f || 0, J.k === 'tubo' || L.quieta ? 0 : 1); const kf = L.H + '|' + SH + '|' + FA + '|' + FB; if (forA !== kf) { mar.malla(L, FA, FB); forA = kf; } mar.limpiar(); spawn(); basis.set(0, 0, 0, 1); camP.set(-1e4, 0, 0); }
+  forma(J.k === 'tubo' ? 0 : L.f || 0, J.k === 'tubo' || L.quieta ? 0 : 1); const kf = L.H + '|' + SH + '|' + [CR.cu, CR.es, CR.pk, CR.s2] + '|' + FA + '|' + FB; if (forA !== kf) { mar.malla(L, FA, FB); forA = kf; } mar.limpiar(); spawn(); basis.set(0, 0, 0, 1); camP.set(-1e4, 0, 0); }
 function trick(n, p, t) {
   const rep = combo.filter(c => c.n === n || n.startsWith('Tubo') && c.n.startsWith('Tubo')).length; p = Math.round(p / (1 + rep) / 10) * 10;
   combo.push({ n, p }); comboT = 2.4; comboLost = 0; spec = Math.min(1, spec + p / (con('luz') ? 1300 : 2600)); if (mode === 'play') { sfx('trick'); suceso(n, t); }
@@ -357,7 +360,8 @@ function draw(dt) {
   dl.position.copy(U.sun.value).multiplyScalar(30).add(man.position); if (!J.nieve) dl.position.z += 26; dl.target.position.copy(man.position); mar.sombra(dl); post(scene, cam);
 }
 function cuadroMar(dt) {
-  U.xc.value = xc; mar.sea.position.x = xc;
+  U.xc.value = xc; mar.sea.position.x = xc; mar.pico(xc, CR.pi);
+  if (CR.ro && dt) for (let i = Math.random() < CR.ro * dt * 90 ? 2 : 0; i--;) { const q = rnd(-3, 34), e = surf(q, 9.6); emit(xc + q, e.y, e.z, L.c * .2 + rnd(-1, 1), rnd(1.5, 4.5) * CR.ro, -rnd(3, 9) * CR.ro, rnd(.25, .9) * (.5 + L.H * .09), rnd(.7, 1.5), 1.6, .24); }
   const q = S.x - xc, s = surf(q, S.st === 'air' ? 5.2 : S.v), n = v3(0, -s.tz, s.ty), up = v3(0, s.ty, s.tz);
   if (n.y < 0 && n.z < 0) n.negate();
   let F, N;
@@ -547,7 +551,7 @@ function clase(n) { const c = CLASE[J.paso]; if (!c || J.sal) return; if (n ? c[
 let acc1 = () => {}, acc2 = () => {}, latH = '', alt = 0, tabM = 'camp'; const { CIRC, PTS, ZONAS, RETOS } = MODOS; for (const z of ZONAS) LV.push({ ...z, goal: 0 });
 const O0 = LV.length;
 OLAS.forEach((o, i) => LV.push({ ...o, goal: 0, cos: { ...o.c0, sem: 200 + i * 7 } }));
-const lado = o => save.dv[o.n] && save.dv[o.n].d !== undefined ? save.dv[o.n].d : o.d === 'd' ? 1 : o.d === 'i' ? 0 : (save.lado[o.n] !== undefined ? save.lado[o.n] : o.ld || 0), playa = i => { LV[O0 + i].m = lado(OLAS[i]); play(O0 + i, { tipo: 'playa', o: i, t: 120, titulo: OLAS[i].n }); };
+const lado = o => o.d === 'd' ? 1 : o.d === 'i' ? 0 : (save.lado[o.n] !== undefined ? save.lado[o.n] : o.ld || 0), playa = i => { LV[O0 + i].m = lado(OLAS[i]); play(O0 + i, { tipo: 'playa', o: i, t: 120, titulo: OLAS[i].n + (lado(OLAS[i]) ? ' · derecha' : ' · izquierda') }); };
 const boya = { on: 0, w: 2, x: 0, v: 5, g: new THREE.Group() }; { const m = (g, c, e) => { const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c, roughness: .35, emissive: e || 0 })); o.castShadow = true; boya.g.add(o); return o; }; m(new THREE.SphereGeometry(.42, 24, 16), 0xe8380d, 0x4a0d00); m(new THREE.CylinderGeometry(.43, .43, .14, 24), 0xffffff); m(new THREE.CylinderGeometry(.025, .025, .9, 8), 0x222222).position.y = .75; m(new THREE.BoxGeometry(.36, .22, .02), 0xffc21a, 0x553300).position.set(.18, 1.08, 0); boya.g.visible = false; scene.add(boya.g); }
 const nom = i => EL[i][0], f1 = x => x.toFixed(1), azar = a => a[Math.random() * a.length | 0], mejor2 = a => [...a].sort((x, y) => y - x).slice(0, 2).reduce((x, y) => x + y, 0);
 /* Catálogo de trucos con nombre: los de la pared salen de TRU y los del aire de las tablas de aire.js */
@@ -602,7 +606,7 @@ function mapaO() {
   else { const S0 = [...L0].sort((a, b) => a.p[1] - b.p[1]), hh = Math.min(27, (M.h - 20) / S0.length); let y = []; S0.forEach((x, i) => y[i] = Math.max(i ? y[i - 1] + hh : 16, x.p[1] - (mz === 'peru' ? 40 : 0))); const ex = y[y.length - 1] - (M.h - 14); if (ex > 0) for (let i = y.length - 1, t = M.h - 14; i >= 0; i--, t -= hh) y[i] = Math.min(y[i], t);
     s = S0.map((x, i) => { const w = x.n.length * 7.4 + 22; return `<g data-o="${x.i}"${sel(x.i)}><path class="ln" d="M${10 + w} ${y[i]}C${(10 + w + x.p[0]) / 2} ${y[i]} ${(10 + w + x.p[0]) / 2} ${x.p[1]} ${x.p[0]} ${x.p[1]}"/><circle class="pt" cx="${x.p[0]}" cy="${x.p[1]}" r="4.5"/><rect x="10" y="${y[i] - 12}" width="${w}" height="24" rx="12"/><text x="21" y="${y[i] + 4.6}">${x.n}</text></g>`; }).join(''); }
   const d = o.d === 'i' ? 'Izquierda' : o.d === 'd' ? 'Derecha' : '', ld = lado(o), rc = save.pla[o.n];
-  return `<div class="zs">${Object.keys(T).map(k => `<button data-z="${k}" aria-pressed="${k === mz}">${T[k]}</button>`).join('')}</div><div class="mp ${mz}"><svg width="${M.w}" height="${M.h}" viewBox="0 0 ${M.w} ${M.h}" role="group" aria-label="Mapa de olas: ${T[mz]}"><path class="ti" d="${M.t}"/><path class="pe" d="${M.p || 'M0 0'}"/>${s}</svg><div class="fi"><h3>${o.n}</h3><p>${o.t}</p><p>${f1(sitio().H)} m, ${fnom(sitio().f).toLowerCase()}${save.dv[o.n] ? ', con tus cambios' : ''}${rc ? '<br>Récord ' + fmt(rc) : ''}</p>${d ? `<p><b>${d}</b></p>` : `<div class="zs"><button data-l="0" aria-pressed="${!ld}">Izquierda</button><button data-l="1" aria-pressed="${!!ld}">Derecha</button></div>`}<button class="go" data-m="playa">Surfear</button></div></div>${mz === 'mundo' ? '<div class="zs li">' + L0.map(x => `<button data-o="${x.i}" aria-pressed="${x.i === save.oi}">${x.n}</button>`).join('') + '</div>' : ''}<p style="font-size:12px;opacity:.8">Lugares: © colaboradores de OpenStreetMap. Altura, forma y paisaje siguen fichas públicas de cada ola. Tono del agua medido en satélite (Sentinel-2 cloudless, EOX).</p>`;
+  return `<div class="zs">${Object.keys(T).map(k => `<button data-z="${k}" aria-pressed="${k === mz}">${T[k]}</button>`).join('')}</div><div class="mp ${mz}"><svg width="${M.w}" height="${M.h}" viewBox="0 0 ${M.w} ${M.h}" role="group" aria-label="Mapa de olas: ${T[mz]}"><path class="ti" d="${M.t}"/><path class="pe" d="${M.p || 'M0 0'}"/>${s}</svg><div class="fi"><h3>${o.n}</h3><p>${o.t}</p><p>${f1(sitio().H)} m, ${fnom(sitio().f).toLowerCase()}${save.dv[o.n] ? ', con tus cambios' : ''}${rc ? '<br>Récord ' + fmt(rc) : ''}</p>${d ? `<p><b>${d}</b></p>` : `<p>Pico: rompe a los dos lados</p><div class="zs"><button data-l="0" aria-pressed="${!ld}">Izquierda</button><button data-l="1" aria-pressed="${!!ld}">Derecha</button></div>`}<button class="go" data-m="playa">Surfear</button></div></div>${mz === 'mundo' ? '<div class="zs li">' + L0.map(x => `<button data-o="${x.i}" aria-pressed="${x.i === save.oi}">${x.n}</button>`).join('') + '</div>' : ''}<p style="font-size:12px;opacity:.8">Lugares: © colaboradores de OpenStreetMap. Altura, forma y paisaje siguen fichas públicas de cada ola. Tono del agua medido en satélite (Sentinel-2 cloudless, EOX).</p>`;
 }
 let mz = 'peru';
 function modos(t = tabM) {
@@ -691,7 +695,7 @@ let god = 0; const DIOS = ['dios', 'surfista', 'rostro', 'mito', 'tabla', 'mando
 const sitio = () => dios({ s: SH0, ...OLAS[save.oi] }), edita = o => { const n = OLAS[save.oi].n; save.dv[n] = { ...save.dv[n], ...o }; store(); };
 function prevista() { J = { tipo: 'manga', t: HEAT }; deporte(0); if (man.parent !== scene) scene.add(man); rider.body.visible = true; LV[O0 + save.oi].m = lado(OLAS[save.oi]); start(O0 + save.oi, 'menu'); }
 function perfil(o = sitio()) { const q0 = SH; SH = o.s; const c = ctrl(-5, o.f), p = []; SH = q0; for (let v = 2; v <= 15; v += .15) { const e = evalP(c, v, 1); p.push((130 + e.z * 62).toFixed(1) + ' ' + (92 - e.y * 62).toFixed(1)); } return 'M' + p.join('L') + 'L-20 130H300Z'; }
-const pal0 = v => Math.round(v * 100) + ' %', fdios = () => { const o = sitio(), e = save.dv[o.n]; return sw('Sitio', o.n, 'si') + `<svg id="perf" viewBox="0 0 300 120" aria-hidden="true"><circle cx="246" cy="34" r="19" fill="#ffd978"/><path fill="${o.ag[1]}" stroke="#fff4dc" stroke-width="4" stroke-linejoin="round" d="${perfil(o)}"/></svg>` + rg('Tamaño', 'd:H', 1.6, 16, .1, o.H, f1(o.H) + ' m') + rg('Velocidad', 'd:c', 8, 18, .1, o.c, Math.round(o.c * 3.6) + ' km/h') + rg('Gorda o tubo', 'd:f', -1, 1, .05, o.f, fnom(o.f)) + SN.map(([n, a, b], i) => rg(n, 'd:' + i, a, b, .05, o.s[i], pal0(o.s[i]))).join('') + rg('Viento', 'd:vie', 0, 1, .05, o.vie, pal0(o.vie)) + ['Agua honda', 'Agua de la pared', 'Agua a contraluz'].map((n, i) => `<label class="op"><span>${n}</span><input type="color" data-ag="${i}" value="${o.ag[i]}"></label>`).join('') + sw('Hora y clima', o.pal, 'dp') + sw('Rompe hacia', lado(OLAS[save.oi]) ? 'la derecha' : 'la izquierda', 'dl') + sw('Ritmo', o.quieta ? 'Siempre igual' : 'Abre y cierra', 'dq') + `<div class="row"><button class="go" data-x="surfea">Surfear</button>${e ? '<button data-x="original">Volver a la original</button>' : ''}</div>`; };
+const pal0 = v => Math.round(v * 100) + ' %', fdios = () => { const o = sitio(), e = save.dv[o.n]; return sw('Sitio', o.n, 'si') + `<svg id="perf" viewBox="0 0 300 120" aria-hidden="true"><circle cx="246" cy="34" r="19" fill="#ffd978"/><path fill="${o.ag[1]}" stroke="#fff4dc" stroke-width="4" stroke-linejoin="round" d="${perfil(o)}"/></svg>` + rg('Tamaño', 'd:H', 1.6, 16, .1, o.H, f1(o.H) + ' m') + rg('Velocidad', 'd:c', 8, 18, .1, o.c, Math.round(o.c * 3.6) + ' km/h') + rg('Gorda o tubo', 'd:f', -1, 1, .05, o.f, fnom(o.f)) + SN.map(([n, a, b], i) => rg(n, 'd:' + i, a, b, .05, o.s[i], pal0(o.s[i]))).join('') + rg('Viento', 'd:vie', 0, 1, .05, o.vie, pal0(o.vie)) + ['Agua honda', 'Agua de la pared', 'Agua a contraluz'].map((n, i) => `<label class="op"><span>${n}</span><input type="color" data-ag="${i}" value="${o.ag[i]}"></label>`).join('') + sw('Hora y clima', o.pal, 'dp') + (OLAS[save.oi].d === 'a' ? sw('Pico a dos lados: surfeas la', lado(OLAS[save.oi]) ? 'derecha' : 'izquierda', 'dl') : `<p>Rompe a la <b>${lado(OLAS[save.oi]) ? 'derecha' : 'izquierda'}</b>.</p>`) + sw('Ritmo', o.quieta ? 'Siempre igual' : 'Abre y cierra', 'dq') + `<div class="row"><button class="go" data-x="surfea">Surfear</button>${e ? '<button data-x="original">Volver a la original</button>' : ''}</div>`; };
 function taller(t = ed) {
   if (!ed || ed === 'dios' && t !== 'dios') { mode = 'taller'; R.domElement.style.transform = ''; trD = save.dep; est.piso.color.setHex([0x8f7752, 0xdce6f2, 0x18191b][save.dep]); } if (t === 'dios' && ed !== 'dios') prevista(); ed = t; $('menu').hidden = true; $('tal').hidden = false; const c = rider.cfg, o = save.ola; const fx = document.activeElement && document.activeElement.dataset, key = fx && JSON.stringify(fx);
   $('tabs').innerHTML = (god ? DIOS : ['elenco', 'trucos', 'ajustes']).map(k => `<button data-t="${k}" aria-pressed="${k === t}">${TAB[k][0]}</button>`).join('');
@@ -717,7 +721,7 @@ const viste = d => { rider.set(Object.assign({}, rider.cfg, d)); save.r = rider.
 $('tal').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, n = (v, k, m) => (v + +k + m) % m;
   if (d.t) { cap = null; $('tal').scrollTop = 0; return taller(d.t); } if (d.e) { rider.set({ ...Surfista.DEF, ...EL[d.e][2], per: +d.e }); viste({}); return taller(); } if (d.o) { if (d.o === 'bestia') rider.cfg.ex = undefined; if (d.o === 'tabla') rider.nv = 0; if (d.o === 'tnv') rider.nv = 1; if (d.o === 'tsk') rider.nv = 2; viste({ [d.o]: n(rider.cfg[d.o], d.d, O[d.o].length) }); return taller(); }
-  if (d.si) { save.oi = n(save.oi, d.si, OLAS.length); store(); prevista(); return taller(); } if (d.dp) { const P = Object.keys(PAL); edita({ pal: P[n(P.indexOf(sitio().pal), d.dp, 4)] }); prevista(); return taller(); } if (d.dl) { edita({ d: lado(OLAS[save.oi]) ? 0 : 1 }); prevista(); return taller(); } if (d.dq) { edita({ quieta: sitio().quieta ? 0 : 1 }); prevista(); return taller(); }
+  if (d.si) { save.oi = n(save.oi, d.si, OLAS.length); store(); prevista(); return taller(); } if (d.dp) { const P = Object.keys(PAL); edita({ pal: P[n(P.indexOf(sitio().pal), d.dp, 4)] }); prevista(); return taller(); } if (d.dl) { const o = OLAS[save.oi]; if (o.d === 'a') save.lado[o.n] = lado(o) ? 0 : 1; store(); prevista(); return taller(); } if (d.dq) { edita({ quieta: sitio().quieta ? 0 : 1 }); prevista(); return taller(); }
   if (d.x === 'surfea') { save.dep = 0; return playa(save.oi); } if (d.x === 'original') { delete save.dv[OLAS[save.oi].n]; store(); prevista(); return taller(); }
   if (d.vn) { rider.deporte(n(rider.nv, d.vn, 3)); return taller(); } if (d.tr) { trD = +d.tr; return taller(); } if (d.pa) { save.pal = n(save.pal, d.pa, 3); store(); ponPad(); return taller(); } if (d.ta) { save.pt = n(save.pt, d.ta, 3); store(); ponPad(); return taller(); } if (d.zu) { save.zur = save.zur ? 0 : 1; store(); ponPad(); return taller(); } if (d.cl) { save.lenta = save.lenta ? 0 : 1; store(); return taller(); }
   if (d.k) { save.cam = n(save.cam, d.k, 4); store(); return taller(); } if (d.q) { save.cal = n(save.cal, d.q, 4); dpr = dprM(); size(); store(); return taller(); }
