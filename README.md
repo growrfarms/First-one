@@ -4,11 +4,12 @@ Juego 3D de surf, snowboard y downhill en longboard para navegador. En el menú 
 
 - `index.html`: pantallas y estilos.
 - `olas.js`: 46 olas reales (22 en Perú, 24 en el mundo) con su posición, dirección y ajustes de juego. Lugares: © colaboradores de OpenStreetMap (ODbL). Contornos: Natural Earth.
+- `playas.js`: carácter propio de cada ola: tamaño, velocidad, forma de la pared, color del agua, luz, orilla e hitos.
 - `game.js`: física del surf, cámara, sonido, taller y controles.
 - `aire.js`: los trucos aéreos de surf y nieve: 48 en el mar y 48 en la nieve, y las reglas de caída.
 - `nieve.js`: física del snowboard, modos, copas, récords, trofeos y escuela de nieve.
-- `ladera.js`: montaña 3D: nieve, pinos, rocas, barandas, rampas, medio tubo, telesilla y avalancha.
-- `montes.js`: 20 montañas reales (8 en Perú, 12 en el mundo) y el trazado de cada bajada. Los recorridos son inventados. Lugares y altitudes: © colaboradores de OpenStreetMap (ODbL).
+- `ladera.js`: montaña 3D: nieve virgen, pinos, rocas, cornisas, labios de viento, quebradas, troncos y avalancha. Sin pistas, postes ni letreros.
+- `montes.js`: 20 montañas reales (8 en Perú, 12 en el mundo) y el relieve de cada bajada. Los recorridos son inventados. Lugares y altitudes: © colaboradores de OpenStreetMap (ODbL).
 - `bajada.js`: física del longboard, derrapes, turbo, rivales, modos, copas, récords, trofeos y escuela de downhill.
 - `carretera.js`: carretera 3D: asfalto, laderas, vegetación, barandas, señales, marcas de goma y arcos.
 - `rutas.js`: 12 rutas (6 en Perú, 6 en el mundo) y el trazado de cada una. Los lugares existen; los trazados son inventados.
@@ -25,17 +26,19 @@ Juego 3D de surf, snowboard y downhill en longboard para navegador. En el menú 
 - `three.min.js`: Three.js r128 (licencia MIT).
 
 ## Modos de olas
-Mangas, campeonato (3 circuitos de 4 fechas contra 7 rivales, con jueces), gira arcade (8 zonas con 6 objetivos), 5 retos, escuela de 11 pasos, práctica, duelo por turnos y ola libre.
+Mangas, campeonato (3 circuitos de 4 fechas contra 7 rivales, con jueces), gira arcade (8 zonas con 6 objetivos), 5 retos, escuela de 11 pasos, práctica y duelo por turnos.
+
+Las 46 olas son distintas entre sí. Lado, fondo y paisaje siguen fichas públicas de surf; el trazado de la costa es una interpretación.
 
 Repetición de los últimos 11 segundos en Pausa y del mejor momento al terminar: cinco cámaras, tres velocidades y fotos. 52 trofeos: 24 de olas, 16 de nieve y 12 de asfalto.
 
 ## Modos de nieve
-Descenso, parque, medio tubo, salto gigante, slalom y avalancha en cada montaña, con medallas de bronce, plata y oro y récords. Copa: tres copas de cuatro fechas (slalom, parque, medio tubo y salto gigante) contra 7 rivales. Escuela de 10 pasos.
+Todo fuera de pista: Freeride, Línea natural (troncos y labios de viento), Quebrada, Cornisa, Canaleta (pasos entre rocas, a contrarreloj) y Avalancha en cada montaña, con medallas de bronce, plata y oro y récords. Copa: tres copas de cuatro fechas (Canaleta, Línea natural, Quebrada y Cornisa) contra 7 rivales. Escuela de 10 pasos.
 
 ## Modos de asfalto
 Carrera (6 corredores), Eliminación (cada 14 segundos cae el último), Contrarreloj (contra tu fantasma) y Kilómetro lanzado (velocidad en el radar), en cada ruta, con medallas y récords. Tres niveles de rivales. Copa: tres copas de cuatro carreras. Escuela de 6 pasos.
 
-Rebufo: cada corredor deja una estela de viento visible de 24 m. Quien va dentro, jugador o rival, corre más; el impulso dura unos instantes al abrirse para pasar.
+Rebufo: cada corredor deja una estela de viento blanca, visible, de 24 m. Quien va dentro, jugador o rival, corre más; el impulso dura unos instantes al abrirse para pasar.
 
 ## Personajes
 40 personajes: 12 humanos y 28 monstruos. Humanos (`humanos.js`, personas inventadas): Mateo, Camila, Kaleo, Bruno, Aiko, Thabo, Ingrid, Salvador, Zuri, Declan, Renata y Kenji. Llevan chaqueta y guantes en la nieve, y casco, guantes y polera en el asfalto.
@@ -44,8 +47,11 @@ Rebufo: cada corredor deja una estela de viento visible de 24 m. Quien va dentro
 
 Cada uno tiene un poder que se enciende 10 segundos al caer un especial: Rayo, Fuego, Marea, Coloso, Viento, Sol o Sombra.
 
-## Personalización
-Criatura: 17 cabezas, 10 pieles, 3 colores, 3 tamaños y 6 armas, combinables. Cuerpo, edad, físico, 40 ajustes de rostro y cuerpo más estatura, 6 pieles, 4 colores de ojos, 13 peinados, 5 barbas, sombrero, 13 vestuarios, 4 tablas de surf, 4 de nieve, 4 largas y 8 diseños. Forma de la ola ajustable, de gorda a tubo, para todos los modos (`forma` en `game.js`). Ola libre con tamaño, velocidad, viento y clima.
+## Modo dios
+El juego normal no tiene personalización: se elige personaje, playa y montaña. Modo dios, en el menú, abre lo demás:
+
+- Ola del sitio: tamaño, velocidad, gorda o tubo, pared, labio, ojo del tubo, hombro, escalón, hoyo, viento, tres colores de agua, hora y clima, lado y ritmo, con la ola real detrás del panel. Se guarda por playa y se puede volver a la original.
+- Surfista, rostro y cuerpo, criatura, tabla y controles (teclas, zona muerta, respuesta y sensibilidad).
 
 ## Calidad
 Rápida, Alta, Máxima y 4K (3840 × 2160 en pantalla 16:9). Desde Alta: escena HDR, suavizado de bordes 4x y resplandor.
@@ -64,9 +70,9 @@ Palanca analógica en pantalla (base fija), en mando y en teclado (las teclas en
 | Botón 4 | Estilo | Estilo | No se usa | C | Y |
 | Cámara, pausa, sonido, reiniciar | | | | V, P, M, R | Select, Start |
 
-En el aire cada botón tiene nueve trucos: uno por dirección de la palanca y uno sin ella. Dos botones a la vez dan otros seis y, con la barra llena, seis especiales. Los rótulos de los botones cambian según el momento. Lista completa en Tu estilo > Trucos.
+En el aire cada botón tiene nueve trucos: uno por dirección de la palanca y uno sin ella. Dos botones a la vez dan otros seis y, con la barra llena, seis especiales. Los rótulos de los botones cambian según el momento. Lista completa en Personajes > Trucos.
 
-Ajustes: tamaño y lado de la palanca, zona muerta, respuesta, sensibilidad, teclas, vibración y nivel de ayuda (Experto, Normal, Fácil).
+Ajustes: cámara, calidad, música, efectos, tamaño y lado de la palanca, vibración y nivel de ayuda (Experto, Normal, Fácil).
 
 ## Licencias
 Cuerpos, pieles, peinados y ropa derivados de MakeHuman, CC0 1.0.

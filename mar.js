@@ -38,13 +38,13 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i)
 float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<7;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}`;
 const bake = new THREE.Scene(), bm = new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, depthWrite: false, toneMapped: false,
   vertexShader: 'varying vec3 D;void main(){D=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `varying vec3 D;uniform vec3 sun,top,hor,land,deep,sunC;uniform float nub,nie;${NOISE}
+  fragmentShader: `varying vec3 D;uniform vec3 sun,top,hor,land,deep,sunC;uniform float nub,nie,sem;${NOISE}
   float cerro(vec2 p,int o){float r=length(p),a=.5,s=0.,w=1.,m=1.-.6*smoothstep(.3,.95,p.x/r);vec2 q=p*.2+vec2(3.7,8.1);for(int i=0;i<9;i++){if(i>=o)break;float n=1.-abs(ns(q)*2.-1.);n*=n;s+=n*a*w;w=clamp(n*1.9,0.,1.);q=mat2(1.6,1.2,-1.2,1.6)*q+7.3;a*=.5;}float h=(-2.+4.7*s*(.55+.9*ns(p*.09+4.)))*m-4.6*(1.-smoothstep(2.6,7.6,r))-1.3*(1.-m);return h-max(h-1.2,0.)*.45;}
   float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 a=i.xy+i.z*vec2(37.,17.),b=a+vec2(37.,17.),e=vec2(1.,0.);return mix(mix(mix(hs(a),hs(a+e),f.x),mix(hs(a+e.yx),hs(a+1.),f.x),f.y),mix(mix(hs(b),hs(b+e),f.x),mix(hs(b+e.yx),hs(b+1.),f.x),f.y),f.z);}
-  float den(vec3 p,float fi){float y=(p.y-1.)/.95,pr=smoothstep(0.,.1,y)*smoothstep(1.,.25,y);if(pr<=0.)return 0.;vec3 q=p*vec3(1.05,1.5,1.05)+vec3(31.,0.,17.);float b=.54*n3(q)+.25*n3(q*2.3+7.);if(fi>.5)b+=.12*n3(q*5.1)+.06*n3(q*11.3)+.03*n3(q*23.);else b+=.105;return clamp((b-mix(.66,.38,nub)-(1.-pr)*.2)*5.5,0.,1.)*pr;}
+  float den(vec3 p,float fi){float y=(p.y-1.)/.95,pr=smoothstep(0.,.1,y)*smoothstep(1.,.25,y);if(pr<=0.)return 0.;vec3 q=p*vec3(1.05,1.5,1.05)+vec3(31.+sem,0.,17.+sem*.6);float b=.54*n3(q)+.25*n3(q*2.3+7.);if(fi>.5)b+=.12*n3(q*5.1)+.06*n3(q*11.3)+.03*n3(q*23.);else b+=.105;return clamp((b-mix(.66,.38,nub)-(1.-pr)*.2)*5.5,0.,1.)*pr;}
   void main(){vec3 d=normalize(D);float h=max(d.y,0.),s=max(dot(d,sun),0.);
     vec3 c=mix(hor,top,1.-exp(-h*4.2));c+=sunC*(pow(s,6.)*.10+pow(s,48.)*.3+pow(s,500.)*1.6);
-    if(d.y>.012){float ci=smoothstep(.45,.95,fb(d.xz/(d.y+.25)*vec2(.7,2.6)+9.));c=mix(c,hor*.6+sunC*.35,ci*.3*smoothstep(.05,.3,d.y));
+    if(d.y>.012){float ci=smoothstep(.45,.95,fb(d.xz/(d.y+.25)*vec2(.7,2.6)+9.+sem));c=mix(c,hor*.6+sunC*.35,ci*.3*smoothstep(.05,.3,d.y));
       float t0=1./(d.y+.045),t1=1.95/(d.y+.045),st=(t1-t0)/26.,tr=1.;vec3 ac=vec3(0.);float ph=.55+.9*pow(s,8.)+.25*pow(s,2.);vec3 sl=normalize(sun+vec3(0.,.12,0.));float di=hs(gl_FragCoord.xy);vec3 nz=mix(top,hor,.35)*.62+hor*.1;
       for(int i=0;i<26;i++){if(tr<.03)break;vec3 p=d*(t0+st*(float(i)+di));p.y=1.+.95*(float(i)+di)/26.;float k=den(p,1.);if(k>.004){float o=den(p+sl*.12,1.)*.12+den(p+sl*.32,0.)*.22+den(p+sl*.7,0.)*.4;float lz=exp(-o*9.)+.22*exp(-o*2.2),al=1.-exp(-k*min(st,.16)*26.);vec3 cc=sunC*.4*lz*ph*(1.-.55*exp(-k*5.))+nz*(.55+.55*(p.y-1.));ac+=tr*al*cc;tr*=1.-al;}}
       float fh=smoothstep(.012,.16,d.y);c=mix(c,c*tr+ac,fh*.97);}
