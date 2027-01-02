@@ -12,7 +12,7 @@ const VUELOS = (() => {
     ['Lauterbrunnen', 'mundo', 'El valle de las setenta y dos cascadas, en Suiza', 'Mañana', 'pino', ['#5c7a34', '#77644c', '#8d8a86'], 170, { canon: 2, bosque: 5, agujas: 1, cueva: 1, rajas: 1, filo: 2 }, .44, 'pasto'],
     ['Trollveggen', 'mundo', 'La pared de los trolls, en Noruega', 'Nevada', 'pino', ['#5a6e3c', '#655c50', '#54565a'], 120, { canon: 3, bosque: 2, agujas: 4, cueva: 1, rajas: 2, filo: 1 }, .52, 'pasto'],
     ['Tianmen', 'mundo', 'La puerta del cielo: un arco natural en lo alto de China', 'Nevada', 'selva', ['#446e2e', '#7b6248', '#948b7c'], 9e3, { canon: 1, bosque: 2, agujas: 5, cueva: 4, rajas: 1, filo: 0 }, .48, 'helecho'],
-    ['Moab', 'mundo', 'Torres y arcos de arenisca roja, en Utah', 'Atardecer', '', ['#b5784a', '#b0603a', '#b4532f'], 9e3, { canon: 3, bosque: 0, agujas: 4, cueva: 2, rajas: 3, filo: 1 }, .43, 'mata']
+    ['Moab', 'mundo', 'Torres y arcos de arenisca roja, en Utah', 'Atardecer', '', ['#b59a7c', '#a67c60', '#a06a4e'], 9e3, { canon: 3, bosque: 0, agujas: 4, cueva: 2, rajas: 3, filo: 1 }, .43, 'mata']
   ].map((a, i) => ({ n: a[0], m: a[1], t: a[2], pal: a[3], arb: a[4], col: a[5], nev: a[6], mez: a[7], inc: a[8], mat: a[9], s: 31 + i * 37 }));
   const TIPOS = { carrera: { n: 'Carrera', d: 'Seis voladores', L: 3000 }, crono: { n: 'Contrarreloj', d: 'Contra tu fantasma', L: 3000 }, rasante: { n: 'Rasante', d: 'Puntos por pasar cerca', L: 3000 }, vida: { n: 'Una vida', d: 'Hasta que te estrelles', L: 7000 } };
   const ROCA = 172, PRE = 90, COLA = 620, G = 23.5, FIS = { kd: .00255, psi: .78, sube: .55, baja: .7, r: .8 };

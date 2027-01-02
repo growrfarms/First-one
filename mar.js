@@ -64,7 +64,7 @@ const bake = new THREE.Scene(), bm = new THREE.ShaderMaterial({ uniforms: U, sid
           float sm=1.;for(int i=1;i<13;i++){float u=.05*float(i)*float(i)*.6+.04;vec3 o=vec3(p.x,y,p.y)+sun*u;sm=min(sm,.5+(o.y-cerro(o.xz,5))*5./u*.4);}sm=clamp(sm,0.,1.);
           float ru=fb(p*7.+3.),nv=smoothstep(.41,.6,n.y+(ru-.5)*.42+clamp(y*.05,-.05,.08)),df=max(dot(n,sun),0.)*sm;
           vec3 al=mix((land*.42+vec3(.035))*(.55+.9*fb(p*vec2(16.,23.)+y*9.)),vec3(.86,.89,.94),nv),lz=sunC*df*.36+azul*(.3+.32*n.y)+hor*.12+sunC*.03*nv;
-          float aire=1.-exp(-t*.042);vec3 k=mix(al*lz,mix(hor,azul,.3)*.95+sunC*.05*pow(s,6.),aire);c=mix(c,k,smoothstep(-1.02,-.62,y+(fb(p*1.3)-.5)*.5));}}
+          float aire=1.-exp(-t*.042);vec3 k=mix(al*lz,mix(hor,azul,.3)*.95+sunC*.05*pow(s,6.),aire);c=mix(c,k,smoothstep(-1.02,-.62,y+(fb(p*1.3)-.5)*.5)*(nie>1.5?smoothstep(.3,-.25,d.z/g):1.));}}
     }else if(d.y<0.)c=mix(c,deep*.8+hor*.06,smoothstep(0.,-.12,d.y));gl_FragColor=vec4(min(c,vec3(24.)),1.);}` });
 bake.add(new THREE.Mesh(new THREE.SphereGeometry(10, 48, 24), bm));
 const rt = new THREE.WebGLCubeRenderTarget(1024, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }), cc = new THREE.CubeCamera(.1, 100, rt), pm = new THREE.PMREMGenerator(R);
